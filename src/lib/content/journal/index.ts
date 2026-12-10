@@ -3,6 +3,7 @@
  * this folder; see ./types.ts for who owns which field.
  */
 import { clusterLabels, clusterPillars, type Cluster, type JournalEntry } from "./types";
+import { entry as relationshipConflict } from "./relationship-conflict-arguing-well";
 import { entry as examStress } from "./exam-stress-board-exams";
 import { entry as childCounsellor } from "./when-to-see-a-child-counsellor";
 import { entry as counsellingCost } from "./counselling-cost-india";
@@ -21,6 +22,7 @@ export type { Cluster, JournalEntry };
 export { clusterLabels, clusterPillars };
 
 export const journal: JournalEntry[] = [
+  relationshipConflict,
   examStress,
   childCounsellor,
   counsellingCost,
