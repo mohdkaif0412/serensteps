@@ -1,13 +1,15 @@
 import { PageHeader } from "@/components/sections/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Privacy Notice",
   description: `How ${site.name} collects, uses and protects the personal information you share through this website, how long we keep it, and the rights you have over it.`,
   path: "/privacy",
+  // No route-level opengraph-image file here, so name the sitewide card.
+  images: SITE_SHARE_IMAGES,
 });
 
 const html = `

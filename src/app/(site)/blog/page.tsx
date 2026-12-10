@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -48,6 +49,9 @@ export default async function BlogPage({
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const { posts, totalPages } = await getPublishedPosts({ page });
+  // /blog?page=99 used to answer 200 with an empty list — a soft 404 that
+  // Google reports and may index. Past the last page there is nothing here.
+  if (page > totalPages) notFound();
 
   // Magazine front: the newest piece leads full-width on page one,
   // the rest settle into a staggered grid.

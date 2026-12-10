@@ -1,33 +1,107 @@
 /**
- * Central site configuration — brand, contact details, navigation.
- * Keep copy and links here so pages stay declarative and easy to update.
+ * Central site configuration — brand, contact details, navigation, and every
+ * real-world fact the site states about the practice.
  *
- * Anything the owner might change without touching code is env-overridable
- * (all documented in `.env.example`). Set the var in your hosting dashboard
- * and it flows everywhere automatically:
+ * Facts come from `PRACTICE_FACTS` just below. Each one can still be overridden
+ * by an env var (documented in `.env.example`) so the owner can change it from
+ * the hosting dashboard without a deploy of new code.
  *
- *   NEXT_PUBLIC_SITE_URL       Canonical base URL (Vercel preview vs. real domain).
- *   NEXT_PUBLIC_CONTACT_EMAIL  Public contact address.
- *   NEXT_PUBLIC_CONTACT_PHONE  Local phone number, digits only.
- *   NEXT_PUBLIC_PHONE_COUNTRY  Dialling code for the WhatsApp link, digits only.
- *   NEXT_PUBLIC_CALCOM_LINK    Cal.com "username/event" link → live booking embed.
- *   NEXT_PUBLIC_CALENDLY_URL   Calendly URL (alternative to Cal.com).
- *   NEXT_PUBLIC_INSTAGRAM_URL  Social links. Leave a var unset to hide its icon.
- *   NEXT_PUBLIC_FACEBOOK_URL
- *
- * Real-world facts for local SEO and Person/author schema live here too, and
- * every one of them is *omitted* rather than guessed when unset — see the
- * `practitioner` and `location` blocks below.
+ * Nothing here is ever guessed. A fact that hasn't been confirmed is left as
+ * `PLACEHOLDER` (an empty string), and every surface that would show it — page
+ * copy, the footer NAP block, JSON-LD, llms.txt — omits it until it's filled in.
  */
+
+/**
+ * ─── Practice facts: the single place to fill in real data ──────────────────
+ *
+ * Confirmed by the owner on 10 Dec 2026: the postal address, and that the
+ * practice is run by its founder, Ms. Isha, a psychologist & counsellor.
+ *
+ * Search the repo for `PLACEHOLDER` to find every value still needed. Keep the
+ * address byte-for-byte identical to the Google Business Profile listing.
+ */
+const PLACEHOLDER = "";
+
+const PRACTICE_FACTS = {
+  practitioner: {
+    /** As the owner gave it. Add the surname here once confirmed. */
+    name: "Isha",
+    honorificPrefix: "Ms.",
+    jobTitle: "Psychologist & Counsellor",
+    /** Comma-separated degrees, e.g. "M.A. Psychology, PG Diploma in Counselling". */
+    credentials: PLACEHOLDER,
+    /**
+     * Rehabilitation Council of India, Central Rehabilitation Register number.
+     * Confirmed by the owner on 10 Dec 2026.
+     */
+    registration: "B136702",
+    /**
+     * The category the RCI register lists for that number, e.g. "Clinical
+     * Psychologist". Shown beside the CRR number once confirmed.
+     */
+    registrationCategory: PLACEHOLDER,
+    /** Whole years in practice, e.g. "8". */
+    yearsOfExperience: PLACEHOLDER,
+    /** Universities, comma-separated — becomes `alumniOf`. */
+    alumniOf: PLACEHOLDER,
+    /** Approaches she actually uses, comma-separated, e.g. "CBT, Person-centred therapy". */
+    modalities: PLACEHOLDER,
+    /** Path under /public, e.g. "/images/isha.jpg". */
+    photo: PLACEHOLDER,
+  },
+  address: {
+    street: "68 C, Platinum Homes, Dhakoli",
+    locality: "Zirakpur",
+    region: "Punjab",
+    postalCode: "140603",
+    country: "IN",
+    /** Decimal degrees from the Google Business Profile pin. */
+    latitude: PLACEHOLDER,
+    longitude: PLACEHOLDER,
+    /** The "Share → link" URL of the Google Business Profile / Maps pin. */
+    mapUrl: PLACEHOLDER,
+  },
+  /** City + state used in titles and descriptions. */
+  serviceArea: "Zirakpur, Punjab",
+  /** "Day-Day HH:MM-HH:MM", comma-separated, e.g. "Mo-Fr 10:00-18:00, Sa 10:00-14:00". */
+  openingHours: PLACEHOLDER,
+  /** Schema.org priceRange, e.g. "₹1000-₹2500". */
+  priceRange: PLACEHOLDER,
+  /**
+   * Languages sessions are offered in, comma-separated, e.g. "English, Hindi".
+   * The site used to claim "English, Hindi, Urdu" without confirmation.
+   */
+  languages: PLACEHOLDER,
+  editorial: {
+    /**
+     * Set to true only once Ms. Isha has actually read and approved every
+     * published article (including the expanded ones). Articles then say
+     * "Written and clinically reviewed by …"; until then, "Written by …".
+     * A review claim that isn't true is worse than none on a health site.
+     */
+    practitionerReviewsArticles: false,
+  },
+  socials: {
+    instagram: PLACEHOLDER,
+    facebook: PLACEHOLDER,
+    linkedin: PLACEHOLDER,
+    /** The Google Business Profile URL — the strongest `sameAs` for local search. */
+    googleBusinessProfile: PLACEHOLDER,
+  },
+} as const;
 
 const fromEnv = (value: string | undefined) => value?.trim() ?? "";
 
-/** Split a comma-separated env var into a clean list. */
-const listFromEnv = (value: string | undefined) =>
-  fromEnv(value)
+/** Split a comma-separated value into a clean list. */
+const toList = (value: string) =>
+  value
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean);
+
+/** An env override if set, otherwise the confirmed fact (or blank placeholder). */
+const fact = (envValue: string | undefined, fallback: string) =>
+  fromEnv(envValue) || fallback;
 
 const siteUrl = fromEnv(process.env.NEXT_PUBLIC_SITE_URL) || "https://serenesteps.net";
 // The display name "Serene Steps" matches the logo, domain and mailbox.
@@ -35,49 +109,61 @@ const contactEmail =
   fromEnv(process.env.NEXT_PUBLIC_CONTACT_EMAIL) || "steps@serenesteps.net";
 
 // Phone is stored as digits only; the display and link forms are derived below.
-// Country code defaults to 91 (India) — override if that's ever wrong.
+// PLACEHOLDER to confirm: is 70067 88155 the number on the Google Business
+// Profile? NAP must match it exactly.
 const phoneLocal = fromEnv(process.env.NEXT_PUBLIC_CONTACT_PHONE) || "7006788155";
 const phoneCountry = fromEnv(process.env.NEXT_PUBLIC_PHONE_COUNTRY) || "91";
 const phoneDigits = `${phoneCountry}${phoneLocal}`;
+/** "+91 70067 88155" — the international form, identical everywhere it's printed. */
+const phoneDisplay =
+  phoneCountry === "91" && phoneLocal.length === 10
+    ? `+91 ${phoneLocal.slice(0, 5)} ${phoneLocal.slice(5)}`
+    : `+${phoneCountry} ${phoneLocal}`;
 
 /**
- * The named practitioner, for Person / article-author schema.
- *
- * Google and the answer engines both reward a health site that names a real,
- * credentialed expert — but a *guessed* name would be worse than none, so every
- * Person-shaped signal is skipped until NEXT_PUBLIC_PRACTITIONER_NAME is set.
- * Credentials are a comma-separated list, e.g. "M.Phil Clinical Psychology,
- * RCI-registered".
+ * The named practitioner, for the About page, article bylines and Person
+ * schema. Fields still marked PLACEHOLDER are omitted wherever they'd appear.
  */
-const practitionerName = fromEnv(process.env.NEXT_PUBLIC_PRACTITIONER_NAME);
+const P = PRACTICE_FACTS.practitioner;
+const practitionerName = fact(process.env.NEXT_PUBLIC_PRACTITIONER_NAME, P.name);
 const practitioner = practitionerName
   ? {
       name: practitionerName,
-      jobTitle:
-        fromEnv(process.env.NEXT_PUBLIC_PRACTITIONER_TITLE) ||
-        "Counselling Psychologist",
-      credentials: listFromEnv(process.env.NEXT_PUBLIC_PRACTITIONER_CREDENTIALS),
+      honorificPrefix: P.honorificPrefix,
+      /** "Ms. Isha" — how the name reads in bylines and copy. */
+      displayName: [P.honorificPrefix, practitionerName].filter(Boolean).join(" "),
+      jobTitle: fact(process.env.NEXT_PUBLIC_PRACTITIONER_TITLE, P.jobTitle),
+      role: "Founder",
+      credentials: toList(
+        fact(process.env.NEXT_PUBLIC_PRACTITIONER_CREDENTIALS, P.credentials),
+      ),
+      registration: P.registration,
+      registrationCategory: P.registrationCategory,
+      yearsOfExperience: P.yearsOfExperience,
+      alumniOf: toList(P.alumniOf),
+      modalities: toList(P.modalities),
+      photo: P.photo,
     }
   : null;
 
 /**
- * Physical location, for LocalBusiness rich results and local search.
- * A postal address is only emitted once the locality (city) is known — a
- * half-filled address is worse for local SEO than none at all. Leave unset for
- * an online-only practice; `areaServed` then carries the reach on its own.
+ * Physical location, for LocalBusiness rich results and local search. A postal
+ * address is only emitted once the locality (city) is known — a half-filled
+ * address is worse for local SEO than none at all.
  */
-const addressLocality = fromEnv(process.env.NEXT_PUBLIC_ADDRESS_LOCALITY);
+const A = PRACTICE_FACTS.address;
+const addressLocality = fact(process.env.NEXT_PUBLIC_ADDRESS_LOCALITY, A.locality);
 const location = addressLocality
   ? {
-      street: fromEnv(process.env.NEXT_PUBLIC_ADDRESS_STREET),
+      street: fact(process.env.NEXT_PUBLIC_ADDRESS_STREET, A.street),
       locality: addressLocality,
-      region: fromEnv(process.env.NEXT_PUBLIC_ADDRESS_REGION),
-      postalCode: fromEnv(process.env.NEXT_PUBLIC_ADDRESS_POSTAL_CODE),
+      region: fact(process.env.NEXT_PUBLIC_ADDRESS_REGION, A.region),
+      postalCode: fact(process.env.NEXT_PUBLIC_ADDRESS_POSTAL_CODE, A.postalCode),
       /** ISO 3166-1 alpha-2. */
-      country: fromEnv(process.env.NEXT_PUBLIC_ADDRESS_COUNTRY) || "IN",
-      latitude: fromEnv(process.env.NEXT_PUBLIC_GEO_LAT),
-      longitude: fromEnv(process.env.NEXT_PUBLIC_GEO_LNG),
-      mapUrl: fromEnv(process.env.NEXT_PUBLIC_MAP_URL),
+      country: fact(process.env.NEXT_PUBLIC_ADDRESS_COUNTRY, A.country),
+      latitude: fact(process.env.NEXT_PUBLIC_GEO_LAT, A.latitude),
+      longitude: fact(process.env.NEXT_PUBLIC_GEO_LNG, A.longitude),
+      mapUrl: fact(process.env.NEXT_PUBLIC_MAP_URL, A.mapUrl),
     }
   : null;
 
@@ -85,16 +171,19 @@ const location = addressLocality
  * Opening hours as `Day-Day HH:MM-HH:MM` entries, comma-separated —
  * e.g. "Mo-Fr 10:00-18:00, Sa 10:00-14:00". Omitted entirely when unset.
  */
-const openingHours = listFromEnv(process.env.NEXT_PUBLIC_OPENING_HOURS);
+const openingHours = toList(
+  fact(process.env.NEXT_PUBLIC_OPENING_HOURS, PRACTICE_FACTS.openingHours),
+);
 
 /**
- * Where the practice works. Set NEXT_PUBLIC_SERVICE_AREA to a city or region
- * ("Srinagar, Jammu & Kashmir") and the location flows into the description,
- * page titles, keywords, the footer NAP block and JSON-LD in one move — which is
- * exactly the consistency local search rewards. Blank keeps everything
- * reach-neutral.
+ * Where the practice is. It flows into the description, the homepage title,
+ * the footer NAP block and JSON-LD in one move — the consistency local search
+ * rewards.
  */
-const serviceArea = fromEnv(process.env.NEXT_PUBLIC_SERVICE_AREA);
+const serviceArea = fact(
+  process.env.NEXT_PUBLIC_SERVICE_AREA,
+  PRACTICE_FACTS.serviceArea,
+);
 
 const baseDescription =
   "Serene Steps is a warm, human mental-wellness practice offering counselling and psychological testing for children & teens, individuals, and couples & families — plus optional reflective guidance through astrology and tarot. We walk alongside you, one gentle step at a time.";
@@ -119,7 +208,7 @@ export const site = {
     /** Digits only, with country code — for wa.me and tel: links. */
     digits: phoneDigits,
     /** How the number is written on the page. */
-    display: phoneLocal,
+    display: phoneDisplay,
     tel: `tel:+${phoneDigits}`,
     /** Click-to-chat. A prefilled note lowers the bar to that first message. */
     whatsapp: `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
@@ -150,8 +239,13 @@ export const site = {
   socials: {
     // Empty string = no account yet → the icon is hidden and the URL is left
     // out of JSON-LD. Set the env var to switch it on.
-    instagram: fromEnv(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
-    facebook: fromEnv(process.env.NEXT_PUBLIC_FACEBOOK_URL),
+    instagram: fact(process.env.NEXT_PUBLIC_INSTAGRAM_URL, PRACTICE_FACTS.socials.instagram),
+    facebook: fact(process.env.NEXT_PUBLIC_FACEBOOK_URL, PRACTICE_FACTS.socials.facebook),
+    linkedin: fact(process.env.NEXT_PUBLIC_LINKEDIN_URL, PRACTICE_FACTS.socials.linkedin),
+    googleBusinessProfile: fact(
+      process.env.NEXT_PUBLIC_GBP_URL,
+      PRACTICE_FACTS.socials.googleBusinessProfile,
+    ),
   },
   /** The named expert behind the practice, or `null` until confirmed. */
   practitioner,
@@ -160,7 +254,10 @@ export const site = {
   openingHours,
   serviceArea,
   /** Schema.org priceRange, e.g. "₹₹". Omitted from JSON-LD when blank. */
-  priceRange: fromEnv(process.env.NEXT_PUBLIC_PRICE_RANGE),
+  priceRange: fact(process.env.NEXT_PUBLIC_PRICE_RANGE, PRACTICE_FACTS.priceRange),
+  editorial: PRACTICE_FACTS.editorial,
+  /** Languages sessions are offered in; empty until confirmed. */
+  languages: toList(PRACTICE_FACTS.languages),
   /**
    * Search-console ownership tokens. Server-only vars: they end up in a `<meta>`
    * tag rendered on the server, so they don't need the NEXT_PUBLIC_ prefix.
@@ -182,8 +279,8 @@ export const site = {
       "https://plausible.io/js/script.js",
   },
   /**
-   * The practice's subject matter — one list, shared by root metadata keywords,
-   * `knowsAbout` in JSON-LD, and blog keyword derivation.
+   * The practice's clinical subject matter — `knowsAbout` in JSON-LD and blog
+   * keyword derivation.
    */
   topics: [
     "Therapy",
@@ -203,8 +300,13 @@ export const site = {
     "Child and adolescent therapy",
     "Career counselling",
     "Psychometric and career assessment",
-    "Astrology and tarot as reflective tools",
   ],
+  /**
+   * Kept apart from `topics` on purpose: astrology and tarot are a separate,
+   * non-clinical offering, and must never appear in the practice's or the
+   * practitioner's clinical `knowsAbout`.
+   */
+  reflectiveTopics: ["Astrology and tarot as reflective tools"],
   nav: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },

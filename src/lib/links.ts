@@ -5,6 +5,7 @@ import {
   type Service,
 } from "@/lib/content/services";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/content/resources";
+import { topics, topicPath } from "@/lib/content/topics";
 import type { PublicPost } from "@/lib/queries";
 
 /**
@@ -101,6 +102,38 @@ export function servicesForPost(
     .map((path) => linkFor(path) ?? { href: path, label: "Counselling & assessment services" })
     .slice(0, limit);
   return links;
+}
+
+/* ── Post → topic guide ───────────────────────────────────────────── */
+
+/** Words in a post that tie it to a topic guide. */
+const KEYWORD_TOPICS: [RegExp, string][] = [
+  [/\banxi/i, "anxiety"],
+  [/\b(overthink|rumina)/i, "overthinking"],
+  [/\b(stress|burn-?out)/i, "stress-burnout"],
+  [/\b(depress|low mood)/i, "depression"],
+  [/\b(grief|griev|bereave|loss of)/i, "grief"],
+  [/\b(career|stream|psychometric|aptitude)/i, "career-assessment"],
+  [/\bonline (counselling|therapy|session)/i, "online-counselling"],
+];
+
+/**
+ * The topic guides a post should point at: ones that list the post as related
+ * first, then ones its title or excerpt mentions. Descriptive anchors
+ * ("Anxiety counselling"), never "read more".
+ */
+export function topicsForPost(
+  post: Pick<PublicPost, "slug" | "title" | "excerpt">,
+  limit = 2,
+): ServiceLink[] {
+  const text = `${post.title} ${post.excerpt}`;
+  const byListing = topics.filter((topic) => topic.relatedPosts.includes(post.slug));
+  const byKeyword = KEYWORD_TOPICS.filter(([pattern]) => pattern.test(text))
+    .map(([, slug]) => topics.find((topic) => topic.slug === slug))
+    .filter((topic) => topic !== undefined);
+  return [...new Set([...byListing, ...byKeyword])]
+    .slice(0, limit)
+    .map((topic) => ({ href: topicPath(topic.slug), label: topic.eyebrow }));
 }
 
 /** The posts a service page should point at, most recent first. */

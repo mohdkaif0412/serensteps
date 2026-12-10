@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/use-site-pathname";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
@@ -12,7 +12,7 @@ import { site, bookingCta } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

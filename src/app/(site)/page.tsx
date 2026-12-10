@@ -8,7 +8,7 @@ import { TestimonialsShowcase } from "@/components/sections/Testimonials";
 import { LatestPosts } from "@/components/sections/LatestPosts";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { getLatestPosts, getPublishedTestimonials } from "@/lib/queries";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -18,8 +18,12 @@ export const metadata = pageMetadata({
     ? `Counselling & Therapy in ${site.serviceArea} — ${site.name}`
     : `Counselling & Psychological Testing — ${site.name}`,
   absoluteTitle: true,
-  description: `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families, online and in person. Book your first session.`,
+  description: site.location
+    ? `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families in ${site.location.locality} and online. Book a session.`
+    : `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families, online and in person. Book your first session.`,
   path: "/",
+  // No route-level opengraph-image file here, so name the sitewide card.
+  images: SITE_SHARE_IMAGES,
 });
 
 // Static-fast, but self-healing: admin edits already push through instantly via

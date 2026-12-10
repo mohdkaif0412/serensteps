@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { ArrowRight, HeartHandshake, Sparkles } from "lucide-react";
+import { ArrowRight, Info, Sparkles } from "lucide-react";
 import { StepsPath } from "@/components/ui/StepsPath";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -9,10 +9,10 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Video, type SiteVideo } from "@/components/ui/Video";
-import { Tabs } from "@/components/ui/Tabs";
 import { LegacyHashRedirect } from "@/components/ui/LegacyHashRedirect";
 import { TermsCallout } from "@/components/sections/ReflectiveBlocks";
 import { TestimonialDuo } from "@/components/sections/Testimonials";
+import { SessionFormats } from "@/components/sections/SessionFormats";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   servicesJsonLd,
@@ -23,6 +23,7 @@ import {
   astrologyServices,
   tarotServices,
   reflectiveIntro,
+  servicesIndexCopy as copy,
   servicePath,
   REFLECTIVE_PATH,
   type Service,
@@ -31,17 +32,14 @@ import { img } from "@/lib/images";
 import { getPublishedTestimonials } from "@/lib/queries";
 
 export const metadata = pageMetadata({
-  title: "Counselling, Assessment & Reflective Services",
-  description:
-    "Counselling and psychological testing for children & teens, individuals, and couples & families, plus optional astrology and tarot as reflective tools.",
+  title: copy.metaTitle,
+  description: copy.metaDescription,
   path: "/services",
 });
 
 // Safety net for a build that ran without a database — see the note in
 // src/app/(site)/page.tsx.
 export const revalidate = 300;
-
-const iconClass = "size-4.5";
 
 // A short, silent loop per audience in place of a still photograph. The still
 // is the poster, and it's all most readers download until a clip scrolls into
@@ -72,9 +70,9 @@ const ASTROLOGY_VIDEO: SiteVideo = {
 };
 
 /**
- * Old deep links into earlier versions of this page. `astrology-tarot` is
- * deliberately not in the map — it's now a tab id on this same page (see
- * `Tabs` below), so the browser's own hash handling already gets a reader
+ * Old deep links into earlier versions of this page. `astrology-tarot` and
+ * `counselling-testing` are deliberately not in the map — they're section ids
+ * on this same page, so the browser's own hash handling already gets a reader
  * there. Every audience slug and reading slug now lives on its own page.
  * See components/ui/LegacyHashRedirect.tsx.
  */
@@ -93,11 +91,10 @@ const LEGACY_ANCHORS: Record<string, string> = {
 /**
  * The services index.
  *
- * Its whole job is to route people well: a warm orientation, then two tabs —
- * counselling & testing (all three audiences, as cards) and the reflective
- * offering. The full detail — every concern, every sub-service, every
- * reading — still lives on each one's own page; a tab panel here is a
- * preview, not a rewrite.
+ * Its whole job is to route people well. Counselling and assessment come
+ * first, with fees and formats; the reflective offering follows as its own,
+ * clearly non-clinical section — never presented alongside the clinical work
+ * as another kind of therapy. Full detail lives on each one's own page.
  */
 export default async function ServicesPage() {
   const testimonials = await getPublishedTestimonials();
@@ -105,77 +102,69 @@ export default async function ServicesPage() {
     testimonials.length > 2 ? testimonials.slice(1, 3) : testimonials.slice(0, 2);
 
   return (
-    <StepsPath steps={2}>
+    <StepsPath steps={3}>
       <LegacyHashRedirect map={LEGACY_ANCHORS} />
-      {/* One Service / MedicalTherapy node per audience, plus the reflective
-          offering — each `@id`'d at its own page. */}
+      {/* One Service / PsychologicalTreatment node per audience, plus the
+          reflective offering — each `@id`'d at its own page. */}
       <JsonLd data={servicesJsonLd()} />
       <JsonLd data={servicesItemListJsonLd()} />
 
       <PageHeader
         trail={[{ name: "Services", path: "/services" }]}
-        eyebrow="Counselling & assessment services"
+        eyebrow={copy.eyebrow}
         title={
           <>
             Support for every step, <em>whichever way you begin</em>
           </>
         }
-        intro="Two ways we can work together: evidence-based counselling and testing, and — only if it feels meaningful to you — reflective guidance through astrology and tarot. Choose where you'd like to start."
+        intro={copy.intro}
       />
 
-      {/* ── Two ways in: counselling & testing, or the reflective offering ── */}
-      <Section spacing="lg">
+      {/* ── Counselling & psychological assessment ── */}
+      <Section id="counselling-testing" spacing="lg">
         <Container>
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Eyebrow className="justify-center">Where would you like to start?</Eyebrow>
+          <Reveal className="max-w-2xl">
+            <Eyebrow>{copy.clinical.eyebrow}</Eyebrow>
             <h2 className="font-display text-[clamp(1.9rem,3.8vw,2.6rem)] leading-[1.12] text-forest">
-              Two ways in, <em>at your own pace</em>
+              Who is the support <em>for?</em>
             </h2>
-            <p className="mt-4 text-lg leading-[1.8] text-muted">
-              Evidence-based counselling and testing across three audiences,
-              and — only if it feels meaningful to you — reflective guidance
-              through astrology and tarot.
+            <p className="mt-4 text-lg leading-[1.8] text-muted">{copy.clinical.lede}</p>
+          </Reveal>
+          <CounsellingPanel services={services} videos={SERVICE_VIDEOS} />
+        </Container>
+      </Section>
+
+      <SessionFormats />
+
+      <TestimonialDuo items={voices} />
+
+      {/* ── Separate, non-clinical: astrology & tarot ── */}
+      <Section id="astrology-tarot" surface="mist" spacing="lg">
+        <Container>
+          <Reveal className="max-w-3xl">
+            <Eyebrow>{copy.reflective.eyebrow}</Eyebrow>
+            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-[1.15] text-forest">
+              {copy.reflective.heading}
+            </h2>
+            <p className="mt-5 flex gap-3 rounded-2xl border border-sage-deep/25 bg-paper p-4 text-sm leading-relaxed text-muted sm:p-5">
+              <Info className="mt-0.5 size-4.5 shrink-0 text-mint-deep" aria-hidden="true" />
+              <span>{copy.reflective.notice}</span>
             </p>
           </Reveal>
-
-          <Tabs
-            label="Services"
-            className="mt-10"
-            tabs={[
-              {
-                id: "counselling-testing",
-                label: "Counselling & Testing",
-                hint: "Children, individuals & families",
-                icon: <HeartHandshake className={iconClass} strokeWidth={1.9} />,
-                panel: (
-                  <CounsellingPanel services={services} videos={SERVICE_VIDEOS} />
-                ),
-              },
-              {
-                id: "astrology-tarot",
-                label: "Astrology & Tarot",
-                hint: "Reflective guidance",
-                icon: <Sparkles className={iconClass} strokeWidth={1.9} />,
-                panel: (
-                  <AstrologyPanel
-                    video={ASTROLOGY_VIDEO}
-                    astrologyServices={astrologyServices}
-                    tarotServices={tarotServices}
-                  />
-                ),
-              },
-            ]}
+          <AstrologyPanel
+            video={ASTROLOGY_VIDEO}
+            astrologyServices={astrologyServices}
+            tarotServices={tarotServices}
           />
         </Container>
       </Section>
 
-      <TestimonialDuo items={voices} />
       <FinalCta />
     </StepsPath>
   );
 }
 
-/* ── Counselling & testing: all three audiences, one tab ─────────── */
+/* ── Counselling & testing: all three audiences ──────────────────── */
 
 function CounsellingPanel({
   services,
@@ -258,7 +247,7 @@ function ServiceCard({ service, video }: { service: Service; video: SiteVideo })
   );
 }
 
-/* ── Astrology & tarot, as a tab panel ────────────────────────────── */
+/* ── Astrology & tarot, the separate reflective section ───────────── */
 
 function AstrologyPanel({
   video,

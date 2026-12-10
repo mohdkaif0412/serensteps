@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { HeadingKicker } from "@/components/ui/Eyebrow";
 import { Photo } from "@/components/ui/Photo";
 import { Parallax } from "@/components/ui/Parallax";
 import { Magnetic } from "@/components/ui/Magnetic";
@@ -16,6 +15,10 @@ import { bookingCta, site } from "@/lib/site";
  * used to sit behind `<Reveal>`, which meant it stayed invisible until the
  * bundle hydrated. The photograph is still un-gated and `priority`.
  */
+const heroHeading = site.location
+  ? `Counselling & therapy in ${site.location.locality} and online`
+  : "Counselling & therapy, in person and online";
+
 export function Hero() {
   return (
     <section className="relative overflow-hidden pb-16 pt-6 sm:pb-20 sm:pt-10">
@@ -39,17 +42,20 @@ export function Hero() {
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
           {/* Copy — deliberately wider than half, so the composition is off-center */}
           <div className="relative z-10 lg:col-span-7">
-            {/* The tagline leads — it's the brand's promise, so it gets the
-                display scale rather than being tucked under the logo. The
-                kicker inside the h1 is what says, in searchable words, what the
-                practice does: the h1 reads "Counselling & therapy: Step into
-                your light." Kept short enough to stay on one line on a phone. */}
-            <h1 className="font-display text-[clamp(2.6rem,5.4vw,4.3rem)] leading-[1.04] text-forest">
-              <HeadingKicker className="rise-in">Counselling &amp; therapy</HeadingKicker>
-              <RevealText>
-                Step into <em className="font-light">your light.</em>
-              </RevealText>
+            {/* The h1 says, in searchable words, what the practice does and
+                where: "Counselling & therapy in Zirakpur and online". The
+                brand's promise, "Step into your light.", stays the display-scale
+                line directly beneath it — the visual lead, but not the heading.
+                Both animate in CSS from first paint (see AGENTS.md). */}
+            <h1 className="rise-in mb-3 flex w-fit items-center gap-3 font-sans text-[clamp(0.95rem,1.4vw,1.1rem)] font-semibold tracking-normal text-forest">
+              <span className="inline-block h-px w-8 bg-mint-deep" aria-hidden="true" />
+              {heroHeading}
             </h1>
+            <p className="font-display text-[clamp(2.6rem,5.4vw,4.3rem)] font-normal leading-[1.04] tracking-[-0.015em] text-balance text-forest">
+              <RevealText>
+                Step into <em className="font-light italic">your light.</em>
+              </RevealText>
+            </p>
             {/* The philosophy steps inward — an editorial indent, not a centered
                 stack. Its own paragraph rather than part of the h1, so the
                 heading stays a heading; `offset` continues the word wave from

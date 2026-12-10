@@ -8,6 +8,8 @@
  * person reading this may have spent weeks working up to it.
  */
 
+import { helplines } from "@/lib/content/crisis";
+
 export const bookingPage = {
   eyebrow: "Book a session",
   intro:
@@ -129,9 +131,13 @@ export const chartLabels = {
  * saying so plainly — with somewhere else to go — matters more than the flow
  * looking tidy. Keep this visible on the time step and in the assistant.
  */
+const telemanas = helplines[0].numbers[0].display;
+const emergency = helplines[1].numbers[0].display;
+
 export const crisisNote = {
   title: "If you need help right now",
-  text: "This form isn't monitored around the clock. If you're in immediate danger or thinking about harming yourself, please contact your local emergency number or a crisis helpline now — don't wait for a reply here.",
+  // Numbers come from src/lib/content/crisis.ts — never type them here.
+  text: `This form isn't monitored around the clock. If you're in immediate danger or thinking about harming yourself, please call Tele-MANAS on ${telemanas} (free, 24/7) or the emergency number ${emergency} now — don't wait for a reply here.`,
 } as const;
 
 /** Shown under the confirmation, so nobody is left wondering. */

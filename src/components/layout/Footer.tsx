@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone, ArrowRight, HeartHandshake, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, ArrowRight, MapPin, Clock } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { WaveEdge } from "@/components/ui/WaveEdge";
 import { Logo } from "@/components/ui/Logo";
@@ -9,8 +9,10 @@ import {
   FacebookIcon,
   WhatsAppIcon,
 } from "@/components/ui/BrandIcons";
+import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { site, bookingCta } from "@/lib/site";
 import { services, servicePath, REFLECTIVE_PATH } from "@/lib/content/services";
+import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
 
 const explore = site.nav.filter((item) => item.href !== "/");
 
@@ -21,7 +23,13 @@ const serviceNav = [
     href: servicePath(service.slug),
     label: service.breadcrumb,
   })),
-  { href: REFLECTIVE_PATH, label: "Astrology & tarot" },
+  { href: REFLECTIVE_PATH, label: "Astrology & tarot (non-clinical)" },
+];
+
+// The topic guides — the concerns people search for by name.
+const topicNav = [
+  ...topics.map((topic) => ({ href: topicPath(topic.slug), label: topic.label })),
+  { href: TOPICS_PATH, label: "All guides" },
 ];
 
 export function Footer() {
@@ -62,8 +70,8 @@ export function Footer() {
             </Link>
           </div>
 
-          <div className="grid gap-12 pt-12 lg:grid-cols-[1.4fr_1fr_1.1fr]">
-            {/* Brand */}
+          <div className="grid gap-12 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
+            {/* Brand + contact — one column, so the link groups get the width. */}
             <div className="max-w-sm">
               <Link
                 href="/"
@@ -101,161 +109,126 @@ export function Footer() {
                   <Mail className="size-4.5" strokeWidth={1.75} />
                 </SocialLink>
               </div>
-            </div>
-
-            {/* Explore */}
-            <nav aria-label="Footer" className="text-[0.95rem]">
-              <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
-                Explore
-              </h2>
-              <ul className="mt-5 space-y-3">
-                {explore.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="link-underline text-sage/85 transition-colors hover:text-paper"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <h3 className="mt-8 text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
-                Services
-              </h3>
-              <ul className="mt-5 space-y-3">
-                {serviceNav.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="link-underline text-sage/85 transition-colors hover:text-paper"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {/* Get in touch */}
-            <div className="text-[0.95rem]">
-              <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
-                Get in touch
-              </h2>
-              <ul className="mt-5 space-y-3">
-                <li>
-                  <a
-                    href={`mailto:${site.email}`}
-                    className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
-                  >
-                    <Mail
-                      className="size-4 shrink-0 text-mint"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="link-underline">{site.email}</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={site.phone.tel}
-                    className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
-                  >
-                    <Phone
-                      className="size-4 shrink-0 text-mint"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="link-underline">{site.phone.display}</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={site.phone.whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
-                  >
-                    <WhatsAppIcon className="size-4 shrink-0 text-mint" />
-                    <span className="link-underline">WhatsApp us</span>
-                  </a>
-                </li>
-                {/* NAP: the name, address and phone here must read exactly the
-                    same as the JSON-LD, a Google Business Profile, and any
-                    directory listing — that consistency is what local search
-                    matches on. All of it comes from site.ts, so there's one
-                    source of truth. Hidden entirely until an address is
-                    configured; see `location` in src/lib/site.ts. */}
-                {site.location && (
+              {/* Get in touch */}
+              <div className="mt-10 text-[0.95rem]">
+                <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
+                  Get in touch
+                </h2>
+                <ul className="mt-5 space-y-3">
                   <li>
-                    <address className="flex items-start gap-2.5 not-italic text-sage/85">
-                      <MapPin
+                    <a
+                      href={`mailto:${site.email}`}
+                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                    >
+                      <Mail
+                        className="size-4 shrink-0 text-mint"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span className="link-underline">{site.email}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={site.phone.tel}
+                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                    >
+                      <Phone
+                        className="size-4 shrink-0 text-mint"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span className="link-underline">{site.phone.display}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={site.phone.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                    >
+                      <WhatsAppIcon className="size-4 shrink-0 text-mint" />
+                      <span className="link-underline">WhatsApp us</span>
+                    </a>
+                  </li>
+                  {/* NAP: the name, address and phone here must read exactly the
+                      same as the JSON-LD, a Google Business Profile, and any
+                      directory listing — that consistency is what local search
+                      matches on. All of it comes from site.ts, so there's one
+                      source of truth. Hidden entirely until an address is
+                      configured; see `location` in src/lib/site.ts. */}
+                  {site.location && (
+                    <li>
+                      <address className="flex items-start gap-2.5 not-italic text-sage/85">
+                        <MapPin
+                          className="mt-1 size-4 shrink-0 text-mint"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          <span className="block font-medium text-paper">
+                            {site.name}
+                          </span>
+                          {[
+                            site.location.street,
+                            site.location.locality,
+                            site.location.region,
+                            site.location.postalCode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                          {site.location.mapUrl && (
+                            <>
+                              {" "}
+                              <a
+                                href={site.location.mapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="link-underline whitespace-nowrap text-mint-pale"
+                              >
+                                View map
+                              </a>
+                            </>
+                          )}
+                        </span>
+                      </address>
+                    </li>
+                  )}
+                  {site.openingHours.length > 0 && (
+                    <li className="flex items-start gap-2.5 text-sage/85">
+                      <Clock
                         className="mt-1 size-4 shrink-0 text-mint"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
                       <span>
-                        <span className="block font-medium text-paper">
-                          {site.name}
-                        </span>
-                        {[
-                          site.location.street,
-                          site.location.locality,
-                          site.location.region,
-                          site.location.postalCode,
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                        {site.location.mapUrl && (
-                          <>
-                            {" "}
-                            <a
-                              href={site.location.mapUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link-underline whitespace-nowrap text-mint-pale"
-                            >
-                              View map
-                            </a>
-                          </>
-                        )}
+                        {site.openingHours.map((slot) => (
+                          <span key={slot} className="block">
+                            {slot}
+                          </span>
+                        ))}
                       </span>
-                    </address>
-                  </li>
-                )}
-                {site.openingHours.length > 0 && (
-                  <li className="flex items-start gap-2.5 text-sage/85">
-                    <Clock
-                      className="mt-1 size-4 shrink-0 text-mint"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {site.openingHours.map((slot) => (
-                        <span key={slot} className="block">
-                          {slot}
-                        </span>
-                      ))}
-                    </span>
-                  </li>
-                )}
-              </ul>
+                    </li>
+                  )}
+                </ul>
+              </div>
             </div>
+
+            {/* Three link groups side by side rather than one long stack. */}
+            <nav
+              aria-label="Footer"
+              className="grid grid-cols-2 gap-x-8 gap-y-10 text-[0.95rem] sm:grid-cols-[0.8fr_1.3fr_1fr]"
+            >
+              <FooterLinkGroup title="Explore" links={explore} />
+              <FooterLinkGroup title="Services" links={serviceNav} />
+              <FooterLinkGroup title="Counselling for" links={topicNav} />
+            </nav>
           </div>
 
-          {/* Crisis note — deliberately the most visible card in the footer.
-              Warm, human, and impossible to miss. */}
-          <div className="mt-14 flex flex-col gap-4 rounded-2xl border border-mint/25 bg-paper/[0.04] p-5 sm:flex-row sm:items-start sm:gap-5 sm:p-6">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mint/15 text-mint">
-              <HeartHandshake className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <p className="text-sm leading-relaxed text-sage/90">
-              If you or someone you love is in crisis or immediate danger, please
-              don&rsquo;t wait for an appointment — contact your local emergency
-              services or a 24/7 crisis line right away.
-            </p>
-          </div>
+          {/* Crisis note — deliberately the most visible card in the footer,
+              naming real helplines with tap-to-call links. */}
+          <CrisisHelplines onForest className="mt-14" />
 
           <div className="mt-10 flex flex-col gap-4 border-t border-sage/10 pt-8 text-sm text-sage/75 sm:flex-row sm:items-center sm:justify-between">
             <p>
@@ -273,6 +246,34 @@ export function Footer() {
         </Container>
       </div>
     </footer>
+  );
+}
+
+function FooterLinkGroup({
+  title,
+  links,
+}: {
+  title: string;
+  links: { href: string; label: string }[];
+}) {
+  return (
+    <div>
+      <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
+        {title}
+      </h2>
+      <ul className="mt-5 space-y-3">
+        {links.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              className="link-underline text-sage/85 transition-colors hover:text-paper"
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

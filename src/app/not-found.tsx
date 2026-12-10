@@ -7,7 +7,10 @@ import { notFoundPage } from "@/lib/content/not-found";
 
 export const metadata: Metadata = {
   title: notFoundPage.metaTitle,
-  robots: { index: false, follow: true },
+  description: notFoundPage.metaDescription,
+  // No `robots` here: Next already adds <meta name="robots" content="noindex">
+  // to every 404 response, and a second, different robots tag beside it was
+  // redundant.
 };
 
 /**

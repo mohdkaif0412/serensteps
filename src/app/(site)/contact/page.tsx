@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { Mail, Phone, Clock, HeartHandshake, CalendarDays } from "lucide-react";
+import { Mail, Phone, Clock, HeartHandshake, CalendarDays, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -9,12 +9,35 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { site, bookingCta } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: "Contact Us by Email, Phone or WhatsApp",
-  description: `Reach ${site.name} by email, phone or WhatsApp, or book your first session. Take a step forward: there's no pressure, and we're here whenever you're ready.`,
+  description: site.location
+    ? `Reach ${site.name} in ${site.location.locality}, ${site.location.region} by email, phone or WhatsApp, or book a session online or in person. No pressure.`
+    : `Reach ${site.name} by email, phone or WhatsApp, or book your first session. Take a step forward: there's no pressure, and we're here whenever you're ready.`,
   path: "/contact",
 });
+
+/**
+ * The same address the footer and the LocalBusiness schema print — one source
+ * (`location` in src/lib/site.ts), so name/address/phone can never disagree.
+ * Until the exact map pin is configured, the link searches the address itself.
+ */
+const address = site.location
+  ? [
+      site.location.street,
+      site.location.locality,
+      `${site.location.region} ${site.location.postalCode}`.trim(),
+      "India",
+    ].filter(Boolean)
+  : null;
+const mapHref = site.location
+  ? site.location.mapUrl ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      [site.name, ...(address ?? [])].join(", "),
+    )}`
+  : null;
 
 const reassurances = [
   {
@@ -105,6 +128,16 @@ export default async function ContactPage() {
                     label="Call us"
                     value={site.phone.display}
                   />
+                  {address && mapHref && (
+                    <ContactRow
+                      icon={<MapPin className="size-5" strokeWidth={1.75} />}
+                      href={mapHref}
+                      label="In-person sessions, by appointment"
+                      value={address.join(", ")}
+                      external
+                      wrap
+                    />
+                  )}
                   {/* Shown only once a real handle is configured — no dead links.
                       See NEXT_PUBLIC_INSTAGRAM_URL. */}
                   {site.socials.instagram && (
@@ -205,12 +238,15 @@ function ContactRow({
   label,
   value,
   external = false,
+  wrap = false,
 }: {
   icon: React.ReactNode;
   href: string;
   label: string;
   value: string;
   external?: boolean;
+  /** Let a long value (an address) wrap instead of truncating. */
+  wrap?: boolean;
 }) {
   return (
     <a
@@ -225,7 +261,9 @@ function ContactRow({
         <span className="block text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">
           {label}
         </span>
-        <span className="block truncate font-medium text-forest">{value}</span>
+        <span className={cn("block font-medium text-forest", wrap ? "leading-snug" : "truncate")}>
+          {value}
+        </span>
       </span>
     </a>
   );

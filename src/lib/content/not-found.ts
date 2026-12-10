@@ -4,6 +4,8 @@
  */
 export const notFoundPage = {
   metaTitle: "Page not found",
+  metaDescription:
+    "This page couldn't be found. Head back home, explore our counselling services, or book a session.",
   eyebrow: "Error 404 · Page not found",
   /** Rendered as "{lead} <em>{emphasis}</em>". */
   title: {

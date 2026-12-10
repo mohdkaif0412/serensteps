@@ -5,13 +5,14 @@ import "./globals.css";
 import { site } from "@/lib/site";
 import { Analytics } from "@/components/seo/Analytics";
 
-// The site's one typeface, for both headings and body copy.
+// The site's one typeface, for both headings and body copy. No `weight` list:
+// Plus Jakarta Sans is a variable font, so one file per style carries every
+// weight — two font files instead of eight static ones.
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-jakarta",
   style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -23,12 +24,9 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  // One list of subjects, shared with `knowsAbout` in JSON-LD — see site.topics.
-  keywords: [
-    ...site.topics.map((topic) => topic.toLowerCase()),
-    ...(site.serviceArea ? [`therapist in ${site.serviceArea}`] : []),
-    "Serene Steps",
-  ],
+  // No `keywords`: Google ignores <meta name="keywords">, and Bing treats a
+  // long one as a spam signal. Topics reach search engines through the copy
+  // and `knowsAbout` in JSON-LD (site.topics) instead.
   manifest: "/manifest.webmanifest",
   // Search Console / Bing Webmaster verification, set per environment.
   verification: {

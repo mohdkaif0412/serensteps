@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/use-site-pathname";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, X } from "lucide-react";
 import { ChatLauncher } from "@/components/booking/ChatLauncher";
@@ -36,7 +36,7 @@ export function BookingChat({
   sessionTypes: PublicSessionType[];
   timeZone: string;
 }) {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [open, setOpen] = useState(false);
   const flow = useBookingFlow(sessionTypes);
   const reduceMotion = useReducedMotion();

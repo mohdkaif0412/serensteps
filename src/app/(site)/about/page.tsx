@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { ExploreServices } from "@/components/sections/InternalLinks";
 import { ValuesWave } from "@/components/sections/ValuesWave";
+import { PractitionerBio } from "@/components/sections/PractitionerBio";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -16,9 +17,15 @@ import { aboutIntro, ourStory } from "@/lib/content/about";
 import { img } from "@/lib/images";
 import { bookingCta, site } from "@/lib/site";
 
+const person = site.practitioner;
+
 export const metadata = pageMetadata({
-  title: "About Our Counselling Practice & Values",
-  description: `${site.name} is built on one belief: the strength to heal is already inside you. Read our story and the six values that shape every counselling session.`,
+  title: person
+    ? `About ${person.displayName}, ${person.jobTitle}`
+    : "About Our Counselling Practice & Values",
+  description: person
+    ? `Meet ${person.displayName}, RCI-registered ${person.jobTitle.toLowerCase()} and founder of ${site.name}, ${site.location?.locality ?? "India"}: how she works and the values behind each session.`
+    : `${site.name} is built on one belief: the strength to heal is already inside you. Read our story and the six values that shape every counselling session.`,
   path: "/about",
 });
 
@@ -77,6 +84,10 @@ export default function AboutPage() {
           </div>
         </Container>
       </Section>
+
+      {/* The named, registered practitioner — /about#practitioner, the same
+          fragment the Person JSON-LD points at. */}
+      <PractitionerBio />
 
       {/* Our story — the illustration in the brand's own hand, letter-like text */}
       <Section spacing="lg" className="overflow-hidden">

@@ -100,6 +100,9 @@ export function BootLoader() {
     <div
       className="boot fixed inset-0 z-[95] grid place-items-center bg-forest"
       data-done={done}
+      // It's the first text in <body>, so keep "Loading Serene Steps" out of
+      // search snippets.
+      data-nosnippet=""
       role="status"
       aria-busy={!done}
       aria-hidden={done || undefined}

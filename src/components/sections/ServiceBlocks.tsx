@@ -14,7 +14,7 @@ import {
   Milestone,
   Moon,
   Puzzle,
-  Sparkles,
+  CircleHelp,
   Users,
   Wind,
   type LucideIcon,
@@ -31,7 +31,6 @@ import { RevealText, RiseIn } from "@/components/ui/RevealText";
 import {
   serviceJourney,
   services,
-  REFLECTIVE_PATH,
   servicePath,
   type Service,
   type SubServiceGroup,
@@ -463,12 +462,14 @@ export function ClosingQuote({ text }: { text: string }) {
 /* ── Where to go next ─────────────────────────────────────────────── */
 
 /**
- * The other ways in. Every service page links to its siblings and to the
- * reflective offering, so no page is a dead end for a reader or a crawler.
+ * The other ways in. Every service page links to its siblings, so no page is a
+ * dead end for a reader or a crawler. Clinical pages point on to the FAQ rather
+ * than to astrology & tarot — the reflective offering is non-clinical and is
+ * reached from /services, not suggested as the next step after counselling.
  */
 export function RelatedServices({ currentSlug }: { currentSlug?: string }) {
   const siblings = services.filter((service) => service.slug !== currentSlug);
-  const reflective = currentSlug !== "astrology-tarot";
+  const onReflectivePage = currentSlug === "astrology-tarot";
 
   return (
     <Section surface="paper" spacing="lg">
@@ -490,13 +491,13 @@ export function RelatedServices({ currentSlug }: { currentSlug?: string }) {
               />
             </Reveal>
           ))}
-          {reflective && (
+          {!onReflectivePage && (
             <Reveal as="li" delay={siblings.length * 0.05} className="h-full">
               <NextStepCard
-                href={REFLECTIVE_PATH}
-                title="Astrology & Tarot"
-                blurb="Optional reflective guidance"
-                icon={Sparkles}
+                href="/faq"
+                title="Common questions"
+                blurb="Fees, privacy, first sessions"
+                icon={CircleHelp}
               />
             </Reveal>
           )}

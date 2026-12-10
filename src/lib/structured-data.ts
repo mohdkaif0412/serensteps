@@ -1,4 +1,5 @@
 import { site } from "@/lib/site";
+import { MODE_LABELS } from "@/lib/booking/constants";
 import type { PublicPost, PublicFaqGroup } from "@/lib/queries";
 import {
   services,
@@ -10,6 +11,7 @@ import {
   REFLECTIVE_PATH,
   type Service,
 } from "@/lib/content/services";
+import { topicPath, type Topic } from "@/lib/content/topics";
 
 /**
  * JSON-LD for the whole site.
@@ -33,10 +35,33 @@ export const BLOG_ID = `${site.url}/blog#blog`;
 // The full lockup, not the favicon — search engines prefer a real logo asset.
 const orgLogo = `${site.url}${site.logo.onLight}`;
 
-/** Reach, as a string for JSON-LD. Falls back to the reach-neutral default. */
-const areaServed = site.serviceArea || "Online and in person";
-
 type Json = Record<string, unknown>;
+
+/**
+ * Where the practice serves, as places rather than a sentence: the town it
+ * sits in (in person), and India (online sessions). Falls back to the country
+ * alone when no location is configured.
+ */
+const areaServed: Json[] = [
+  ...(site.location
+    ? [
+        {
+          "@type": "City",
+          name: site.location.locality,
+          ...(site.location.region
+            ? {
+                containedInPlace: {
+                  "@type": "State",
+                  name: site.location.region,
+                },
+              }
+            : {}),
+        },
+      ]
+    : []),
+  { "@type": "Country", name: "India" },
+];
+
 
 /** Drop keys whose value is empty, so no node carries a blank field. */
 function compact(node: Json): Json {
@@ -112,21 +137,50 @@ function openingHoursSpecification(): Json[] {
   });
 }
 
-/** The two headline offerings — mirrors the two groups on /services. */
-const OFFERINGS = [
-  {
-    name: "Counselling & Testing",
-    description:
-      "Counselling and psychological assessment for children & teens, individuals, and couples & families.",
-    url: `${site.url}/services#counselling-testing`,
-  },
-  {
-    name: "Astrology & Tarot",
-    description:
-      "Optional reflective guidance used alongside counselling — never as a substitute for mental-health treatment, and never to predict the future.",
-    url: `${site.url}${REFLECTIVE_PATH}`,
-  },
-] as const;
+/**
+ * Clinical topics only. Astrology and tarot (`site.reflectiveTopics`) are a
+ * separate, non-clinical offering and are kept out of the practice's and the
+ * practitioner's `knowsAbout`, so search engines read the clinical focus.
+ */
+const clinicalTopics = [...site.topics];
+
+/**
+ * How sessions are delivered — the same three modes, with the same labels, as
+ * the booking flow (src/lib/booking/constants.ts).
+ */
+function serviceChannels(): Json[] {
+  const languages = site.languages.length ? { availableLanguage: site.languages } : {};
+  return [
+    {
+      "@type": "ServiceChannel",
+      name: MODE_LABELS.ONLINE,
+      serviceUrl: `${site.url}${site.booking.path}`,
+      ...languages,
+    },
+    {
+      "@type": "ServiceChannel",
+      name: MODE_LABELS.PHONE,
+      servicePhone: { "@type": "ContactPoint", telephone: `+${site.phone.digits}` },
+      ...languages,
+    },
+    ...(site.location
+      ? [
+          compact({
+            "@type": "ServiceChannel",
+            name: `${MODE_LABELS.IN_PERSON}, ${site.location.locality}`,
+            serviceLocation: compact({
+              "@type": "Place",
+              name: site.name,
+              address: postalAddress(),
+              geo: geoCoordinates(),
+              hasMap: site.location.mapUrl,
+            }),
+            ...languages,
+          }),
+        ]
+      : []),
+  ];
+}
 
 /** The practice: Organization + MedicalBusiness, fully enriched. */
 function organizationNode(): Json {
@@ -157,32 +211,34 @@ function organizationNode(): Json {
     // No `medicalSpecialty`: "Psychiatric" claimed psychiatry (medical doctors)
     // and "Public Health" didn't describe the practice at all. Restore a
     // specialty only once the practitioner's registration is confirmed.
-    knowsAbout: site.topics,
-    availableLanguage: ["English", "Hindi", "Urdu"],
+    knowsAbout: clinicalTopics,
     contactPoint: [
-      {
+      compact({
         "@type": "ContactPoint",
         contactType: "customer support",
         email: site.email,
         telephone: `+${site.phone.digits}`,
-        availableLanguage: ["English", "Hindi", "Urdu"],
+        availableLanguage: site.languages,
         areaServed,
-      },
+      }),
     ],
-    // `availableService` names the clinical work; `makesOffer` frames the same
-    // two tabs commercially. Both are wanted: the first is the medical signal,
-    // the second the offer signal.
-    availableService: services.map((service) => ({
-      "@type": ["MedicalTherapy", "Service"],
-      "@id": `${site.url}${servicePath(service.slug)}#service`,
-      name: `${service.title} counselling`,
-    })),
-    makesOffer: OFFERINGS.map((offer) => ({
-      "@type": "Offer",
-      name: offer.name,
-      description: offer.description,
-      url: offer.url,
-    })),
+    // The clinical services, by reference to their full nodes on each service
+    // page. (`availableService` is only valid on Hospital/MedicalClinic/
+    // Physician, so it isn't used here.) Astrology & tarot is deliberately not
+    // in this catalogue — see reflectiveNode().
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Counselling & psychological assessment",
+      itemListElement: services.map((service) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": ["Service", "PsychologicalTreatment"],
+          "@id": `${site.url}${servicePath(service.slug)}#service`,
+          name: `${service.title} counselling`,
+          url: `${site.url}${servicePath(service.slug)}`,
+        },
+      })),
+    },
     // The practice takes its own bookings, so say where. `ReserveAction` is what
     // turns a "book" intent in search and assistants into this page rather than
     // a phone number.
@@ -192,7 +248,6 @@ function organizationNode(): Json {
       target: {
         "@type": "EntryPoint",
         urlTemplate: `${site.url}${site.booking.path}`,
-        inLanguage: "en",
         actionPlatform: [
           "https://schema.org/DesktopWebPlatform",
           "https://schema.org/MobileWebPlatform",
@@ -200,13 +255,18 @@ function organizationNode(): Json {
       },
       result: {
         "@type": "Reservation",
-        name: "Counselling or reflective session",
+        name: "Counselling session",
       },
     },
     ...(site.practitioner
       ? { employee: { "@id": PERSON_ID }, founder: { "@id": PERSON_ID } }
       : {}),
-    sameAs: [site.socials.instagram, site.socials.facebook].filter(Boolean),
+    sameAs: [
+      site.socials.googleBusinessProfile,
+      site.socials.instagram,
+      site.socials.facebook,
+      site.socials.linkedin,
+    ].filter(Boolean),
   });
 }
 
@@ -217,6 +277,7 @@ function webSiteNode(): Json {
     "@id": SITE_ID,
     url: site.url,
     name: site.name,
+    alternateName: site.formerName,
     description: site.description,
     inLanguage: "en",
     publisher: { "@id": ORG_ID },
@@ -234,14 +295,43 @@ function personNode(): Json | undefined {
     "@type": "Person",
     "@id": PERSON_ID,
     name: person.name,
+    honorificPrefix: person.honorificPrefix,
     jobTitle: person.jobTitle,
     url: `${site.url}/about`,
+    image: person.photo ? `${site.url}${person.photo}` : undefined,
     worksFor: { "@id": ORG_ID },
-    knowsAbout: site.topics,
-    hasCredential: person.credentials.map((credential) => ({
-      "@type": "EducationalOccupationalCredential",
-      name: credential,
+    alumniOf: person.alumniOf.map((name) => ({
+      "@type": "CollegeOrUniversity",
+      name,
     })),
+    knowsAbout: [...person.modalities, ...clinicalTopics],
+    hasCredential: [
+      ...(person.registration
+        ? [
+            compact({
+              "@type": "EducationalOccupationalCredential",
+              credentialCategory: "Professional registration",
+              name: [
+                "Rehabilitation Council of India — Central Rehabilitation Register",
+                person.registrationCategory,
+              ]
+                .filter(Boolean)
+                .join(", "),
+              identifier: `CRR No. ${person.registration}`,
+              recognizedBy: {
+                "@type": "Organization",
+                name: "Rehabilitation Council of India",
+                url: "https://rehabcouncil.nic.in/",
+              },
+            }),
+          ]
+        : []),
+      ...person.credentials.map((credential) => ({
+        "@type": "EducationalOccupationalCredential",
+        credentialCategory: "degree",
+        name: credential,
+      })),
+    ],
   });
 }
 
@@ -293,7 +383,11 @@ export function breadcrumbJsonLd(trail: Crumb[]): Json {
 function serviceNode(service: Service): Json {
   const url = `${site.url}${servicePath(service.slug)}`;
   return compact({
-    "@type": ["MedicalTherapy", "Service"],
+    // `PsychologicalTreatment`: "care relying upon counseling, dialogue and
+    // communication aimed at improving a mental health condition without use of
+    // drugs" — the precise clinical type, delivered by an RCI-registered
+    // practitioner. `Service` carries provider, area and offers.
+    "@type": ["Service", "PsychologicalTreatment"],
     "@id": `${url}#service`,
     name: `${service.title} counselling`,
     alternateName: service.audience,
@@ -302,6 +396,7 @@ function serviceNode(service: Service): Json {
     url,
     provider: { "@id": ORG_ID },
     areaServed,
+    availableChannel: serviceChannels(),
     audience: { "@type": "PeopleAudience", name: service.audience },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -416,18 +511,40 @@ export function servicesItemListJsonLd(): Json {
 /* ── Blog ─────────────────────────────────────────────────────────── */
 
 /** Author: the named practitioner when known, otherwise the practice itself. */
+/**
+ * The author, written out rather than as a bare `@id`: Google's Article
+ * guidelines want the author's name and a URL on the article itself, and an
+ * inline node can't fail to resolve. The `@id` still merges it with the full
+ * Person node in the site graph.
+ */
 function authorRef(): Json {
-  return site.practitioner
-    ? { "@id": PERSON_ID }
-    : { "@type": "Organization", "@id": ORG_ID, name: site.name };
+  const person = site.practitioner;
+  return person
+    ? compact({
+        "@type": "Person",
+        "@id": PERSON_ID,
+        name: person.name,
+        honorificPrefix: person.honorificPrefix,
+        jobTitle: person.jobTitle,
+        url: `${site.url}/about`,
+      })
+    : { "@type": "Organization", "@id": ORG_ID, name: site.name, url: site.url };
 }
+
+/** The journal, inline, so a post's `isPartOf` resolves on the post page. */
+const blogRef: Json = {
+  "@type": "Blog",
+  "@id": BLOG_ID,
+  name: `${site.name} — Journal`,
+  url: `${site.url}/blog`,
+};
 
 /** Topics from `site.topics` that the piece actually talks about. */
 function keywordsFor(post: PublicPost): string[] {
   const haystack = `${post.title} ${post.excerpt} ${post.content}`
     .replace(/<[^>]*>/g, " ")
     .toLowerCase();
-  const matched = site.topics.filter((topic) =>
+  const matched = [...site.topics, ...site.reflectiveTopics].filter((topic) =>
     haystack.includes(topic.toLowerCase()),
   );
   return [...new Set([post.category, ...matched])];
@@ -453,8 +570,15 @@ export function blogPostingJsonLd(post: PublicPost): Json {
     url,
     author: authorRef(),
     publisher: { "@id": ORG_ID },
-    isPartOf: { "@id": BLOG_ID },
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    isPartOf: blogRef,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+      // Only claimed when it's true — see `editorial` in src/lib/site.ts.
+      ...(site.practitioner && site.editorial.practitionerReviewsArticles
+        ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: post.updatedAt }
+        : {}),
+    },
   });
 }
 
@@ -475,6 +599,7 @@ export function blogJsonLd(posts: PublicPost[]): Json {
       "@id": `${site.url}/blog/${post.slug}#article`,
       headline: post.title,
       description: post.excerpt,
+      image: post.coverImage,
       url: `${site.url}/blog/${post.slug}`,
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
@@ -483,24 +608,93 @@ export function blogJsonLd(posts: PublicPost[]): Json {
   };
 }
 
+/* ── Topic guides (/counselling/<slug>) ───────────────────────────── */
+
+/**
+ * A topic guide: the page itself (`MedicalWebPage` — health information, with
+ * its review date and cited sources) and the counselling service it describes.
+ * Assessment isn't treatment, so the career page's service is a plain
+ * `Service`; every other topic is `PsychologicalTreatment`, like the service
+ * pages. `reviewedBy` is only claimed when it's true — see `editorial` in
+ * src/lib/site.ts. The FAQ block is a separate node, via `faqJsonLd`.
+ */
+export function topicPageJsonLd(topic: Topic): Json {
+  const url = `${site.url}${topicPath(topic.slug)}`;
+  const reviewed = Boolean(site.practitioner && site.editorial.practitionerReviewsArticles);
+  const isAssessment = topic.slug === "career-assessment";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      compact({
+        "@type": "MedicalWebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: topic.h1,
+        description: topic.metaDescription,
+        inLanguage: "en",
+        isPartOf: { "@id": SITE_ID },
+        publisher: { "@id": ORG_ID },
+        about: { "@id": `${url}#service` },
+        dateModified: topic.reviewed,
+        ...(reviewed ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: topic.reviewed } : {}),
+        citation: topic.sources.map((source) => ({
+          "@type": "CreativeWork",
+          name: source.title,
+          url: source.url,
+          publisher: { "@type": "Organization", name: source.publisher },
+        })),
+        relatedLink: topic.relatedServices.map((slug) => `${site.url}${servicePath(slug)}`),
+      }),
+      compact({
+        "@type": isAssessment ? "Service" : ["Service", "PsychologicalTreatment"],
+        "@id": `${url}#service`,
+        name: topic.eyebrow,
+        description: topic.summary,
+        serviceType: isAssessment
+          ? "Career and psychometric assessment"
+          : "Counselling and psychological assessment",
+        url,
+        provider: { "@id": ORG_ID },
+        areaServed,
+        availableChannel: serviceChannels(),
+      }),
+    ],
+  };
+}
+
 /* ── FAQ ──────────────────────────────────────────────────────────── */
 
-/** FAQPage schema built from the published FAQ groups. */
-export function faqPageJsonLd(groups: PublicFaqGroup[]): Json {
+/**
+ * FAQPage for any page that *shows* these questions and answers — /faq, and
+ * the FAQ block on a service page. Markup must match visible text, so only
+ * pass items that are rendered in full on `path`. Returns null for an empty
+ * list rather than an invalid FAQPage.
+ */
+export function faqJsonLd(
+  items: { question: string; answer: string }[],
+  path: string,
+): Json | null {
+  if (!items.length) return null;
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": `${site.url}/faq#faq`,
+    "@id": `${site.url}${path}#faq`,
     inLanguage: "en",
     isPartOf: { "@id": SITE_ID },
-    mainEntity: groups
-      .flatMap((g) => g.items)
-      .map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: item.answer },
-      })),
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
+}
+
+/** FAQPage schema built from the published FAQ groups on /faq. */
+export function faqPageJsonLd(groups: PublicFaqGroup[]): Json | null {
+  return faqJsonLd(
+    groups.flatMap((g) => g.items),
+    "/faq",
+  );
 }
 
 /**

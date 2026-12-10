@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { Mail, Phone } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { Section } from "@/components/ui/Section";
@@ -16,6 +16,8 @@ export const metadata = pageMetadata({
   title: "Book a Counselling or Assessment Session",
   description: `Book counselling, an assessment or a reflective session with ${site.name}. Pick a time that suits you, tell us what brings you here, and we'll confirm by email.`,
   path: "/book",
+  // No route-level opengraph-image file here, so name the sitewide card.
+  images: SITE_SHARE_IMAGES,
 });
 
 // Session types are database-backed, so a database-less build self-heals.

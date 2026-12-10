@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   // Emit a self-contained server bundle (`.next/standalone`) so the Docker
   // runner stage can ship without node_modules. Harmless on Vercel.
   output: "standalone",
+  // Don't advertise the framework in an `x-powered-by` header.
+  poweredByHeader: false,
   // Inlined at build, so every render of this deployment agrees on one date.
   env: {
     SITE_LAST_MODIFIED: siteLastModified(),

@@ -6,6 +6,8 @@
  * shouldn't be re-sorted.
  */
 
+import { site } from "@/lib/site";
+
 export const aboutIntro = [
   "Don't you think that we humans have a mind to think and solve our problems?",
   "Recognise and recall your ability, step by step, with Serene Steps.",
@@ -58,3 +60,31 @@ export const values: Value[] = [
     text: "Endings matter. We close well — looking back at what shifted, and being clear about what comes next.",
   },
 ];
+
+/* ── Meet your counsellor ─────────────────────────────────────────── */
+
+/** Where anyone can look up an RCI registration. */
+export const RCI_URL = "https://rehabcouncil.nic.in/";
+
+const person = site.practitioner;
+
+/**
+ * Copy for the practitioner section on /about. Only confirmed facts: the name,
+ * role and RCI registration from src/lib/site.ts. Qualifications, years and
+ * approaches are rendered there too, but only once filled in.
+ */
+export const practitionerBio = {
+  eyebrow: "Meet your counsellor",
+  paragraphs: person
+    ? [
+        `${person.displayName} is the founder of ${site.name} and the ${person.jobTitle.toLowerCase()} you'll work with — whether you're coming for yourself, for your child, or for your relationship.`,
+        ...(person.registration
+          ? [
+              "She is registered with the Rehabilitation Council of India (RCI), the statutory body that keeps India's Central Rehabilitation Register of qualified professionals.",
+            ]
+          : []),
+        "Sessions are confidential and unhurried. You set the pace, and the work follows the six values further down this page — beginning with safety, and ending with a proper close.",
+      ]
+    : [],
+  verifyNote: "Anyone can check an RCI registration on the Council's website:",
+} as const;

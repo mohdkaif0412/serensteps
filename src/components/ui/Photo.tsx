@@ -36,6 +36,9 @@ export function Photo({
         alt={image.alt}
         fill
         priority={priority}
+        // `priority` alone preloads but leaves the <img> at default fetch
+        // priority; the LCP image should say so explicitly.
+        fetchPriority={priority ? "high" : undefined}
         sizes={sizes}
         placeholder="blur"
         blurDataURL={BLUR_DATA_URL}

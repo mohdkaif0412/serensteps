@@ -26,6 +26,11 @@ export default async function SiteLayout({
       {/* Must be parsed before the curtain below it, so a reader already in
           this session never sees it flash. */}
       <BootLoaderFlag />
+      {/* Without JavaScript, nothing would ever reveal the below-the-fold
+          sections — show them as they are. */}
+      <noscript>
+        <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+      </noscript>
       <BootLoader />
       <RouteProgress />
       {/* Fine pointers only, and never under prefers-reduced-motion. */}

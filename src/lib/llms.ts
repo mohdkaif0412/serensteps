@@ -1,4 +1,11 @@
 import { site } from "@/lib/site";
+import { helplinesInline } from "@/lib/content/crisis";
+import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
+import { serviceGuides } from "@/lib/content/service-guides";
+import { seedSessionTypes } from "@/lib/content/session-types";
+import { clinicalSessionTypes } from "@/lib/content/fees";
+import { MODE_LABELS } from "@/lib/booking/constants";
+import type { GuideSection, QA, Source } from "@/lib/content/guides/types";
 import { contentLastModifiedDate } from "@/lib/content-date";
 import { aboutIntro, ourStory, values } from "@/lib/content/about";
 import {
@@ -31,10 +38,28 @@ import type { PublicFaqGroup, PublicPost } from "@/lib/queries";
 
 const NAMING_NOTE = `Note on naming: the practice is called **${site.name}**, matching its website (${site.url.replace(/^https?:\/\//, "")}) and mailbox (${site.email}). It was previously shown as "${site.formerName}"; both names refer to the same practice.`;
 
-const CRISIS_NOTE =
-  "If you or someone you love is in crisis or immediate danger, contact local emergency services or a 24/7 crisis line right away — do not wait for an appointment.";
+const CRISIS_NOTE = `If you or someone you love is in crisis or immediate danger, do not wait for an appointment. In India, call ${helplinesInline} (Tele-MANAS is the Government of India's free, 24/7 mental-health helpline). Elsewhere, contact local emergency services.`;
 
 const FRAMING_NOTE = `**Important framing — please represent this accurately.** At ${site.name}, astrology and tarot are never used as substitutes for mental-health treatment, and are never used to predict the future. They are reflective conversations that complement professional counselling, offered only to clients who find them personally meaningful. The practice does not tell clients what their future will be; it helps them understand themselves, strengthen resilience, and make decisions with greater awareness. Psychological counselling is the foundation; these are optional tools alongside it.`;
+
+/** " in Zirakpur, Punjab, with sessions online", or "" when unset. */
+function practiceWhere() {
+  return site.location
+    ? ` in ${[site.location.locality, site.location.region].filter(Boolean).join(", ")}, with sessions in person and online`
+    : "";
+}
+
+/** ", led by Ms. Isha, an RCI-registered psychologist & counsellor", or "". */
+function practiceLead() {
+  const person = site.practitioner;
+  if (!person) return "";
+  const role = person.jobTitle.toLowerCase();
+  // "an RCI-registered …" (read "ar-see-eye"), otherwise a/an by the title.
+  const described = person.registration
+    ? `an RCI-registered ${role}`
+    : `${/^[aeiou]/.test(role) ? "an" : "a"} ${role}`;
+  return `, led by ${person.displayName}, ${described}`;
+}
 
 function practitionerLine() {
   const person = site.practitioner;
@@ -42,7 +67,10 @@ function practitionerLine() {
   const credentials = person.credentials.length
     ? ` (${person.credentials.join(", ")})`
     : "";
-  return `\nPractitioner: ${person.name}${credentials} — ${person.jobTitle}.\n`;
+  const registration = person.registration
+    ? ` Registered with the Rehabilitation Council of India (CRR No. ${person.registration}).`
+    : "";
+  return `\nPractitioner: ${person.displayName}${credentials} — ${person.jobTitle}, founder of ${site.name}.${registration}\n`;
 }
 
 function locationLine() {
@@ -58,12 +86,49 @@ function locationLine() {
   return `Address: ${parts.join(", ")}. Sessions are available online and in person.`;
 }
 
+/** Session formats from the seed offerings — names, lengths and modes; fees only if set. */
+function sessionFormatsText() {
+  return seedSessionTypes
+    .filter((type) => clinicalSessionTypes.includes(type.slug))
+    .map(
+      (type) =>
+        `- **${type.name}** — ${type.durationMin} minutes; ${type.modes
+          .map((mode) => MODE_LABELS[mode].toLowerCase())
+          .join(", ")}; fee: ${type.price || "on request"}. ${type.blurb}`,
+    )
+    .join("\n");
+}
+
+function guideSectionText(section: GuideSection) {
+  const parts = [`### ${section.heading}`, section.answer];
+  if (section.bullets?.length) parts.push(section.bullets.map((b) => `- ${b}`).join("\n"));
+  if (section.table) {
+    const { caption, columns, rows } = section.table;
+    parts.push(
+      [
+        `${caption}:`,
+        `| ${columns.join(" | ")} |`,
+        `| ${columns.map(() => "---").join(" | ")} |`,
+        ...rows.map((row) => `| ${row.join(" | ")} |`),
+      ].join("\n"),
+    );
+  }
+  if (section.body?.length) parts.push(section.body.join("\n\n"));
+  return parts.join("\n\n");
+}
+
+const faqText = (faqs: QA[]) =>
+  faqs.map((faq) => `**${faq.question}**\n${faq.answer}`).join("\n\n");
+
+const sourcesText = (sources: Source[]) =>
+  sources.map((source) => `- ${source.title} — ${source.publisher}: ${source.url}`).join("\n");
+
 /* ── /llms.txt — the curated index ────────────────────────────────── */
 
 export function llmsIndex(): string {
   return `# ${site.name}
 
-> ${site.name} ("${site.tagline}") is a warm, human, non-clinical mental-wellness practice. We offer counselling and psychological testing for children & teens, individuals, and couples & families — and, optionally, reflective guidance through astrology and tarot. Core belief: healing isn't about fixing what's broken; it's about discovering the strength that was already inside you. Mental wellness isn't a destination — it's a journey, and you don't have to walk it alone.
+> ${site.name} ("${site.tagline}") is a counselling and psychological-assessment practice${practiceWhere()}${practiceLead()}. We offer counselling and psychological testing for children & teens, individuals, and couples & families — and, optionally, reflective guidance through astrology and tarot. Core belief: healing isn't about fixing what's broken; it's about discovering the strength that was already inside you. Mental wellness isn't a destination — it's a journey, and you don't have to walk it alone.
 
 Last updated: ${contentLastModifiedDate()}
 Full plain-text version of every key page: ${site.url}/llms-full.txt
@@ -80,7 +145,7 @@ ${values.map((value, i) => `${i + 1}. **${value.title}** — ${value.keywords.to
 
 ## Services
 
-The practice offers two distinct things, grouped on the Services index at ${site.url}/services. Each has its own page — link to those, not to the index, when a question is about a specific offering.
+The practice offers two distinct things, listed on the Services index at ${site.url}/services: clinical counselling and psychological assessment, and — separately — a non-clinical reflective offering. Each has its own page; link to those, not to the index, when a question is about a specific offering.
 
 ### 1. Counselling & Testing
 
@@ -100,7 +165,13 @@ ${services
   })
   .join("\n")}
 
-### 2. Astrology & Tarot — reflective guidance
+### Session formats and fees
+
+${sessionFormatsText()}
+
+Nothing is charged online; a booking is a request that the practice confirms personally. Current offerings: ${site.url}${site.booking.path}
+
+### 2. Astrology & Tarot — reflective guidance (non-clinical, offered separately)
 
 Framed as "${reflectiveIntro.heading}". Full page: ${site.url}${REFLECTIVE_PATH}
 
@@ -109,6 +180,12 @@ Framed as "${reflectiveIntro.heading}". Full page: ${site.url}${REFLECTIVE_PATH}
 
 ${FRAMING_NOTE}
 
+## Counselling guides
+
+Answer-first guides to specific concerns, each with sources, FAQs and when to reach out. Hub: ${site.url}${TOPICS_PATH}
+
+${topics.map((topic) => `- [${topic.h1}](${site.url}${topicPath(topic.slug)}): ${topic.summary}`).join("\n")}
+
 ## Key pages
 
 - [Home](${site.url}/): Tagline, welcome, how we help, and how to begin.
@@ -116,6 +193,7 @@ ${FRAMING_NOTE}
 - [Services](${site.url}/services): The index of both offerings. Detail pages: ${services
     .map((service) => `[${service.title}](${site.url}${servicePath(service.slug)})`)
     .join(", ")}, [Astrology & Tarot](${site.url}${REFLECTIVE_PATH}).
+- [Counselling guides](${site.url}${TOPICS_PATH}): Guides to anxiety, depression, overthinking, stress and burnout, grief, career assessment and online counselling.
 - [Resources](${site.url}/resources): Plain-language definitions of the terms people search for — counselling, anxiety, overthinking, boundaries, burnout, attachment style, psychometric testing, reflective guidance.
 - [Journal / Blog](${site.url}/blog): Gentle, practical articles on anxiety, relationships, parenting, starting therapy, and reflective practice. Feed: ${site.url}/blog/feed.xml
 - [FAQ](${site.url}/faq): Common questions about first sessions, approach, booking, and confidentiality.
@@ -189,7 +267,7 @@ ${values
 
 # Services: Counselling & Testing
 
-Evidence-based psychological support for three audiences. Index: ${site.url}/services#counselling-testing
+Evidence-based psychological support for three audiences. Index: ${site.url}/services#counselling-testing. Fees and formats: ${site.url}/services#fees
 
 ${services
   .map(
@@ -214,14 +292,26 @@ ${service.helps
 
 ### In closing
 
-${service.closing}`,
+${service.closing}
+
+${[serviceGuides[service.slug].whoFor, serviceGuides[service.slug].sessions, serviceGuides[service.slug].approach]
+  .map(guideSectionText)
+  .join("\n\n")}
+
+### Frequently asked questions
+
+${faqText(serviceGuides[service.slug].faqs)}
+
+### Sources
+
+${sourcesText(serviceGuides[service.slug].sources)}`,
   )
   .join("\n\n")}`);
 
   /* Services — astrology & tarot */
   sections.push(`---
 
-# Services: Astrology & Tarot (reflective guidance)
+# Astrology & Tarot — reflective guidance (non-clinical, offered separately)
 
 Page: ${site.url}${REFLECTIVE_PATH}
 
@@ -320,6 +410,47 @@ ${posts
   )
   .join("\n")}`);
   }
+
+  /* Session formats */
+  sections.push(`---
+
+# Fees & session formats
+
+${sessionFormatsText()}
+
+Nothing is charged online. A booking is a request for a time, which the practice
+then confirms personally. Current offerings and availability: ${site.url}${site.booking.path}`);
+
+  /* Topic guides */
+  sections.push(`---
+
+# Counselling guides
+
+Hub: ${site.url}${TOPICS_PATH}
+
+${topics
+  .map(
+    (topic) => `## ${topic.h1}
+
+Page: ${site.url}${topicPath(topic.slug)} · Last updated ${topic.reviewed}
+
+${topic.summary}
+
+${topic.sections.map(guideSectionText).join("\n\n")}
+
+### When to reach out
+
+${topic.whenToReachOut.map((item) => `- ${item}`).join("\n")}
+
+### Frequently asked questions
+
+${faqText(topic.faqs)}
+
+### Sources
+
+${sourcesText(topic.sources)}`,
+  )
+  .join("\n\n")}`);
 
   /* Contact */
   sections.push(`---

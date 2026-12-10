@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { StepsPath } from "@/components/ui/StepsPath";
@@ -10,6 +12,12 @@ import { WaveEdge } from "@/components/ui/WaveEdge";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { TestimonialDuo } from "@/components/sections/Testimonials";
 import { KeepReading } from "@/components/sections/InternalLinks";
+import { SessionFormats } from "@/components/sections/SessionFormats";
+import {
+  GuideFaqs,
+  GuideSectionBlock,
+  GuideSources,
+} from "@/components/sections/GuideBlocks";
 import {
   ServiceHero,
   ConcernChips,
@@ -20,7 +28,10 @@ import {
   RelatedServices,
 } from "@/components/sections/ServiceBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { serviceJsonLd } from "@/lib/structured-data";
+import { faqJsonLd, serviceJsonLd } from "@/lib/structured-data";
+import { serviceGuides } from "@/lib/content/service-guides";
+import { getTopic, topicPath } from "@/lib/content/topics";
+import type { ServiceGuide } from "@/lib/content/guides/types";
 import {
   getService,
   serviceSlugs,
@@ -30,6 +41,7 @@ import {
 import { getPublishedPosts, getPublishedTestimonials } from "@/lib/queries";
 import { glossaryForService, postsForService } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
+import { sessionTypesForService } from "@/lib/content/fees";
 import { cn } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -187,6 +199,8 @@ export default async function ServiceDetailPage({ params }: Params) {
   if (!service) notFound();
 
   const variant = variants[service.slug];
+  const guide = serviceGuides[service.slug];
+  const path = servicePath(service.slug);
   const [testimonials, { posts }] = await Promise.all([
     getPublishedTestimonials(),
     // A dozen is plenty to pick the three most relevant from.
@@ -203,19 +217,26 @@ export default async function ServiceDetailPage({ params }: Params) {
   return (
     <StepsPath steps={5}>
       <JsonLd data={serviceJsonLd(service)} />
+      <JsonLd data={faqJsonLd(guide.faqs, path)} />
 
       <ServiceHero service={service} {...variant.hero} />
 
       {variant.order.map((key) => blocks[key])}
 
+      <GuideBand guide={guide} />
+
       <JourneySection surface={variant.journeySurface} />
 
       <ClosingQuote text={service.closing} />
 
+      <SessionFormats only={sessionTypesForService[service.slug]} surface="mist" />
+
+      <FaqBand guide={guide} />
+
       <TestimonialDuo items={voices} />
       <KeepReading
         posts={postsForService(service, posts)}
-        terms={glossaryForService(servicePath(service.slug))}
+        terms={glossaryForService(path)}
       />
       <RelatedServices currentSlug={service.slug} />
       <FinalCta />
@@ -286,6 +307,63 @@ function HelpsBand({ service, variant }: { service: Service; variant: Variant })
           <p className="mt-4 text-lg leading-[1.8] text-muted">{lede}</p>
         </Reveal>
         <HelpsShowcase service={service} columns={columns} />
+      </Container>
+    </Section>
+  );
+}
+
+/* ── The answer-first guide: who it's for, what sessions are, how it works ── */
+
+function GuideBand({ guide }: { guide: ServiceGuide }) {
+  return (
+    <Section surface="paper" spacing="lg">
+      <Container>
+        <div className="max-w-3xl space-y-14">
+          {[guide.whoFor, guide.sessions, guide.approach].map((section) => (
+            <Reveal key={section.heading}>
+              <GuideSectionBlock section={section} />
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
+function FaqBand({ guide }: { guide: ServiceGuide }) {
+  const topics = guide.relatedTopics
+    .map((slug) => getTopic(slug))
+    .filter((topic) => topic !== undefined);
+
+  return (
+    <Section surface="paper" spacing="lg">
+      <Container>
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <GuideFaqs faqs={guide.faqs} />
+            <GuideSources sources={guide.sources} className="mt-12" />
+          </div>
+          {topics.length > 0 && (
+            <Reveal className="lg:col-span-4">
+              <aside className="rounded-[1.5rem] border border-sage-deep/25 bg-cream p-6 lg:sticky lg:top-28">
+                <h2 className="font-display text-xl text-forest">Guides to specific concerns</h2>
+                <ul className="mt-4 space-y-3 border-t border-sage-deep/25 pt-4">
+                  {topics.map((topic) => (
+                    <li key={topic.slug}>
+                      <Link
+                        href={topicPath(topic.slug)}
+                        className="group inline-flex items-start gap-2 font-medium text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest"
+                      >
+                        <ArrowRight className="mt-1 size-4 shrink-0 text-mint-deep" aria-hidden="true" />
+                        {topic.eyebrow}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            </Reveal>
+          )}
+        </div>
       </Container>
     </Section>
   );

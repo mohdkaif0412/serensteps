@@ -1,301 +1,258 @@
-# Serene Steps: SEO & GEO Audit (Phase 1)
+# Serene Steps: SEO & GEO Re-audit (Phase 1)
 
-**Date:** 26 Nov 2026 · **Scope:** https://serenesteps.net and this repo · **Status:** audit only, no code changed
+**Date:** 10 Dec 2026 · **Scope:** https://serenesteps.net (production) and `main` @ `a1edbe6` · **Status:** audit only, no code changed
+
+The previous audit (26 Nov 2026) is in git history at `a1edbe6:SEO_AUDIT.md`. This audit re-measures everything from scratch. §7 lists what has been fixed since then.
 
 ## How this was measured
 
 | Source | What it tells us |
 | --- | --- |
-| Live production (`curl` of serenesteps.net) | What Google and the AI crawlers actually see today |
-| The local working tree: `HEAD` plus uncommitted changes | What would ship next |
-| A production build (`next build && next start`) in an isolated copy, plus Lighthouse 12.8 **mobile** preset | Performance baseline |
-| Raw server HTML parsed per route (no JS executed) | What non-rendering crawlers (GPTBot, ClaudeBot, PerplexityBot) receive |
+| `curl` of every URL in the live sitemap (19 URLs plus a 404), with Googlebot, GPTBot, ClaudeBot, PerplexityBot and mobile-Chrome user agents | What crawlers actually receive. All user agents get identical HTML. |
+| Raw server HTML parsed per page, with no JavaScript executed | What non-rendering AI crawlers see |
+| Lighthouse 12.8.2, **mobile** preset, against **production** (10 pages; the homepage run 3×) | Lab performance |
+| Local `next dev`, in IST and in UTC | Reproduction attempts for the homepage hydration error |
 
-The local dev server had no `DATABASE_URL`, so DB-backed content (FAQs, posts, testimonials) was checked against **production**.
+Field data (CrUX: real-user LCP, INP and CLS) could **not** be fetched: the keyless PageSpeed API quota was exhausted. Check pagespeed.web.dev or Search Console → Core Web Vitals. A site this new may not have CrUX data yet.
 
----
-
-## 0. Blockers: decisions needed before Phase 2
-
-| # | Decision | Why it blocks |
-| --- | --- | --- |
-| **D1** | **Is the brand "Serene Step" or "Serene Steps"?** Production and the last commit say **Serene Step**; the code there says the singular is "intentional and confirmed". An **uncommitted rebrand in the working tree** changes 85 lines to **Serene Steps** and swaps in a new logo. Your brief writes "Serene Step". | Entity consistency is the foundation of every GEO task. The name has to be identical on the site, in schema, in llms.txt, on Google Business Profile (GBP) and on social profiles. |
-| **D2** | **Another session is editing this repo right now.** Session `kaif-internal-10` is mid-change on the rebrand and a new 404 flow (`(site)/[...missing]`, `not-found.tsx`). | Phase 2 touches the same files (`site.ts`, `structured-data.ts`, page metadata). That work must be committed or paused first, or the two sets of edits will clobber each other. |
-| **D3** | **The sample testimonials are live** (see C1). Are there any **real, consented** testimonials? | Determines whether the testimonial sections stay and whether any Review markup is allowed. Today the answer must be no. |
-| **D4** | **Practitioner facts:** name, qualifications, registration (for example RCI) and years of practice. | Schema type, `Person` markup, bylines, the About page and llms.txt all depend on these. None exist anywhere today. |
-| **D5** | **Location model:** a physical address (NAP) or online only, and which city or region is served. | Local SEO, LocalBusiness fields, titles and GBP. Every location env var is unset in production. |
-| **D6** | **AI training crawlers:** allow or block (GPTBot, Google-Extended, Applebot-Extended, ClaudeBot)? | Currently allowed. Your brief asks to confirm with the client first. |
-
-### The stack differs from the brief
-
-These items in the brief need adapting:
-
-- **Booking:** there is **no Cal.com**. Booking is built in (`/book`, Prisma `SessionType`/`Booking`; see `AGENTS.md`). "Lazy-load the Cal.com embed" doesn't apply. Conversion events attach to the in-house `/book` flow instead.
-- **Email:** **Nodemailer (SMTP)** is used, **not Resend**. A post-session review-request email would go through `src/lib/booking/emails.ts`.
-- **Analytics:** Plausible (cookieless) is already wired. It's off unless `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set. Recommend keeping this rather than GA4 on a mental-health site.
-- **Docs:** `README.md` still describes Cal.com and Resend, which contradicts `AGENTS.md` and the code.
+Production runs the current code: keyword-first titles, breadcrumbs and "Keep reading" blocks are all live.
 
 ---
 
-## Summary: ranked issues
+## 1. "The live homepage doesn't output JSON-LD": the finding
 
-Impact: **H**igh / **M**edium / **L**ow. Effort: **S** (< ½ day), **M** (½–2 days), **L** (> 2 days). "Client" means the fix needs facts from the client.
+**The JSON-LD is there.** `https://serenesteps.net/` returns one `<script type="application/ld+json">` holding an `@graph` with `Organization`+`MedicalBusiness` and `WebSite`. Every user agent tested receives it, AI bots included. It is server-rendered and sits at the very top of `<body>`, immediately after `</head>`. Every other page adds `BreadcrumbList` and its own page-type nodes.
 
-| ID | Issue | Impact | Effort |
-| --- | --- | --- | --- |
-| **C1** | Invented "sample" testimonials are published on the live site | **H** (trust/legal) | S |
-| **C2** | Brand name split across prod, code and llms.txt; the rebrand drops `alternateName` | **H** | S + Client |
-| **H1** | FAQ answers missing from server HTML: **1 of 13** present | **H** | S |
-| **H2** | 9 pages inherit the homepage's `og:title` and `og:url` | **H** | S |
-| **H3** | `/privacy` and `/terms` canonicalise to the homepage | **H** | S |
-| **H4** | No named practitioner or credentials anywhere (YMYL E-E-A-T) | **H** | M + Client |
-| **H5** | Schema says "Psychiatric" MedicalBusiness; the About page says "non-clinical" | **H** | S + Client |
-| **H6** | Mobile LCP 3.0–7.3 s; `/services` weighs 7.35 MB (autoplay videos) | **H** | M |
-| **H7** | Boot curtain is dismissed only by JS, with no CSS fallback | M–H | S |
-| **H8** | No location or keyword targeting (all location env vars unset) | **H** | S + Client |
-| **H9** | Blog: placeholder covers from picsum.photos, no author, no internal links | **H** | M |
-| M1 | Titles are brand-led and keyword-free; service H1s read "Individual" etc. | M | S |
-| M2 | 8 of 15 meta descriptions are outside 140–160 chars | M | S |
-| M3 | `www` → apex uses a **307**; `http://www` takes two hops | M | S (Vercel) |
-| M4 | robots.txt is missing OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Perplexity-User and others | M | S + Client |
-| M5 | Weak internal linking; no breadcrumb UI | M | M |
-| M6 | Admin has minimal SEO fields: no counters, preview, OG image, noindex, FAQ or cover alt | M | M |
-| M7 | Sitemap `lastmod` for static pages = "now", refreshed every 10 minutes | M | S |
-| M8 | FAQPage JSON-LD is emitted even when it has zero questions | L–M | S |
-| M9 | Below-the-fold content is server-rendered at `opacity:0.001` (invisible without JS) | M | S |
-| M10 | `/blog` is fully dynamic (no ISR); `?page=99` returns a 200 soft-404 | M | S–M |
-| M11 | llms.txt gaps: wrong naming note, phone without +91, no people/place/FAQs | M | S |
-| M12 | Terms page shows a "this is a template" note publicly; legal pages need review | M | S |
-| M13 | Crisis note is generic, with no national helpline | M | S |
-| L1 | No `error.tsx` / `global-error.tsx`; the 404 work is in progress in another session | L | S |
-| L2 | Minor perf: unused/legacy JS ~38 KiB, responsive images, 8 font files | L | S |
-| L3 | `x-powered-by` header, non-standard `Host:` line in robots.txt, RSS enclosure `length="0"` | L | S |
+Why it can look missing:
 
-### Quick wins: high impact, small effort, no client input needed
-
-C1 (unpublish), H1, H2, H3, H7, M3, M7, M8, M2.
+1. **It is in `<body>`, not `<head>`.** Searching only the `<head>` in view-source or DevTools finds nothing. Google and schema.org parse JSON-LD anywhere in the document, so this is valid.
+2. **Google's Rich Results Test reports the business node as invalid.** `MedicalBusiness` is a subtype of `LocalBusiness`, and Google **requires `address`** for LocalBusiness. No address is configured (`NEXT_PUBLIC_ADDRESS_*` is unset), so the test shows the Local Business item with an error, and that can read as "no structured data". The fix is the address placeholder in Phase 3/4, or a non-LocalBusiness type if the practice is online-only (decision D2).
+3. **The homepage has the fewest nodes of any page.** There is no BreadcrumbList on the homepage (correct), so it looks thin beside inner pages.
 
 ---
 
-## 1. Rendering
+## 2. Per-page report (live production)
 
-**Good:**
-- Every public page is static or ISR, server-rendered in the App Router (build output: `○`/`●`). `/booking/[token]` and `/admin` are dynamic and `noindex`.
-- Above-the-fold copy uses CSS-only entrances (`RevealText`, `.rise-in` starting at `opacity:0.1`). The hero image is `priority` and un-gated.
-- The inactive Services tab is server-rendered with `hidden`, so its text is crawlable.
-- Glossary detail is collapsed with CSS, not unmounted.
+T = title length, D = description length (targets: title ≤ 60, description ≤ 155). Words = text inside `<main>`. "Int" = distinct internal link targets. Every page has a self-referencing canonical, is indexable (no `noindex`) and is in the sitemap. Every `<img>` has an `alt` attribute; the one `alt=""` per page is a decorative 16%-opacity background, which is correct.
 
-| ID | Finding | Evidence | Fix |
-| --- | --- | --- | --- |
-| **H1** | `Accordion` unmounts closed answers with `AnimatePresence`. Production `/faq` ships **1 of 13** answers in its HTML. Non-JS AI crawlers see 12 questions and no answers, and the FAQPage JSON-LD claims content that isn't on the page. | [Accordion.tsx:68-85](src/components/ui/Accordion.tsx#L68-L85) | Always render every answer. Collapse with `<details>`/`<summary>`, or a CSS height/`hidden="until-found"` panel. Keep the animation on top. |
-| **H7** | `BootLoader` is a full-viewport opaque `bg-forest` overlay. It is removed only by a `useEffect` after hydration. With no JS (or a failed hydration) the page stays covered forever; on slow phones it shows until hydration ends. | [BootLoader.tsx:96-151](src/components/ui/BootLoader.tsx#L96-L151), `.boot` in [globals.css:360](src/app/globals.css#L360) | Add a CSS-only `animation: boot-out … 1.1s forwards` so it always clears, and keep JS only to clear it sooner. Or drop it on mobile. |
-| **M9** | `Reveal` server-renders `style="opacity:0.001; transform:…"` on all below-the-fold sections. Text is in the HTML (fine for crawlers), but it is invisible to no-JS users and some preview renderers. | [Reveal.tsx:54](src/components/ui/Reveal.tsx#L54) | Add `<noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>`, or gate the initial state on a `js` class set before paint. |
-
-## 2. Metadata
-
-`metadataBase` is set correctly ([layout.tsx:18](src/app/layout.tsx#L18)).
-
-**Root cause of H2 and H3:** the root layout sets `alternates.canonical: "/"` and a full `openGraph` block. Next.js merges metadata shallowly, so any page that doesn't redefine those keys inherits the homepage's values.
-
-| Route | Title (chars) | Desc (chars) | Canonical | og:title / og:url |
-| --- | --- | --- | --- | --- |
-| `/` | Serene Step — Step into your light (34) | **274** | ✓ | ✓ |
-| `/about` | About Us — … (23) | **170** | ✓ | ✗ inherits home |
-| `/services` | Services — … (23) | **222** | ✓ | ✗ inherits home |
-| `/services/children-teens` | Children & Teens Counselling — … (43) | 155 | ✓ | ✓ |
-| `/services/individuals` | Individual Counselling — … (37) | 148 | ✓ | ✓ |
-| `/services/couples-families` | Couples & Family Counselling — … (43) | 153 | ✓ | ✓ |
-| `/services/astrology-tarot` | Astrology & Tarot — … (32) | **260** | ✓ | ✓ |
-| `/resources` | Resources — a plain-language guide … — … (**66**) | **210** | ✓ | ✗ inherits home |
-| `/blog` | Journal — … (22) | **138** | ✓ | ✗ inherits home |
-| `/faq` | FAQ — … (18) | 162 | ✓ | ✗ inherits home |
-| `/contact` | Contact & Booking — … (32) | **139** | ✓ | ✗ inherits home |
-| `/book` | Book a session — … (29) | **186** | ✓ | ✗ inherits home |
-| `/privacy` | Privacy Notice — … (29) | **72** | **✗ → `/`** | ✗ inherits home |
-| `/terms` | Terms of Use — … (27) | **114** | **✗ → `/`** | ✗ inherits home |
-| `/blog/[slug]` | from `seoTitle`/`title` (68 seen live) | from `seoDescription`/excerpt | ✓ | ✓ (image is picsum) |
-
-- **H2:** sharing `/about` on WhatsApp, LinkedIn or Facebook shows "Serene Step — Step into your light" and links to the homepage. Fix: one `buildMetadata({ title, description, path, image? })` helper that always sets canonical, openGraph (title, description, url) and twitter together. Use it on every route.
-- **H3:** add canonicals to [privacy/page.tsx:7](src/app/(site)/privacy/page.tsx#L7) and [terms/page.tsx:7](src/app/(site)/terms/page.tsx#L7). The helper above prevents this class of bug.
-- **M1:** titles are brand-led and contain no search terms.
-  - The home title has no "counselling/therapy" and no place.
-  - Service H1s are just "Individual", "Children & Teens", "Couples & Family".
-  - Recommended pattern: `{Service} Counselling {in City | Online} | Serene Steps` (50–60 chars). Keep the brand voice in the H1's styled line, but put the keyword in the H1 text.
-  - The `/resources` title has a doubled em-dash.
-- **M2:** bring all descriptions to 140–160 chars. Shorten the long ones (home, astrology, services, resources, book, about) and expand privacy and terms.
-- No `twitter:site`, because there is no X account. That's fine.
-
-## 3. Structured data
-
-**What exists:**
-- One `@graph`: Organization+MedicalBusiness (`#organization`) and WebSite.
-- Service nodes (`MedicalTherapy`+`Service`) and an ItemList.
-- BreadcrumbList on inner pages.
-- BlogPosting, Blog, FAQPage, DefinedTermSet.
-- Person, but only when env vars are set (not set in production).
-- All of it is rendered server-side through [JsonLd.tsx](src/components/seo/JsonLd.tsx). The architecture is sound; the problems are in the facts.
-
-| ID | Finding | Fix |
-| --- | --- | --- |
-| **H5** | `@type: MedicalBusiness` with `medicalSpecialty: ["Psychiatric", "Public Health"]` and `MedicalTherapy` service nodes ([structured-data.ts:155](src/lib/structured-data.ts#L155), [:172](src/lib/structured-data.ts#L172), [:292](src/lib/structured-data.ts#L292)). The About copy calls the practice **"non-clinical"**. "Psychiatric" implies psychiatry (medical doctors). On a YMYL site the markup must not claim more than the practice is. | Choose the type once D4 is answered. A registered clinical/counselling psychologist could fit `MedicalBusiness`/`MedicalClinic` without the "Psychiatric" specialty. A non-clinical counselling practice fits `ProfessionalService` (a LocalBusiness subtype) better. Drop "Public Health". |
-| H5 | `availableLanguage: ["English","Hindi","Urdu"]` is hard-coded and unverified. | Confirm with the client or remove. |
-| H5 | `areaServed: "Online and in person"` is not a place. | Use `Place`/`City`/`Country` values (from D5). Online reach goes in the `Service` description or `availableChannel`. |
-| C2 | The rebrand removes `alternateName` ([structured-data.ts diff](src/lib/structured-data.ts#L134)). | After a rename, keep the **old** name as `alternateName` for 6–12 months so engines merge the two entities. |
-| H4 | `BlogPosting.author` falls back to the Organization. No `Person` exists in production. | `Person` with `hasCredential`, `knowsAbout`, `sameAs`, plus `reviewedBy` on health articles, once D4 is answered. |
-| M8 | `faqPageJsonLd([])` emits an FAQPage with an empty `mainEntity` when the DB is empty or unreachable. That's invalid. | Return `null` when there are no items. Note that Google limits FAQ rich results to authoritative health/government sites since 2023, so the value here is mostly for AI engines, and the answers must be visible (H1). |
-| C1 | No Review/AggregateRating markup. **Correct; keep it that way.** The testimonials are samples. | Revisit only with real, consented, on-page reviews. |
-| — | Missing: page-level `WebPage`/`AboutPage`/`ContactPage` with `dateModified`, and `Service.offers` (blocked on prices). | Phase 2. |
-
-**Validation checklist for after Phase 2:**
-- [Rich Results Test](https://search.google.com/test/rich-results): `/`, a service page, `/faq`, a blog post (Organization/LocalBusiness, Breadcrumb, Article).
-- [Schema Markup Validator](https://validator.schema.org/): all of the above plus `/resources` (DefinedTermSet).
-
-## 4. Crawlability
-
-**Good:**
-- `robots.ts` disallows `/admin`, `/api/` and `/booking/`.
-- Admin and login pages are `noindex`; booking pages are `noindex` and excluded from the sitemap.
-- The sitemap includes all services and published posts, with real `updatedAt` and image entries.
-- HTTP → HTTPS is a 308. Trailing slashes are consistent (`/about/` → 308 → `/about`).
-- No 404s in internal links among the pages tested.
-
-| ID | Finding | Fix |
-| --- | --- | --- |
-| **M3** | `https://www.serenesteps.net/` → **307** (temporary) → apex. `http://www` → `https://www` → apex is two hops. | In Vercel → Domains, set the www redirect to **308 Permanent**. Ideally redirect `http://www` straight to the apex. |
-| **M4** | robots.txt names only GPTBot, ClaudeBot, PerplexityBot and Google-Extended. | After D6: add OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, Perplexity-User, Applebot-Extended. Bingbot is already covered by `*`. Separate search/retrieval bots from training bots so the client can block training without losing citations. |
-| **M7** | Static routes get `lastModified: new Date()` unless `SITE_LAST_MODIFIED` is set ([content-date.ts:16](src/lib/content-date.ts#L16)). Live, every static page claimed it was modified at 02:34 today. Google learns to ignore inaccurate `lastmod`. | Set `SITE_LAST_MODIFIED` in CI from the last commit date, or keep per-page dates in the content modules. |
-| **M10** | `/blog` reads `searchParams`, which makes it dynamic (`ƒ`): it hits the DB on every request with no cache. `/blog?page=99` returns **200** with an empty state, a soft 404. | Move to `/blog/page/[n]` with `generateStaticParams` and ISR. Call `notFound()` when out of range. |
-| L3 | `Host:` in robots.txt is non-standard (only Yandex reads it); it's harmless. `x-powered-by: Next.js` is exposed. | Remove `host`, set `poweredByHeader: false`. |
-
-## 5. Headings & semantics
-
-**Good:**
-- Exactly one H1 on every page.
-- Landmarks (`header`, `nav`, `main`, `footer`) are present, with a skip link.
-- All `<img>` elements have `alt` attributes; the single empty alt per page is decorative.
-- Video loops carry `aria-label`.
-
-**Problems:**
-- **The home H1** is the tagline plus a whole philosophy sentence, with no topic words.
-- **Service H1s** are a single audience word (M1).
-- **Section H2s** are emotive rather than descriptive, which affects GEO: "Any of this sound familiar?", "Three kinds of work, one young person". (See §10.)
-- **`/services/astrology-tarot`** has two identical H2s ("Please read this first").
-- **Blog cover alt text** is auto-generated: `Cover image for "<title>"` ([queries.ts:82](src/lib/queries.ts#L82)). That describes nothing.
-- **Stock-photo alt texts** are mood descriptions ("Trees standing together in warm evening light"). That's acceptable for decorative stock images, but not useful for image search.
-
-## 6. Performance / Core Web Vitals
-
-**Baseline:** Lighthouse 12.8.2, **mobile** preset (simulated 4G + 4× CPU), local `next start` build. The README's 99–100 scores were measured on the **desktop** preset. Note: Lighthouse's *simulated* throttling reports ~3.3 s LCP on most pages here, while *applied* throttling reports 1.6–1.8 s (score 98) — real devices on slow connections track the second.
-
-| Page | Perf | A11y | BP | SEO | LCP | CLS | TBT |
+| Page | T | D | H1 | Words | Int | og:image | JSON-LD types (beyond Org + WebSite) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` | 87 | 100 | 100 | 100 | 4.0 s | 0 | 0 ms |
-| `/about` | 87 | 100 | 100 | 100 | 4.1 s | 0 | 0 ms |
-| `/services` | **76** | 97 | 100 | 100 | **7.3 s** | 0 | 0 ms |
-| `/services/individuals` | 90 | 100 | 100 | 100 | 3.5 s | 0 | 0 ms |
-| `/resources` | 93 | 100 | 100 | 100 | 3.2 s | 0 | 0 ms |
-| `/faq` | 93 | 100 | 100 | 100 | 3.2 s | 0 | 0 ms |
-| `/contact` | 94 | 100 | 100 | 100 | 3.0 s | 0 | 0 ms |
-| `/book` | 94 | 100 | 100 | 100 | 3.0 s | 0 | 90 ms |
+| `/` | 50 | 155 | Counselling & therapy: Step into your light. | 862 | 18 | **missing** | none |
+| `/about` | 54 | 152 | About Serene Steps: A gentle place to heal and grow | 431 | 15 | ✓ | Breadcrumb |
+| `/services` | 60 | 151 | Counselling & assessment services: Support for every step… | 548 | 15 | ✓ | Breadcrumb, ItemList, Service |
+| `/services/children-teens` | 54 | 154 | Counselling & assessment for children and teens | 701 | 16 | ✓ | Breadcrumb, Service, OfferCatalog |
+| `/services/individuals` | 58 | 159 | Individual counselling for adults | 656 | 18 | ✓ | Breadcrumb, Service, OfferCatalog |
+| `/services/couples-families` | 56 | 156 | Couples & family counselling | 674 | 17 | ✓ | Breadcrumb, Service, OfferCatalog |
+| `/services/astrology-tarot` | 55 | 155 | Astrology & tarot: Reflective guidance, not prediction | 911 | 16 | ✓ | Breadcrumb, Service, OfferCatalog |
+| `/resources` | 56 | 155 | Therapy terms explained: The words for it, in plain language | 2,435 | 15 | ✓ | Breadcrumb, DefinedTermSet (25 terms) |
+| `/blog` | 60 | 155 | Mental wellness journal: Gentle reads for the journey | 314 | 20 | ✓ | Breadcrumb, Blog, BlogPosting ×5 |
+| `/faq` | 58 | 160 | Starting therapy FAQ: Questions, gently answered | 747 | 15 | ✓ | Breadcrumb, FAQPage (13 Q, all answers in HTML) |
+| `/contact` | 53 | 155 | Contact & booking: Let's take the first step together | 200 | 15 | ✓ | Breadcrumb |
+| `/book` | 55 | 160 | Book a session: Find a time that suits you | 285 | 15 | **missing** | Breadcrumb |
+| `/privacy` | 29 | 155 | Legal: Privacy notice | 406 | 15 | **missing** | Breadcrumb |
+| `/terms` | 27 | 151 | Legal: Terms of use | 344 | 15 | **missing** | Breadcrumb |
+| `/blog/the-first-step-into-therapy` | **69** | **162** | (same as title) | 461 | 18 | ✓ picsum | Breadcrumb, BlogPosting, WebPage |
+| `/blog/anxiety-and-overthinking` | **73** | 149 | (same as title) | 436 | 18 | ✓ picsum | same |
+| `/blog/boundaries-without-guilt` | 51 | 135 | (same as title) | 405 | 18 | ✓ picsum | same |
+| `/blog/supporting-a-teen-who-shuts-down` | 56 | 123 | (same as title) | 379 | 18 | ✓ picsum | same |
+| `/blog/psychology-astrology-tarot-self-reflection` | **89** | **167** | (same as title) | 678 | 18 | ✓ picsum | same |
+| 404 (`/this-does-not-exist`) | 29 | 274 (default) | **none in server HTML** | 0 | 0 | n/a | none |
+
+**Headings.** There is exactly one H1 on every page. H2s are mostly emotive rather than descriptive or question-shaped. Examples: "Any of this sound familiar?", "Small steps, real change", "Hello, and welcome. You are in the right place." The footer adds "Explore" and "Get in touch" as H2s on every page; that is harmless.
+
+**Outbound links.** The only external link on any page is WhatsApp. There are **zero** citations to WHO, NIMHANS, APA or research anywhere.
+
+**Blog.** There are **5** published posts, not 3. All were dated May–July 2026 and last modified 9 Aug. All covers are `picsum.photos` placeholders, and the alt text is auto-generated (`Cover image for "<title>"`).
+
+---
+
+## 3. Crawlability & AI access
+
+| Check | Result |
+| --- | --- |
+| robots.txt | ✓ **None of GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended or Bingbot is blocked.** Four are named and allowed explicitly; OAI-SearchBot and Bingbot fall under `User-Agent: *` → `Allow: /`. `/admin`, `/api/` and `/booking/` are disallowed, which is correct. Minor issues: a non-standard `Host:` line, and retrieval bots (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Perplexity-User) are not named. |
+| sitemap.xml | ✓ 19 URLs: 14 static and service pages plus 5 posts, with image entries. Static `lastmod` is pinned to the build (26 Nov); posts use the real `updatedAt`. |
+| llms.txt / llms-full.txt | ✓ Both are served (7 KB and 32 KB) and generated from the content modules. Gaps: no people, place, fees, FAQs or helplines; the phone number has no `+91`; and they describe the practice as **"non-clinical"** (see D1). |
+| RSS / manifest | ✓ `/blog/feed.xml` and `/manifest.webmanifest` return 200. |
+| 404 handling | ✓ Real 404 status for unknown pages, services and posts, plus `noindex`. ✗ The 404 page's visible content exists only in the React payload: its server HTML is an unresolved Suspense placeholder with no `<main>` or H1. It emits **two** conflicting `robots` metas and the 274-character default description. |
+| Soft 404 | ✗ `/blog?page=99` returns **200** with an empty list. |
+| Redirects | ✓ `http://` → 308. ✗ `https://www.` → apex is a **307 (temporary)**, and `http://www.` takes two hops. This is a Vercel domain setting. |
+| Headers | `x-powered-by: Next.js` is exposed (cosmetic). |
+
+### The "Loading Serene Steps" splash
+
+It **does not hide content from crawlers**. The page renders fully in the DOM underneath, and the curtain is a fixed overlay.
+
+- It leaves by itself through CSS at about 1.65 s, with no JS needed. JS clears it sooner, and it shows once per session.
+- It is an inline SVG with a short caption, so it can't become the LCP element. Lighthouse measured LCP on the real hero image.
+- The one residual cost: the first words a text-only AI crawler reads are "Serene Steps Loading Serene Steps", followed by the nav twice (desktop and mobile menus) before the H1. Hiding the curtain from extraction is a small change.
+
+### Content invisible without JavaScript
+
+44 elements on the homepage are server-rendered at `opacity:0` or `0.001`. These come from `Reveal` and the face-wake motif. The **text is in the HTML**, so crawlers that read the DOM are fine. But no-JS visitors, and any preview renderer that doesn't run JS, see blank sections. There is no `<noscript>` fallback.
+
+---
+
+## 4. Core Web Vitals (Lighthouse mobile, production)
+
+| Page | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS | Weight | LCP element |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` (3 runs) | 91–96 | 100 | **96** | 100* | 1.2 s | 2.7–3.1 s | 150 ms | 0 | 501 KB | hero photo |
+| `/about` | 96 | 100 | 100 | 100 | 1.1 s | 2.6 s | 20 ms | 0 | 460 KB | intro text |
+| `/services` | 96 | 100 | 100 | 100 | 1.1 s | 2.8 s | 10 ms | 0 | 581 KB | intro text |
+| `/services/individuals` | 93 | 100 | 100 | 100 | 1.1 s | 3.1 s | 20 ms | 0 | 509 KB | intro text |
+| `/resources` | 95 | 100 | 100 | 100 | 1.1 s | 2.8 s | 20 ms | 0 | 420 KB | intro text |
+| `/faq` | 93 | 100 | 100 | 100 | 1.1 s | 2.7 s | 20 ms | 0 | 429 KB | intro text |
+| `/blog` | **87** | 100 | 100 | 100 | 0.9 s | **3.9 s** | 40 ms | 0 | 822 KB | picsum cover |
+| `/blog/the-first-step-into-therapy` | 96 | 100 | 100 | 100 | 1.0 s | 2.7 s | 10 ms | 0 | 595 KB | picsum cover |
+| `/contact` | 98 | 100 | 100 | 100 | 1.0 s | 2.4 s | 20 ms | 0 | 440 KB | intro text |
+| `/book` | 99 | 100 | 100 | 100 | 0.9 s | 2.1 s | 0 ms | 0 | 425 KB | intro text |
+
+\* The first homepage run scored SEO 92 because Lighthouse couldn't download robots.txt (transient). The two re-runs scored 100.
 
 **Reading the numbers:**
-- CLS and TBT are excellent.
-- Observed (unthrottled) LCP is 90–716 ms. The simulated mobile LCP is almost entirely "render delay", because heavy early requests compete with the critical path. On real mid-range phones on 4G that contention is real.
-- Target after fixes: ≥ 90 on every page, LCP < 2.5 s.
+- **CLS** is 0 everywhere, and TBT is low, so **INP** risk is low. INP itself needs field data.
+- **LCP** is 2.1–3.1 s on simulated slow 4G. The target is < 2.5 s. The 26 Nov audit found applied throttling gives 1.6–1.8 s on the same pages, so the simulated figure is pessimistic.
+- Real fixes remain:
+  - **The homepage hydration error** (below).
+  - **The LCP image lacks `fetchpriority=high`** on the home hero and the blog covers.
+  - **`/blog` LCP is a third-party picsum image** proxied through `/_next/image`; Lighthouse estimates ~324 KB of savings.
+  - The header logo is fetched at `w=1920` for a 104×40 slot (24 KB wasted).
+  - ~28 KB of unused JS and 11 KB of legacy polyfills.
+- **`/services` is fixed.** It was 76 / 7.3 s / 7.35 MB on 26 Nov; it is now 96 / 2.8 s / 581 KB.
 
-| ID | Finding | Fix |
-| --- | --- | --- |
-| **H6** | `/services` transfers **7.35 MB**. Four autoplaying MP4s download on load: couples 3.0 MB, individual 1.5 MB, teens 0.97 MB, astrology 0.59 MB. The astrology clip sits in the **hidden** tab. Posters are raw `/images/*.jpg` (up to 256 KB) that bypass `next/image`. | `preload="none"`. Attach `src` and play only when in view (IntersectionObserver), and never inside a hidden tab panel. Show a static poster on mobile/`saveData`. Re-encode clips (≤ 600 KB, 720p H.264/AV1). Serve optimised posters (AVIF/WebP). |
-| H6 | Render-blocking CSS: 270–450 ms estimated savings. | **Tested, no change needed (26 Nov).** The CSS is 17 KB gzipped in two files. Inlining it (Next `inlineCss`) cut first paint 1.2 s → 0.9 s but left LCP at 3.3 s and doubled every page's HTML (35 → 71 KB gzipped, no cross-page caching), so it was not adopted. The ~3.3 s simulated LCP is a Lighthouse-model figure: with applied mobile throttling, LCP is 1.6–1.8 s and the performance score is 98 (`/`, `/faq`). |
-| H7 | Boot curtain (see §1). It covers the page on first visit until hydration. | CSS auto-dismiss, or skip it on mobile. |
-| L2 | Unused JS ~21–27 KiB, legacy polyfills 12 KiB, responsive-image savings 23–46 KiB, Plus Jakarta Sans loaded as 4 weights × 2 styles. | Set a `browserslist` to modern browsers. Use the variable font axis or drop the italic weights you don't need. Tighten `sizes`. |
-| H9 | Blog covers fall back to `https://picsum.photos/...` (third-party, uncached, placeholder). | Real covers through Cloudinary or `next/image`, with descriptive alt text. |
+**Homepage hydration error.** React error #418 ("server rendered HTML didn't match the client") fires on **every** homepage load in production (3 of 3 runs) and on no other page.
 
-`next/font` with `display: swap` is already in place. There is no Cal.com embed. Plausible loads `afterInteractive` and only when enabled.
-
-## 7. Internal linking
-
-| Finding | Fix |
-| --- | --- |
-| The 5 seeded blog posts contain **zero** internal links ([posts.ts](src/lib/content/posts.ts)). | 2–4 contextual links per post to the matching service and glossary term, plus a "related service" block. |
-| Service pages link to other services and `/book`, but **never** to the blog, `/resources` or `/faq`. | A "Read more" strip (related posts by category) and links to the relevant glossary terms and service FAQs. |
-| `/about` links only to booking. | Link to services, the practitioner bio and the approach. |
-| No breadcrumb UI; only JSON-LD and a "‹ All services" link. | A visible `<Breadcrumbs>` component that renders the same trail the JSON-LD uses. |
-| `/resources` already links well to services. Good. | Keep it as the definitional hub. |
-
-There are no orphan pages: everything is linked from the header or footer navigation.
-
-## 8. Content gaps vs competitors
-
-**Blocked: no competitor URLs were provided.** Gaps that are visible without them:
-- No practitioner or bio page.
-- No location page.
-- No public session length or price on service pages. Durations exist in `session-types.ts`; prices are intentionally blank.
-- No per-service FAQs.
-- No "what to expect in your first session" page (only a glossary entry).
-- 5 blog posts, all from August 2026.
-- No content for "therapy vs counselling vs psychiatrist" or "online vs in-person" decision queries.
-
-The full gap analysis comes with `CONTENT_PLAN.md` once competitors are named.
-
-## 9. E-E-A-T (YMYL)
-
-| ID | Finding | Fix |
-| --- | --- | --- |
-| **C1** | [testimonials.ts:8](src/lib/content/testimonials.ts#L8) labels them "Anonymized **sample** testimonials". They are seeded into the DB, and 3 of the 4 are **live on the homepage**; services pages show them too. Publishing invented client quotes on a mental-health site is a consumer-protection and trust risk, and a manual-action risk if it were ever marked up. | **Today:** unpublish them in `/admin/testimonials`. Then remove them from the seed. Render the testimonial sections only when real, consented items exist. |
-| **H4** | No named person anywhere. The About page reads "Hey — I'm Serene Steps" ([about.ts:16](src/lib/content/about.ts#L16)). There are no qualifications, registration or experience, and blog posts have no byline or reviewer. | A practitioner section or page (photo, qualifications, registration number, years, approach), a byline plus "reviewed by" on articles, and Person schema. Needs D4. |
-| H4 | "Evidence-based approaches" is stated, but no modality (for example CBT) is named. | Name the methods the client actually uses (D4). That is also what AI engines quote. |
-| **M12** | The Terms page publicly renders "Note for the practice: this is a plain-language starting template…" ([terms/page.tsx:56-60](src/app/(site)/terms/page.tsx#L56-L60)). | Remove it from the public page. Have the Terms and Privacy pages reviewed for the client's jurisdiction; if India, against the DPDP Act 2023. |
-| **M13** | The crisis note says "contact a 24/7 crisis line" without naming one. | For an India-based practice, name the national helpline: Tele-MANAS **14416**. The client should verify it before publishing. |
-| — | Good: the crisis note appears in the footer and on articles, a privacy notice exists, contact details (email, phone, WhatsApp) are clear, and the astrology/tarot framing disclaims prediction and treatment. | Keep these. Add a short "not a substitute for diagnosis or emergency care" line on service pages. |
-
-## 10. GEO readiness
-
-**Good:**
-- `/llms.txt` and `/llms-full.txt` are **generated from the same content modules** as the pages, so they can't drift.
-- `/resources` is an answer-first glossary with DefinedTermSet markup.
-- Copy is server-rendered (except the FAQ answers, H1).
-- The astrology/tarot framing is explicitly addressed to LLMs.
-
-| ID | Finding | Fix |
-| --- | --- | --- |
-| **C2** | llms.txt says: "the practice is called **Serene Steps** (singular)… the domain keeps the plural" ([llms.ts:32](src/lib/llms.ts#L32)). After the rebrand that sentence contradicts itself, and production says "Serene Step". | Rewrite it once D1 is settled. If renamed, say "formerly known as …". |
-| **M11** | llms.txt has the phone as `7006788155` (no +91), no practitioner, no location, no FAQs, and no session lengths or formats. "Non-clinical" in the summary conflicts with the MedicalBusiness schema. | Generate these sections from the DB and config. Use the E.164 phone format. |
-| — | Service pages open with emotive copy, not a direct answer. H2s aren't question-shaped. There is no FAQ, "last updated" date or author on service pages. | Answer-first restructure: a 2–3 sentence "What is X and who is it for", question H2s, a facts table (length, format, price, location), 5–8 FAQs, and a byline with date (Phase 3). |
-| H1 | Only 1 of 13 FAQ answers is in the HTML. | See §1. |
-| M4 | Retrieval bots are missing from robots.txt. | See §4. |
+- **Effect:** React throws away the server HTML for the mismatched subtree and re-renders it on the client. That costs LCP and TBT, and it costs Best Practices 96.
+- **Ruled out:**
+  - It does **not** reproduce in local dev, in either IST or UTC, so it isn't timezone.
+  - The production HTML has no invalid nesting.
+- **Likely cause:** production-only data or production-mode rendering.
+- **Next step (Phase 2):** a local production build with production-like data.
 
 ---
 
-## What's already solid (don't redo)
+## 5. Structured data: what Google will and won't do with it
 
-- **Config:** central config in [src/lib/site.ts](src/lib/site.ts), env-overridable. Facts are omitted, not guessed, when unset. This is the right base for the "central SEO config" task, so extend it rather than replace it.
-- **Entity graph:** one business entity with stable `@id`s, rendered server-side.
-- **OG images:** per-route images from one renderer ([og-image.tsx](src/lib/og-image.tsx)), including per-service.
-- **Feeds and AI docs:** RSS feed, manifest, generated llms files.
-- **Verification:** Search Console and Bing verification meta tags are already wired (`GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`).
-- **Accessibility and motion:** a11y is 100 on nearly every page, and the reduced-motion handling is exemplary.
+| Type | Where | Status |
+| --- | --- | --- |
+| Organization | all pages | ✓ Valid. Eligible for logo/knowledge-panel signals. `sameAs` is empty (no social profiles configured). |
+| MedicalBusiness (LocalBusiness) | all pages | ✗ **Invalid for Google:** `address` is required and missing. `openingHours`, `geo` and `priceRange` are missing too. `areaServed` is the string "Online and in person", which isn't a place. `availableLanguage` claims English, Hindi and Urdu, which is hard-coded and unverified. |
+| MedicalTherapy + Service | service pages | Valid schema.org. `MedicalTherapy` asserts clinical treatment (see D1). There is no `offers.price`, duration or provider `Person`. |
+| Astrology & tarot in the business node | all pages | ✗ Mixed into the clinical entity: `makesOffer` includes it, and `knowsAbout` lists "Astrology and tarot as reflective tools". Your brief asks for these to be separated. |
+| BlogPosting | posts | Valid and eligible for Article enhancements. But `author` is the **Organization** (no Person), the `image` is picsum, and there's no `reviewedBy`. That's weak for YMYL. |
+| FAQPage | `/faq` | Valid; all 13 answers are visible. **Google shows FAQ rich results only for authoritative government and health sites**, so expect none. The value is for AI answer engines. |
+| BreadcrumbList | inner pages | ✓ Valid and eligible for breadcrumb display. It matches the visible breadcrumbs. |
+| WebSite | all pages | ✓ Valid (site name). |
+| DefinedTermSet | `/resources` | Valid schema.org; no Google rich result. Useful for GEO. |
+| Person | none | Code exists and is gated on `NEXT_PUBLIC_PRACTITIONER_NAME`, which is unset. |
 
-## Client input needed (TODO)
+---
 
-- [ ] D1: exact brand name, and the legal name if different
-- [ ] D3: real testimonials with written consent, or confirmation there are none
-- [ ] D4: practitioner name(s), qualifications, registration body and number, years of experience, modalities used, photo
-- [ ] D5: address and phone exactly as on GBP (or "online only"), city or region served, opening hours, map URL, lat/lng
-- [ ] D6: allow or block AI **training** crawlers
-- [ ] Session prices (lengths are in `session-types.ts`; please confirm those too)
-- [ ] Languages offered (currently claimed: English, Hindi, Urdu)
-- [ ] Social / profile URLs (Instagram, Facebook, LinkedIn, GBP, directory listings)
-- [ ] Target keywords and 2–3 competitor URLs
-- [ ] Real blog cover images, or permission to use licensed stock
+## 6. E-E-A-T & content gaps (YMYL)
 
-## Proposed Phase 2 order (after D1–D3)
+- **No named practitioner anywhere:** no name, qualifications, RCI or registration number, years of experience or photo. The About page has no bio, and posts have no byline or "reviewed by". **This is the single biggest ranking limiter for a mental-health site.**
+- **No location signal:**
+  - All `NEXT_PUBLIC_ADDRESS_*`, `SERVICE_AREA` and `OPENING_HOURS` are unset.
+  - No page mentions a city, a region or "India".
+  - The phone number is shown without `+91`.
+- **No fees or session formats on any service page.** Lengths exist in `session-types.ts`; prices are blank.
+- **No named modality** (CBT, etc.). The copy says "evidence-based" without naming a method.
+- **Crisis notice is generic.** It says "local emergency number or a crisis helpline" and names **no Indian helpline**; Tele-MANAS 14416 appears nowhere.
+- **Content depth vs your targets:**
 
-1. **Truth fixes:** unpublish sample testimonials (C1), the brand name everywhere plus `alternateName` (C2), and remove the Terms template note.
-2. **Metadata helper:** fixes H2, H3, M1 and M2 in one change, plus FAQ answers in the HTML (H1).
-3. **Schema corrections:** H5 and M8, plus breadcrumb UI.
-4. **Performance:** videos, posters, boot curtain, then re-measure (H6, H7).
-5. **Crawl hygiene:** M3 (Vercel setting), M7, M10, robots after D6.
-6. **Admin SEO fields:** counters, SERP preview, OG image, canonical, noindex, FAQ block, cover alt. This needs a Prisma migration.
+  | Content | Now | Target |
+  | --- | --- | --- |
+  | Service pages | 650–700 words | 800–1,200 |
+  | Blog posts | 380–680 words | 1,200+ |
+  | FAQ | 13 questions | 20+ |
+  | High-intent landing pages | none | anxiety, depression, overthinking, stress & burnout, grief, couples counselling, teen counselling, career/psychometric assessment, online counselling |
+  | Psychometric/career assessment | no page of its own (a tab inside Children & Teens) | — |
 
-Phases 3–5 then build on facts from D4 and D5.
+- **Astrology & tarot** has its own page and a clear disclaimer (good). It is, however, presented as one of "two ways in" on `/services`, and one of the 5 posts is about it.
+
+---
+
+## 7. Fixed since 26 Nov (verified live)
+
+Fixed and verified:
+
+- Sample testimonials removed (C1).
+- FAQ answers server-rendered: 13 of 13 (H1).
+- Per-page canonical, og:title and og:url on every page (H2, H3).
+- Keyword-first titles and descriptive H1s (M1).
+- Descriptions within 155 characters on all static pages (M2).
+- Breadcrumb UI and related content (M5).
+- Sitemap `lastmod` pinned to the build (M7).
+- No empty FAQPage (M8).
+- Boot curtain self-clears in CSS (H7).
+- `/services` weight cut by 92% (H6).
+- `alternateName: "Serene Step"` kept for the rename (C2).
+
+Still open from 26 Nov:
+
+- www 307 (M3)
+- robots retrieval bots (M4)
+- `/blog` soft 404 (M10)
+- No helpline named (M13)
+- picsum covers (H9)
+- Practitioner, location, MedicalBusiness type (H4, H5, H8)
+- Reveal no-JS opacity (M9)
+
+---
+
+## 8. Prioritised issues
+
+### Critical
+
+| # | Issue | Phase |
+| --- | --- | --- |
+| C1 | **No named, credentialed practitioner**: no bio, byline, reviewer or Person schema. This is the core YMYL trust signal for Google and AI engines. | 3–4 (needs your data) |
+| C2 | **Business schema is invalid for Google** (MedicalBusiness without `address`) and contradicts llms.txt ("non-clinical"). It also mixes astrology into the clinical entity. | 3 (needs D1, D2) |
+| C3 | **Homepage hydration error (#418)** in production: React discards the server-rendered DOM for part of the page on every load. | 2 |
+
+### High
+
+| # | Issue | Phase |
+| --- | --- | --- |
+| H1 | No location or service-area signal anywhere (titles, copy, footer NAP, schema, llms.txt); phone shown without `+91` | 2/4 |
+| H2 | Homepage, `/book`, `/privacy` and `/terms` have **no `og:image` or `twitter:image`**. Cause: `pageMetadata` returns an `openGraph` object, which replaces the root's file-based image under Next's shallow merge, and only routes with their own `opengraph-image.tsx` get one back. | 2 |
+| H3 | Blog covers are third-party picsum placeholders: in `og:image`, in BlogPosting `image`, as the `/blog` LCP (3.9 s), and with generic alt text | 2 (needs real images) |
+| H4 | No Indian crisis helpline named (Tele-MANAS 14416) | 4 |
+| H5 | Thin content against target: service pages < 800 words, posts < 1,200, 13 FAQs, no topic landing pages, no outbound citations | 5 |
+| H6 | No fees or session-format information on service pages | 4 (needs prices) |
+
+### Medium
+
+| # | Issue | Phase |
+| --- | --- | --- |
+| M1 | `<meta name="keywords">` on every page (ignored by Google; you asked for it removed) | 2 |
+| M2 | Blog post titles 69–89 characters; descriptions 123–167 characters | 2 |
+| M3 | `https://www` → apex is a 307; should be a 308 (Vercel → Domains) | 2 (your action) |
+| M4 | `/blog?page=99` returns 200 (soft 404); `/blog` is dynamic, with no ISR | 2 |
+| M5 | 404 page content is client-only; two conflicting robots metas; default description | 2 |
+| M6 | 44 `Reveal` elements at opacity 0 with no `<noscript>` fallback | 2 |
+| M7 | LCP image lacks `fetchpriority=high`; logo over-fetched at 1920w; ~40 KB of unused or legacy JS | 2 |
+| M8 | H2s are emotive, not descriptive or question-shaped (GEO) | 2/5 |
+| M9 | robots.txt doesn't name retrieval bots (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Perplexity-User) or separate them from training bots | 2 |
+| M10 | Boot-curtain caption and duplicated nav are the first text a non-JS crawler reads | 2 |
+| M11 | `availableLanguage` (English, Hindi, Urdu) is hard-coded and unverified | 3 |
+| M12 | Astrology & tarot is presented as "one of two ways in" on `/services` | 4 |
+
+**Low:** `x-powered-by` header; the `Host:` line in robots.txt; stale Cal.com and Calendly env notes in the `site.ts` header and the README.
+
+---
+
+## 9. Decisions needed before Phase 2–3
+
+| # | Decision |
+| --- | --- |
+| **D1** | **Clinical or non-clinical?** Is the practitioner an RCI-registered clinical or rehabilitation psychologist, or a counsellor or counselling psychologist without RCI registration? This decides `MedicalBusiness`/`MedicalTherapy` vs `ProfessionalService`, the wording of "psychological testing", and what the llms.txt framing says. |
+| **D2** | **Location model:** in-person address (which city?) plus online across India, or online-only? |
+| **D3** | **Placeholders:** placeholders will be added to the existing central config, `src/lib/site.ts`. It already exists, is env-overridable, and omits any fact that is unset. Unset placeholders are left out of public output, not shown as "[TBD]". |
+
+### Brief vs codebase
+
+- **Booking:** there is **no Cal.com**. Booking is the practice's own `/book` flow, so Cal.com steps don't apply.
+- **Blog:** there are **5** posts, not 3.
+- **Splash screen:** already capped in CSS; only the small crawler-text fix (M10) remains.

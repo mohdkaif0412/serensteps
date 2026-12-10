@@ -226,6 +226,33 @@ export const serviceJourney: JourneyStep[] = [
 
 /* ── Tab 2: Astrology & Tarot ─────────────────────────────────────── */
 
+/**
+ * Copy for the /services index. Counselling and assessment come first and
+ * stand alone; the reflective offering is a separate, clearly non-clinical
+ * section below them — never presented as a kind of therapy.
+ */
+export const servicesIndexCopy = {
+  metaTitle: "Counselling & Assessment Services in Zirakpur",
+  metaDescription:
+    "Counselling and psychological assessment for children, teens, adults, couples and families, online and in Zirakpur, Punjab. Fees, formats and how to begin.",
+  eyebrow: "Counselling & assessment services",
+  intro:
+    "Counselling and psychological assessment for children and teens, individuals, and couples and families — online, by phone, or in person in Zirakpur. Choose the page that fits who the support is for.",
+  clinical: {
+    eyebrow: "Counselling & psychological assessment",
+    lede: "Evidence-based counselling and testing, shaped around who is in the room. Each page explains what we work on, how sessions run, and common questions.",
+  },
+  reflective: {
+    eyebrow: "Offered separately · non-clinical",
+    heading: "Astrology & tarot, as optional reflective tools",
+    notice:
+      "Astrology and tarot are not counselling, therapy or a psychological assessment, and they are never used to diagnose, predict or treat anything. They're a separate, optional offering for people who find them meaningful — if you're looking for mental-health support, the counselling services above are the place to start.",
+  },
+  /** One line for the homepage, under the three counselling cards. */
+  homeLine: "Also offered separately, and not a form of therapy:",
+  homeLinkLabel: "astrology & tarot as optional reflective tools",
+} as const;
+
 export const reflectiveIntro = {
   heading: "Reflective Guidance Through a Unique Integrative Approach",
   body: [

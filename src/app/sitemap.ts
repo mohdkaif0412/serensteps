@@ -3,6 +3,7 @@ import { site } from "@/lib/site";
 import { getPostSitemapEntries } from "@/lib/queries";
 import { contentLastModified } from "@/lib/content-date";
 import { services, servicePath, REFLECTIVE_PATH } from "@/lib/content/services";
+import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
 
 // Regenerated every 10 minutes so a newly published post appears without a
 // redeploy — and so a build that ran without a database (Docker/CI) doesn't
@@ -26,6 +27,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.85,
       images: [`${base}${service.image.src}`],
+    })),
+    // The topic guides: what people actually search ("anxiety counselling").
+    { url: `${base}${TOPICS_PATH}`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...topics.map((topic) => ({
+      url: `${base}${topicPath(topic.slug)}`,
+      lastModified: new Date(topic.reviewed),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
     })),
     {
       url: `${base}${REFLECTIVE_PATH}`,

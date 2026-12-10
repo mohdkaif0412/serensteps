@@ -15,12 +15,15 @@ import { PostCard } from "@/components/ui/PostCard";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { PostNextSteps } from "@/components/sections/InternalLinks";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { AuthorBox } from "@/components/sections/AuthorBox";
+import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { blogPostingJsonLd } from "@/lib/structured-data";
 import {
   glossaryMentionedIn,
   rankRelatedPosts,
   servicesForPost,
+  topicsForPost,
 } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -64,7 +67,11 @@ export default async function PostPage({ params }: Params) {
   // the same service — rather than just whatever was published last.
   const { posts: recent } = await getPublishedPosts({ pageSize: 12 });
   const more = rankRelatedPosts(post, recent, 3);
-  const relatedServices = servicesForPost(post);
+  const relatedServices = [...servicesForPost(post), ...topicsForPost(post)];
+  // Only worth saying when the piece changed after the day it went out.
+  const wasUpdated =
+    new Date(post.updatedAt).getTime() - new Date(post.publishedAt).getTime() >
+    24 * 3_600_000;
   const mentionedTerms = glossaryMentionedIn(
     `${post.title} ${post.excerpt} ${post.content}`,
   );
@@ -98,11 +105,24 @@ export default async function PostPage({ params }: Params) {
             the byline and the BlogPosting author never disagree. */}
         {site.practitioner && (
           <p className="mt-4 text-sm text-muted">
-            By{" "}
-            <span className="font-semibold text-forest">
-              {site.practitioner.name}
-            </span>
-            {site.practitioner.jobTitle && `, ${site.practitioner.jobTitle}`}
+            {site.editorial.practitionerReviewsArticles
+              ? "Written and clinically reviewed by "
+              : "Written by "}
+            <Link
+              href="/about#practitioner"
+              className="font-semibold text-forest underline decoration-mint-deep/40 underline-offset-2"
+            >
+              {site.practitioner.displayName}
+            </Link>
+            {`, ${site.practitioner.jobTitle}`}
+            {site.practitioner.registration && " (RCI-registered)"}
+            {wasUpdated && (
+              <>
+                {" · "}
+                Last updated{" "}
+                <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+              </>
+            )}
           </p>
         )}
 
@@ -135,6 +155,10 @@ export default async function PostPage({ params }: Params) {
         />
 
         <PostNextSteps services={relatedServices} terms={mentionedTerms} />
+
+        <AuthorBox />
+
+        <CrisisHelplines className="mt-8" />
 
         <div className="relative mt-16 rounded-[2rem] bg-sand p-8 sm:p-10">
           <span

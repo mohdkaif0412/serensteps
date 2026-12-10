@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { WaveEdge } from "@/components/ui/WaveEdge";
 import { GlossaryExplorer, GlossaryTerm } from "@/components/sections/Glossary";
+import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { glossaryJsonLd } from "@/lib/structured-data";
 import {
@@ -70,6 +71,9 @@ export default function ResourcesPage() {
               </span>
               <p className="leading-[1.7] text-forest">{resourcesNote}</p>
             </aside>
+          </Reveal>
+          <Reveal className="mt-5 max-w-3xl">
+            <CrisisHelplines />
           </Reveal>
         </Container>
       </Section>

@@ -1,12 +1,17 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Photo } from "@/components/ui/Photo";
-import { services, servicePath, REFLECTIVE_PATH } from "@/lib/content/services";
-import { img, type SiteImage } from "@/lib/images";
+import {
+  services,
+  servicePath,
+  servicesIndexCopy,
+  REFLECTIVE_PATH,
+} from "@/lib/content/services";
+import type { SiteImage } from "@/lib/images";
 
 type Row = {
   key: string;
@@ -16,24 +21,18 @@ type Row = {
   image: SiteImage;
 };
 
-/** The three counselling audiences, plus the optional reflective offering. */
-const rows: Row[] = [
-  ...services.map((service) => ({
-    key: service.slug,
-    href: servicePath(service.slug),
-    title: service.title,
-    blurb: service.intro,
-    image: service.image,
-  })),
-  {
-    key: "astrology-tarot",
-    href: REFLECTIVE_PATH,
-    title: "Astrology & Tarot",
-    blurb:
-      "Entirely optional, and never a substitute for counselling: reflective tools for exploring patterns, emotions, and decisions alongside evidence-based psychological understanding.",
-    image: img.astrologyTarot,
-  },
-];
+/**
+ * The three counselling audiences. The reflective offering is deliberately not
+ * a fourth card — it's non-clinical, so it gets one plain line underneath
+ * rather than sitting beside the therapy services as if it were one.
+ */
+const rows: Row[] = services.map((service) => ({
+  key: service.slug,
+  href: servicePath(service.slug),
+  title: service.title,
+  blurb: service.intro,
+  image: service.image,
+}));
 
 export function ServicesPreview() {
   return (
@@ -46,10 +45,10 @@ export function ServicesPreview() {
               Support for <em>every step</em> of the journey
             </>
           }
-          intro="Whoever you are and whatever you're facing, there's a gentle place to begin. We offer counselling and psychological testing across three areas of life — and, if it's meaningful to you, reflective guidance alongside it."
+          intro="Whoever you are and whatever you're facing, there's a gentle place to begin. We offer counselling and psychological testing across three areas of life, online or in person."
         />
 
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-6 md:grid-cols-3">
           {rows.map((row, i) => (
             <Reveal as="li" key={row.key} delay={i * 0.05} className="h-full">
               <Link
@@ -59,7 +58,7 @@ export function ServicesPreview() {
                 <Photo
                   image={row.image}
                   mask="soft"
-                  sizes="(max-width: 640px) 40vw, 22vw"
+                  sizes="(max-width: 768px) 90vw, 30vw"
                   className=" h-120 sm:h-96 w-full rounded-[1.25rem] transition-transform duration-500 ease-soft group-hover:-translate-y-1 "
                 />
 
@@ -86,6 +85,16 @@ export function ServicesPreview() {
             </Reveal>
           ))}
         </ul>
+
+        <Reveal className="mt-8">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-muted">
+            <Sparkles className="size-4 text-mint-deep" aria-hidden="true" />
+            {servicesIndexCopy.homeLine}{" "}
+            <Link href={REFLECTIVE_PATH} className="link-underline font-medium text-forest">
+              {servicesIndexCopy.homeLinkLabel}
+            </Link>
+          </p>
+        </Reveal>
       </Container>
     </Section>
   );

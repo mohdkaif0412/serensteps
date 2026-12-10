@@ -74,6 +74,10 @@ export function Reveal({
     <MotionTag
       id={id}
       className={className}
+      // Hook for the <noscript> rule in the (site) layout: without JS the
+      // reveal never runs, so the server-rendered opacity:0.001 would leave
+      // the section blank. Crawlers read the text either way; people need it.
+      data-reveal=""
       variants={variants}
       initial="hidden"
       whileInView="visible"
