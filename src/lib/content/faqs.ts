@@ -261,3 +261,17 @@ export function groupFaqsByCategory(items: Faq[]) {
   for (const group of groups) group.items.sort((a, b) => a.order - b.order);
   return groups;
 }
+
+/** Page furniture for /faq — the closing note and the related-reading band. */
+export const faqPage = {
+  stillAsking: {
+    heading: "Still have a question?",
+    text: "There's no such thing as a silly question when it comes to your wellbeing. Reach out and we'll answer honestly.",
+    cta: "Get in touch",
+    whatsapp: "Or message us on WhatsApp",
+  },
+  related: {
+    eyebrow: "The work itself",
+    heading: "Read more about how we help",
+  },
+} as const;

@@ -1,9 +1,10 @@
 /**
  * Central image registry.
  *
- * These point at curated, license-clean photos in `/public/images/`
- * (real Unsplash photography, free for commercial use, no attribution
- * required). To change a photo, drop a new file in `/public/images/` with the
+ * These point at the photos in `/public/images/`. Alt text describes what is
+ * actually in each picture — keep it that way when a file is swapped. (Not all
+ * of these are documented stock: `service-individual.jpg` is an AI-generated
+ * composite and shouldn't be used prominently.) To change a photo, drop a new file in `/public/images/` with the
  * same name — no code change needed.
  */
 
@@ -15,49 +16,39 @@ export type SiteImage = {
 export const img = {
   hero: {
     src: "/images/hero-conversation.jpg",
-    alt: "A woman sitting cross-legged with her eyes closed, breathing quietly in warm light",
+    alt: "A young woman sitting cross-legged with her eyes closed, breathing slowly in warm lamplight",
   },
   /** The client's line illustration — on-brand as drawn, so never re-graded. */
   hereForYou: {
     src: "/images/here-for-you.png",
     alt: "An illustration of two people talking on a sofa",
   },
-  path: {
-    src: "/images/hero-path.jpg",
-    alt: "Soft light on a quiet path through the trees",
-  },
   welcome: {
     src: "/images/welcome-window.jpg",
-    alt: "An empty bench in soft daylight — a place to pause",
+    alt: "An empty wooden bench on a quiet jetty beside still water — a place to pause",
   },
   teens: {
     src: "/images/service-teens.jpg",
-    alt: "A young person sitting quietly by calm water",
+    alt: "A mother kneeling to hold her son's hands and listen to him",
   },
   individual: {
     src: "/images/service-individual.jpg",
-    alt: "A person pausing to reflect, looking out over the water",
+    alt: "A woman juggling a laptop, phone, baby, coffee and laundry all at once",
   },
   couples: {
     src: "/images/service-couples.jpg",
-    alt: "Trees standing together in warm evening light",
+    alt: "Three generations of a family sitting close together on a sofa, smiling",
   },
-  /** The reflective offering — calm and quiet, never neon-mystical. */
-  astrologyTarot: {
-    src: "/images/service-astrology-tarot.jpg",
-    alt: "A calm night sky over still water — reflective guidance alongside counselling",
-  },
+  // The reflective offering (astrology & tarot) has no photograph: it is drawn
+  // in brass on ink by components/ui/TarotIllustration.tsx, so it never shares
+  // the clinical pages' photography.
   approach: {
     src: "/images/approach-hands.jpg",
-    alt: "Hands cradling a warm cup of tea",
+    alt: "Many hands stacked gently on top of one another",
   },
   about: {
     src: "/images/about-portrait.jpg",
-    alt: "A warm, quiet moment in golden light",
-  },
-  cta: {
-    src: "/images/cta-leaves.jpg",
-    alt: "Sunlight through soft green leaves",
+    alt: "A counsellor listening closely to a client in a calm, plant-filled room",
   },
 } satisfies Record<string, SiteImage>;
 

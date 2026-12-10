@@ -1,5 +1,18 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * tailwind-merge has to be told about the theme's custom font sizes
+ * (globals.css `--text-*`), or it reads `text-lede` as a colour and drops it
+ * whenever a real colour class (`text-forest`) follows it.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["hero", "display", "title", "lede"],
+    },
+  },
+});
 
 /**
  * Merge Tailwind class names, resolving conflicts (later wins).

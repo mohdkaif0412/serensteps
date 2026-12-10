@@ -34,7 +34,7 @@ function Attribution({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-full font-display text-base italic",
+          "grid size-9 shrink-0 place-items-center rounded-full font-display-italic text-base italic",
           tone === "light"
             ? "bg-paper/15 text-mint"
             : "border border-mint/50 bg-mint-soft/60 text-mint-deep",
@@ -77,34 +77,15 @@ function QuoteGlyph({ className }: { className?: string }) {
   );
 }
 
-/* A small layered voice card — cream/sage-mist paper, gentle tilt. */
-function VoiceCard({
-  item,
-  className,
-}: {
-  item: PublicTestimonial;
-  className?: string;
-}) {
-  return (
-    <figure
-      className={cn(
-        "relative rounded-[1.5rem] border border-sage-deep/20 p-6 pt-7 shadow-soft",
-        className,
-      )}
-    >
-      <QuoteGlyph className="absolute -top-4 left-5 text-5xl" />
-      <blockquote className="font-display text-[1.05rem] italic leading-[1.65] text-forest">
-        {item.quote}
-      </blockquote>
-      <div className="mt-4">
-        <Attribution item={item} />
-      </div>
-    </figure>
-  );
-}
-
 /* ── Home: the prominent moment ─────────────────────────────────── */
 
+/**
+ * One voice set very large — upright, not italic — with any others laid
+ * beside it as a small stack of paper notes. The `role` line carries the
+ * context ("Parent of a 15-year-old · 3 months of sessions"), so enter it
+ * that way in the admin. Renders nothing with no published testimonials (the
+ * homepage shows FirstSessionNote instead).
+ */
 export function TestimonialsShowcase({ items }: { items: PublicTestimonial[] }) {
   if (!items.length) return null;
 
@@ -112,46 +93,54 @@ export function TestimonialsShowcase({ items }: { items: PublicTestimonial[] }) 
   const side = rest.slice(0, 2);
 
   return (
-    <Section surface="sand" spacing="lg" className="overflow-hidden">
-      <Container className="relative">
-        {/* Watermark glyph anchored to the content column, behind everything */}
-        <QuoteGlyph className="absolute -top-10 right-0 z-0 text-[clamp(8rem,18vw,15rem)] opacity-25" />
-
-        <div className="relative z-10 grid gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* The featured voice, set like an editorial pull-quote */}
-          <figure className={cn(side.length ? "lg:col-span-7" : "lg:col-span-9")}>
-            <Reveal>
-              <Eyebrow>In their words</Eyebrow>
-              <blockquote className="mt-2 font-display text-[clamp(1.45rem,2.9vw,2.05rem)] italic leading-[1.55] text-forest">
+    <section className="relative overflow-hidden bg-linen py-24 sm:py-32">
+      <Container size="wide">
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+          <Reveal className={cn(side.length ? "lg:col-span-8" : "lg:col-span-10")}>
+            <figure className="relative">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-2 -top-14 select-none font-display text-[9rem] leading-none text-ember/80 sm:-left-16 sm:-top-16"
+              >
+                &ldquo;
+              </span>
+              <blockquote className="relative font-display text-[clamp(1.8rem,3.4vw,3rem)] leading-[1.22] tracking-[-0.02em] text-forest">
                 {featured.quote}
               </blockquote>
-              <div className="mt-6 flex items-center gap-4">
-                <span aria-hidden="true" className="h-px w-10 bg-mint-deep" />
-                <Attribution item={featured} />
-              </div>
-            </Reveal>
-          </figure>
+              <figcaption className="mt-8 flex items-center gap-4 text-[1.02rem]">
+                <span aria-hidden="true" className="h-px w-12 bg-ember" />
+                <span>
+                  <span className="font-semibold text-forest">{featured.name}</span>
+                  {featured.role && <span className="text-muted"> · {featured.role}</span>}
+                </span>
+              </figcaption>
+            </figure>
+          </Reveal>
 
-          {/* Two quieter voices on layered paper beside it */}
           {side.length > 0 && (
-            <div className="space-y-5 lg:col-span-4 lg:col-start-9 lg:self-center">
+            <div className="relative space-y-8 lg:col-span-4 lg:self-center">
               {side.map((item, i) => (
-                <Reveal key={item.name + i} delay={0.08 + i * 0.06}>
-                  <VoiceCard
-                    item={item}
+                <Reveal key={item.name + i} motion="unfold" delay={0.08 + i * 0.08}>
+                  <figure
                     className={cn(
-                      i % 2 === 0
-                        ? "-rotate-1 bg-cream"
-                        : "rotate-1 bg-sage-mist lg:translate-x-4",
+                      "paper-note rounded-[0.35rem] p-6 pt-8",
+                      i % 2 === 0 ? "-rotate-[1.5deg]" : "rotate-[1.2deg] lg:translate-x-6",
                     )}
-                  />
+                  >
+                    <blockquote className="text-[1.05rem] leading-[1.7] text-forest">
+                      {item.quote}
+                    </blockquote>
+                    <div className="mt-4">
+                      <Attribution item={item} />
+                    </div>
+                  </figure>
                 </Reveal>
               ))}
             </div>
           )}
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }
 
@@ -166,7 +155,7 @@ export function FeaturedTestimonial({ item }: { item?: PublicTestimonial }) {
         <QuoteGlyph className="absolute -top-8 left-0 z-0 text-[7rem] opacity-30 sm:-left-10" />
         <Reveal className="relative z-10">
           <Eyebrow>In their words</Eyebrow>
-          <blockquote className="mt-2 font-display text-[clamp(1.35rem,2.6vw,1.8rem)] italic leading-[1.6] text-forest">
+          <blockquote className="mt-2 font-display-italic text-[clamp(1.35rem,2.6vw,1.8rem)] italic leading-[1.6] text-forest">
             {item.quote}
           </blockquote>
           <div className="mt-6 flex items-center gap-4">
@@ -185,37 +174,37 @@ export function TestimonialDuo({ items }: { items: PublicTestimonial[] }) {
   if (!items.length) return null;
   const pair = items.slice(0, 2);
 
+  // Two voices pinned on a linen board: the first larger and askew, the second
+  // smaller and lower — never a matched pair of cards.
   return (
-    <Section surface="sage" spacing="md">
-      <Container>
-        <Reveal>
-          <Eyebrow>In their words</Eyebrow>
-          <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-[1.15] text-forest">
-            Small steps, <em>real change</em>
-          </h2>
-        </Reveal>
-        <div
-          className={cn(
-            "mt-8 grid gap-6",
-            pair.length > 1 && "sm:grid-cols-2 sm:gap-8",
-          )}
-        >
-          {pair.map((item, i) => (
-            <Reveal key={item.name + i} delay={i * 0.07} className="h-full">
-              <VoiceCard
-                item={item}
-                className={cn(
-                  "h-full",
-                  i % 2 === 0
-                    ? "-rotate-[0.5deg] bg-cream"
-                    : "rotate-[0.5deg] bg-paper sm:translate-y-4",
-                )}
-              />
-            </Reveal>
-          ))}
+    <section className="relative overflow-hidden bg-linen py-20 sm:py-28">
+      <Container size="wide">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <Reveal className="lg:col-span-4">
+            <h2 className="font-display text-title text-forest">Small steps, real change</h2>
+          </Reveal>
+          <div className="grid gap-10 sm:grid-cols-2 sm:gap-8 lg:col-span-8">
+            {pair.map((item, i) => (
+              <Reveal key={item.name + i} motion="unfold" delay={i * 0.08}>
+                <figure
+                  className={cn(
+                    "paper-note rounded-[0.35rem] px-7 pb-7 pt-9",
+                    i % 2 === 0 ? "-rotate-[1.2deg]" : "rotate-[1deg] sm:mt-14",
+                  )}
+                >
+                  <blockquote className="text-[1.08rem] leading-[1.75] text-forest">
+                    {item.quote}
+                  </blockquote>
+                  <div className="mt-5">
+                    <Attribution item={item} />
+                  </div>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }
 
@@ -227,7 +216,7 @@ export function TestimonialWhisper({ item }: { item?: PublicTestimonial }) {
   return (
     <figure className="relative mt-8 rounded-[1.5rem] border border-mint/30 bg-mint-soft/40 p-6 pt-7">
       <QuoteGlyph className="absolute -top-4 left-5 text-5xl" />
-      <blockquote className="font-display text-[1.02rem] italic leading-[1.65] text-forest">
+      <blockquote className="font-display-italic text-[1.02rem] italic leading-[1.65] text-forest">
         {item.quote}
       </blockquote>
       <div className="mt-4">

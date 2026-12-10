@@ -40,11 +40,7 @@ export function ServicesPreview() {
       <Container>
         <SectionHeading
           eyebrow="How we help"
-          title={
-            <>
-              Support for <em>every step</em> of the journey
-            </>
-          }
+          title="Support for every step of the journey"
           intro="Whoever you are and whatever you're facing, there's a gentle place to begin. We offer counselling and psychological testing across three areas of life, online or in person."
         />
 

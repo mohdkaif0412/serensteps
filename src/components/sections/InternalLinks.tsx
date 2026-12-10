@@ -15,15 +15,17 @@ import type { PublicPost } from "@/lib/queries";
  */
 
 const linkClass =
-  "text-forest underline decoration-mint-deep/50 underline-offset-4 transition-colors hover:decoration-forest";
+  "font-medium text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] transition-colors hover:decoration-ember";
 
 /* ── Service pages: where to read more before deciding ────────────── */
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="font-display text-xl text-forest">{title}</h3>
-      <div className="mt-4 border-t border-sage-deep/25 pt-4">{children}</div>
+      <h3 className="border-b border-forest/15 pb-3 font-display text-[1.35rem] text-forest">
+        {title}
+      </h3>
+      <div className="mt-5">{children}</div>
     </div>
   );
 }
@@ -45,8 +47,8 @@ export function KeepReading({
       <Container>
         <Reveal className="max-w-2xl">
           <Eyebrow>Keep reading</Eyebrow>
-          <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-[1.15] text-forest">
-            Want to know <em>more first</em>?
+          <h2 className="font-display text-title text-forest">
+            Want to know more first?
           </h2>
           <p className="mt-4 text-lg leading-[1.8] text-muted">
             Plain-language answers and gentle reads, so you can take your time
@@ -54,7 +56,7 @@ export function KeepReading({
           </p>
         </Reveal>
 
-        <Reveal delay={0.06} className="mt-10 grid gap-10 lg:grid-cols-3">
+        <Reveal motion="fade" delay={0.06} className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-14">
           {posts.length > 0 && (
             <Column title="From the journal">
               <ul className="space-y-4">
@@ -139,22 +141,39 @@ export function ExploreServices({
       <Container>
         <Reveal className="max-w-2xl">
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-[1.15] text-forest">
+          <h2 className="font-display text-title text-forest">
             {heading}
           </h2>
           {intro && <p className="mt-4 text-lg leading-[1.8] text-muted">{intro}</p>}
         </Reveal>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        {/* An index of the services, ruled like a contents page — not a grid
+            of identical boxes. */}
+        <ul className="mt-10 grid border-t border-forest/15 sm:grid-cols-2 sm:gap-x-12">
           {serviceLinks.map((service, i) => (
-            <Reveal as="li" key={service.href} delay={i * 0.04} className="h-full">
+            <Reveal
+              as="li"
+              key={service.href}
+              delay={i * 0.04}
+              className="border-b border-forest/15"
+            >
               <Link
                 href={service.href}
-                className="group flex h-full items-center justify-between gap-4 rounded-2xl border border-sage-deep/25 bg-cream px-5 py-4 text-forest shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:border-mint-deep/40 hover:shadow-lift"
+                className="group flex min-h-16 items-center justify-between gap-4 py-4 text-forest"
               >
-                <span>{service.label}</span>
+                <span className="flex items-baseline gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="w-7 shrink-0 font-display text-[1.05rem] text-ember [font-variation-settings:'SOFT'_100]"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="link-underline font-display text-[1.25rem] leading-snug">
+                    {service.label}
+                  </span>
+                </span>
                 <ArrowRight
-                  className="size-4 shrink-0 text-mint-deep transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="size-4 shrink-0 text-ember transition-transform duration-300 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </Link>
@@ -163,7 +182,7 @@ export function ExploreServices({
         </ul>
 
         {extra.length > 0 && (
-          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem]">
+          <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-[1rem]">
             {extra.map((link) => (
               <Link key={link.href} href={link.href} className={linkClass}>
                 {link.label}
@@ -194,19 +213,17 @@ export function PostNextSteps({
   return (
     <aside
       aria-labelledby="post-next-steps"
-      className="mt-14 rounded-[1.75rem] border border-sage-deep/25 bg-cream p-6 sm:p-8"
+      className="mt-16 border-t border-forest/15 pt-8"
     >
-      <h2 id="post-next-steps" className="font-display text-2xl text-forest">
-        Where to go <em>from here</em>
+      <h2 id="post-next-steps" className="font-display text-[1.6rem] text-forest">
+        Where to go from here
       </h2>
 
       <div className="mt-6 grid gap-8 sm:grid-cols-2">
         {services.length > 0 && (
           <div>
-            <h3 className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">
-              Related support
-            </h3>
-            <ul className="mt-3 space-y-2">
+            <h3 className="text-[0.95rem] font-semibold text-mint-deep">Related support</h3>
+            <ul className="mt-3 space-y-2.5 text-[1.05rem]">
               {services.map((service) => (
                 <li key={service.href}>
                   <Link href={service.href} className={linkClass}>
@@ -220,10 +237,8 @@ export function PostNextSteps({
 
         {terms.length > 0 && (
           <div>
-            <h3 className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">
-              Terms in this article
-            </h3>
-            <ul className="mt-3 space-y-2">
+            <h3 className="text-[0.95rem] font-semibold text-mint-deep">Terms in this article</h3>
+            <ul className="mt-3 space-y-2.5 text-[1.05rem]">
               {terms.map((entry) => (
                 <li key={entry.slug}>
                   <Link href={`/resources#${entry.slug}`} className={linkClass}>

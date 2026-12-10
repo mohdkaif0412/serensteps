@@ -1,17 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { Analytics } from "@/components/seo/Analytics";
 
-// The site's one typeface, for both headings and body copy. No `weight` list:
-// Plus Jakarta Sans is a variable font, so one file per style carries every
-// weight — two font files instead of eight static ones.
-const jakarta = Plus_Jakarta_Sans({
+// Two typefaces, both variable, both OFL:
+//  · Fraunces — the display serif. `opsz` gives it real optical sizes (chunky
+//    and warm at hero scale, refined at 24px) and `SOFT` rounds its serifs, so
+//    it reads gentle rather than bookish. The italic is a separate,
+//    non-preloaded instance (`font-display-italic`): it only appears below the
+//    fold (the signature, pull quotes), so it shouldn't compete with the hero
+//    for bandwidth on first load.
+//  · Source Sans 3 — a humanist sans for body and UI, very legible at 16–18px.
+const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-jakarta",
+  variable: "--font-fraunces",
+  axes: ["opsz", "SOFT"],
+  style: ["normal"],
+});
+const frauncesItalic = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-fraunces-italic",
+  axes: ["opsz", "SOFT"],
+  style: ["italic"],
+  preload: false,
+});
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-source-sans",
   style: ["normal", "italic"],
 });
 
@@ -65,7 +85,7 @@ export const metadata: Metadata = {
  */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f3ec" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
     { media: "(prefers-color-scheme: dark)", color: "#174238" },
   ],
   colorScheme: "light",
@@ -79,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} antialiased`}
+      className={`${fraunces.variable} ${frauncesItalic.variable} ${sourceSans.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col bg-paper text-forest">

@@ -473,7 +473,7 @@ function MatrixCell({
         status === "free" &&
           !isSelected &&
           "border-mint-deep/35 bg-mint-soft text-mint-deep hover:-translate-y-0.5 hover:border-mint-deep hover:shadow-soft",
-        isSelected && "border-forest bg-forest text-paper shadow-soft",
+        isSelected && "border-ember bg-ember text-paper shadow-paper",
         status === "booked" && "cursor-not-allowed border-sand bg-sand text-muted",
         status === "past" &&
           "cursor-not-allowed border-sage-deep/15 bg-sage-mist/60 text-hint",
@@ -540,7 +540,7 @@ function DayList({
               slot.status === "free" &&
                 !isSelected &&
                 "border-mint-deep/35 bg-mint-soft text-forest hover:-translate-y-0.5 hover:border-mint-deep hover:shadow-soft",
-              isSelected && "border-forest bg-forest text-paper shadow-soft",
+              isSelected && "border-ember bg-ember text-paper shadow-paper",
               slot.status === "booked" &&
                 "cursor-not-allowed border-sand bg-sand text-muted",
               slot.status === "past" &&
@@ -554,7 +554,7 @@ function DayList({
               <span
                 className={cn(
                   "block text-[0.66rem]",
-                  isSelected ? "text-mint-pale" : "text-muted",
+                  isSelected ? "text-paper" : "text-muted",
                 )}
               >
                 {local} your time

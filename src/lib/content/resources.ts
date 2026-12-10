@@ -41,6 +41,13 @@ export const resourcesIntro =
 export const resourcesNote =
   "These are general explanations to help you feel oriented. Nothing here replaces a conversation with a professional who knows your situation.";
 
+/** The reading list under the glossary — the topic guides, for going deeper. */
+export const resourcesReading = {
+  heading: "Read further",
+  intro:
+    "When a word here is the one you're living with, these longer guides go into what it is, what helps and when it's time to talk to someone.",
+} as const;
+
 export const glossary: GlossaryCluster[] = [
   {
     slug: "starting-therapy",

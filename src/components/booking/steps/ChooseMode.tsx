@@ -20,7 +20,7 @@ export function ChooseMode({ flow }: { flow: BookingFlowState }) {
   const modes = flow.sessionType?.modes ?? [];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {modes.map((mode) => {
         const Icon = icons[mode];
         return (

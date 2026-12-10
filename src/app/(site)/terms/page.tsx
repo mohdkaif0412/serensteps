@@ -1,6 +1,5 @@
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Section } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
+import { LegalDocument } from "@/components/sections/LegalDocument";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -13,7 +12,6 @@ export const metadata = pageMetadata({
 });
 
 const html = `
-<p><em>Last updated 18 July 2026.</em></p>
 <p>Welcome, and thank you for visiting. These terms explain the basis on which you may use this website. By using the site, you agree to them.</p>
 
 <h2>This website is not a crisis service</h2>
@@ -54,14 +52,10 @@ export default function TermsPage() {
         title="Terms of use"
         intro="The simple terms that apply when you use this website."
       />
-      <Section spacing="md">
-        <Container size="prose">
-          {/* A plain-language starting template — have it reviewed by a
-              qualified professional for the practice's jurisdiction. That note
-              is for the practice, so it lives here rather than on the page. */}
-          <div className="prose-serene" dangerouslySetInnerHTML={{ __html: html }} />
-        </Container>
-      </Section>
+      {/* A plain-language starting template — have it reviewed by a
+          qualified professional for the practice's jurisdiction. That note
+          is for the practice, so it lives here rather than on the page. */}
+      <LegalDocument html={html} updated="18 July 2026" />
     </>
   );
 }

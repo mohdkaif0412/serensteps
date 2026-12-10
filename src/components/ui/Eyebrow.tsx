@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Small-caps section label with a short drawn mint rule — the consistent
- * editorial opener above headings sitewide.
+ * A quiet section label led by a small stepping stone. Sentence case, not
+ * letter-spaced capitals — use sparingly; most redesigned sections don't need
+ * one at all.
  *
- * The rule flips tone with the surface: pure mint reads beautifully on forest
- * but only manages 2.1:1 on paper, so light surfaces get mint-deep.
+ * Tone flips with the surface: mint-deep on light (5.7:1), mint-pale on forest.
  */
 export function Eyebrow({
   children,
@@ -29,19 +29,23 @@ export function Eyebrow({
   return (
     <Tag
       className={cn(
-        "mb-3 items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.24em]",
+        "mb-3 items-center gap-2.5 text-[0.95rem] font-semibold tracking-[0.01em]",
         Tag === "span" ? "flex w-fit leading-normal" : "inline-flex",
-        tone === "light" ? "text-sage" : "text-muted",
+        tone === "light" ? "text-mint-pale" : "text-mint-deep",
         className,
       )}
     >
-      <span
-        className={cn(
-          "inline-block h-px w-8",
-          tone === "light" ? "bg-mint" : "bg-mint-deep",
-        )}
+      {/* A small stepping stone rather than a dash — the path motif in miniature. */}
+      <svg
+        viewBox="0 0 16 10"
+        className={cn("h-2.5 w-4 shrink-0", tone === "light" ? "text-mint" : "text-mint-deep")}
         aria-hidden="true"
-      />
+      >
+        <path
+          d="M2 6.2C1.4 3.6 4.6 1.4 8.4 1.6c3.9.2 6.3 2.1 5.6 4.4-.6 2-3.6 2.8-6.6 2.6C4.6 8.4 2.5 7.9 2 6.2Z"
+          fill="currentColor"
+        />
+      </svg>
       {children}
     </Tag>
   );

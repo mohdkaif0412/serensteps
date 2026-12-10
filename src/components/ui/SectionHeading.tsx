@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 type SectionHeadingProps = {
   eyebrow?: string;
-  /** Pass <em>…</em> around a phrase to set it in italic display type. */
+  /** Heading text. `<em>` renders upright (see the emphasis budget in globals.css). */
   title: ReactNode;
   intro?: ReactNode;
   align?: "left" | "center";
@@ -38,7 +38,7 @@ export function SectionHeading({
       )}
       <Tag
         className={cn(
-          "font-display text-[clamp(2rem,4.2vw,2.9rem)] leading-[1.1]",
+          "font-display text-title",
           onForest ? "text-paper" : "text-forest",
         )}
       >
@@ -48,7 +48,7 @@ export function SectionHeading({
         <p
           className={cn(
             "mt-4 max-w-[62ch] text-lg leading-[1.75]",
-            onForest ? "text-sage/85" : "text-muted",
+            onForest ? "text-mint-pale" : "text-muted",
             align === "center" && "mx-auto",
           )}
         >

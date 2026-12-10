@@ -100,7 +100,7 @@ export function GlossaryExplorer({
   const clear = useCallback(() => setQuery(""), []);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 xl:gap-24">
       {/* ── Rail (desktop) / segmented scroller (mobile) ─────────── */}
       <div className="lg:sticky lg:top-28 lg:self-start">
         <label htmlFor={searchId} className="sr-only">
@@ -120,14 +120,14 @@ export function GlossaryExplorer({
             placeholder="Search terms…"
             autoComplete="off"
             // The native WebKit clear affordance would sit alongside our own.
-            className="w-full rounded-full border border-field bg-cream py-2.5 pl-11 pr-10 text-[0.95rem] text-forest placeholder:text-hint [&::-webkit-search-cancel-button]:appearance-none"
+            className="min-h-12 w-full rounded-full border border-field bg-cream py-2.5 pl-11 pr-11 text-base text-forest placeholder:text-hint [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query && (
             <button
               type="button"
               onClick={clear}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-sage/60 hover:text-forest"
+              className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-linen hover:text-forest"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -135,7 +135,7 @@ export function GlossaryExplorer({
         </div>
 
         {/* Announced politely, so a screen-reader user knows the list changed. */}
-        <p role="status" aria-live="polite" className="mt-3 text-sm text-muted">
+        <p role="status" aria-live="polite" className="mt-3 text-[0.95rem] text-muted">
           {matches === null
             ? `${totalTerms} terms`
             : matches === 0
@@ -143,23 +143,32 @@ export function GlossaryExplorer({
               : `${matches} of ${totalTerms} terms`}
         </p>
 
-        <nav aria-label="Glossary sections" className="mt-6">
-          {/* Mobile: a horizontal scroller. Desktop: the vertical rail. */}
-          <ul className="-mx-5 flex snap-x gap-2.5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:block lg:space-y-2.5 lg:overflow-visible lg:px-0 lg:pb-0">
-            {clusters.map((cluster) => {
+        <nav aria-label="Glossary sections" className="mt-6 lg:mt-8">
+          {/* Mobile: a horizontal scroller. Desktop: a numbered contents rail. */}
+          <ol className="-mx-5 flex snap-x gap-2.5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:block lg:space-y-0 lg:overflow-visible lg:border-t lg:border-forest/15 lg:px-0 lg:pb-0">
+            {clusters.map((cluster, i) => {
               const current = cluster.slug === active;
               return (
-                <li key={cluster.slug} className="shrink-0 snap-start lg:shrink">
+                <li key={cluster.slug} className="shrink-0 snap-start lg:shrink lg:border-b lg:border-forest/10">
                   <a
                     href={`#${cluster.slug}`}
                     aria-current={current ? "true" : undefined}
                     className={cn(
-                      "flex items-center rounded-full border px-4 py-2.5 text-sm transition-all duration-300 lg:rounded-2xl lg:px-4 lg:py-3",
+                      "flex min-h-11 items-baseline gap-3 rounded-full border px-4 py-2.5 text-[0.95rem] transition-colors duration-300 lg:rounded-none lg:border-0 lg:px-0 lg:py-3",
                       current
-                        ? "border-mint-deep bg-mint-soft font-semibold text-forest shadow-[0_2px_10px_-4px_var(--color-mint-deep)] lg:bg-mint-soft"
-                        : "border-sage-deep/25 text-muted hover:border-mint-deep/40 hover:bg-cream hover:text-forest",
+                        ? "border-forest bg-forest text-paper lg:bg-transparent lg:font-semibold lg:text-forest"
+                        : "border-field/50 text-muted hover:border-forest hover:text-forest",
                     )}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "hidden font-display text-[0.95rem] lg:inline",
+                        current ? "text-ember" : "text-hint",
+                      )}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <span className="whitespace-nowrap lg:whitespace-normal">
                       {cluster.title}
                     </span>
@@ -167,7 +176,7 @@ export function GlossaryExplorer({
                 </li>
               );
             })}
-          </ul>
+          </ol>
         </nav>
       </div>
 
@@ -210,10 +219,7 @@ export function GlossaryTerm({ entry }: { entry: GlossaryEntry }) {
       id={entry.slug}
       // Everything the search box matches on, lower-cased once at render time.
       data-glossary-entry={`${entry.term} ${entry.short} ${entry.detail.join(" ")}`.toLowerCase()}
-      className={cn(
-        "scroll-mt-28 rounded-[1.5rem] border bg-cream/70 p-5 transition-colors duration-300 sm:p-6",
-        open ? "border-mint-deep/40 bg-cream" : "border-sage-deep/25 hover:border-mint-deep/30",
-      )}
+      className="grid scroll-mt-28 gap-x-10 gap-y-3 border-b border-forest/10 py-7 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:py-8"
     >
       <h3 className="m-0">
         <button
@@ -222,74 +228,72 @@ export function GlossaryTerm({ entry }: { entry: GlossaryEntry }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="group flex w-full items-start justify-between gap-4 text-left"
+          className="group flex min-h-11 w-full items-start justify-between gap-3 text-left md:flex-col md:justify-start"
         >
-          <span className="flex items-baseline gap-3">
-            <span className="font-display text-xl leading-tight text-forest sm:text-2xl">
-              {entry.term}
-            </span>
+          <span className="font-display text-[1.45rem] leading-[1.15] text-forest">
+            {entry.term}
           </span>
+          {/* Words, not just a plus sign, would join the heading's text — so the
+              state is the icon plus aria-expanded. */}
           <span
             aria-hidden="true"
             className={cn(
-              "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border transition-all duration-300 ease-soft",
-              open
-                ? "rotate-45 border-mint bg-mint text-forest"
-                : "border-sage-deep/40 text-muted group-hover:border-mint-deep group-hover:text-forest",
+              "mt-1 grid size-7 shrink-0 place-items-center rounded-full border border-ember/45 text-ember transition-all duration-300 ease-soft group-hover:border-ember md:mt-0",
+              open && "rotate-45 border-ember bg-ember text-paper",
             )}
           >
-            <Plus className="size-4" strokeWidth={2} />
+            <Plus className="size-4" strokeWidth={2.2} />
           </span>
         </button>
       </h3>
 
-      {/* The definition, first and complete. Never inside the disclosure. */}
-      <p className="mt-3 border-l-2 border-mint-deep/50 pl-4 text-[1.02rem] font-medium leading-[1.7] text-forest">
-        {entry.short}
-      </p>
+      <div className="min-w-0">
+        {/* The definition, first and complete. Never inside the disclosure. */}
+        <p className="text-[1.1rem] leading-[1.7] text-forest">{entry.short}</p>
 
-      <div id={panelId} className="disclosure" data-open={open} inert={!open}>
-        <div>
-          <div className="pt-4">
-            <div className="space-y-3 leading-[1.8] text-muted">
-              {entry.detail.map((paragraph) => (
-                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-              ))}
-            </div>
-
-            {entry.related && entry.related.length > 0 && (
-              <div className="mt-5 border-t border-sage-deep/20 pt-4">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-forest/70">
-                  Where to go next
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {entry.related.map((link) => (
-                    <li key={link.href + link.label}>
-                      <Link
-                        href={link.href}
-                        className="group inline-flex items-center gap-2 rounded-full border border-mint-deep/30 bg-mint-soft/60 px-3.5 py-1.5 text-[0.88rem] font-medium text-mint-deep transition-colors duration-300 hover:border-mint-deep hover:bg-mint-soft"
-                      >
-                        {link.label}
-                        <ArrowRight
-                          className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+        <div id={panelId} className="disclosure" data-open={open} inert={!open}>
+          <div>
+            <div className="pt-4">
+              <div className="space-y-3 text-[1.05rem] leading-[1.8] text-muted">
+                {entry.detail.map((paragraph) => (
+                  <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+                ))}
               </div>
-            )}
 
-            <p className="mt-5">
-              <a
-                href={`#${entry.slug}`}
-                className="inline-flex items-center gap-1.5 text-[0.82rem] text-muted transition-colors hover:text-mint-deep"
-              >
-                <Link2 className="size-3.5" aria-hidden="true" />
-                <span className="link-underline">Link to this term</span>
-              </a>
-            </p>
+              {entry.related && entry.related.length > 0 && (
+                <div className="mt-5 border-t border-forest/10 pt-4">
+                  <p className="text-[0.95rem] font-semibold text-mint-deep">Where to go next</p>
+                  <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                    {entry.related.map((link) => (
+                      <li key={link.href + link.label}>
+                        <Link
+                          href={link.href}
+                          className="group/rel inline-flex min-h-11 items-center gap-1.5 font-semibold text-forest"
+                        >
+                          <span className="underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] group-hover/rel:decoration-ember">
+                            {link.label}
+                          </span>
+                          <ArrowRight
+                            className="size-3.5 text-ember transition-transform duration-300 group-hover/rel:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="mt-3">
+                <a
+                  href={`#${entry.slug}`}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[0.92rem] text-muted transition-colors hover:text-forest"
+                >
+                  <Link2 className="size-3.5" aria-hidden="true" />
+                  <span className="link-underline">Link to this term</span>
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -51,7 +51,9 @@ export function ChatLauncher({
         type="button"
         onClick={onOpen}
         aria-expanded={false}
-        aria-label={bookingScript.launcher.open}
+        // Named by its own visible text (WCAG 2.5.3, label-in-name) rather
+        // than an aria-label that says something different.
+        aria-haspopup="dialog"
         className="group relative flex items-center gap-3 rounded-full bg-forest p-2 text-paper shadow-float ring-1 ring-mint/30 transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:ring-mint/60 active:translate-y-0 active:scale-[0.97] sm:pr-5"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint text-forest transition-transform duration-500 ease-soft group-hover:scale-105">
@@ -59,11 +61,12 @@ export function ChatLauncher({
         </span>
 
         {/* The label is desktop-only; on a phone the mark alone is the button,
-            and `aria-label` carries the name for everyone. */}
+            and this screen-reader copy of the label names it instead. */}
+        <span className="sr-only sm:hidden">{bookingScript.launcher.label}</span>
         <span className="hidden pr-1 text-left sm:block">
           <span className="block text-sm font-semibold leading-snug">
             {bookingScript.launcher.label}
-          </span>
+          </span>{" "}
           <span className="block text-[0.7rem] leading-snug text-mint-pale">
             {subtitle}
           </span>

@@ -199,6 +199,12 @@ export const servicePath = (slug: Service["slug"]) => `/services/${slug}`;
 /** Canonical path for the reflective offering. */
 export const REFLECTIVE_PATH = "/services/astrology-tarot";
 
+/** The note pinned beside the guide on each counselling page. */
+export const serviceDetailCopy = {
+  aside:
+    "Wondering whether this is the right fit? Talk it through on a free 15-minute call first — no commitment, and no need to have the words ready.",
+} as const;
+
 export type JourneyStep = { title: string; text: string };
 
 export const serviceJourney: JourneyStep[] = [
@@ -248,6 +254,9 @@ export const servicesIndexCopy = {
     notice:
       "Astrology and tarot are not counselling, therapy or a psychological assessment, and they are never used to diagnose, predict or treat anything. They're a separate, optional offering for people who find them meaningful — if you're looking for mental-health support, the counselling services above are the place to start.",
   },
+  /** Under the clinical chapters, beside the intro-call button. */
+  notSure:
+    "Not sure which of these fits? That’s what the free intro call is for: fifteen minutes to talk it through, with no commitment.",
   /** One line for the homepage, under the three counselling cards. */
   homeLine: "Also offered separately, and not a form of therapy:",
   homeLinkLabel: "astrology & tarot as optional reflective tools",

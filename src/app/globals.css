@@ -16,9 +16,31 @@
 /*   · form controls use `field` for their border (3:1 non-text), and    */
 /*     `hint` for placeholders (4.6:1) — muted/50 was failing before.    */
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* "Steps into light" (Dec 2026 redesign).                             */
+/* The page warms as you go down it: forest-night at the top, paper,   */
+/* linen, then dawn and sunlight at the final call to action. The two  */
+/* warm accents are always "the light": `sunlight` for CTAs on dark     */
+/* surfaces, `ember` for CTAs and key marks on light ones.             */
+/*   · sunlight #F2C27B — forest text on it 6.8:1; on forest 6.8:1     */
+/*   · ember    #9A4526 — paper text on it 5.8:1; on paper 5.8:1        */
+/*   · ink/brass — astrology & tarot only, never on clinical pages      */
+/* ------------------------------------------------------------------ */
 @theme {
   /* Light surfaces — warm off-white page, greens layered on top */
-  --color-paper: #f6f3ec;
+  --color-paper: #f7f2e8;
+  --color-linen: #efe7d8; /* warm alternate band, paper notes */
+  --color-dawn: #f8e3c4; /* the light end of the path */
+
+  /* The light — warm accents */
+  --color-sunlight: #f2c27b; /* CTA fill on dark surfaces, glows */
+  --color-ember: #9a4526; /* CTA fill on light, underlines, key links */
+  --color-ember-hover: #843b20;
+
+  /* Astrology & tarot sub-style (non-clinical) */
+  --color-ink: #1f2c37;
+  --color-brass: #c2a06a; /* on ink only (5.8:1) */
+  --color-brass-deep: #7a6034; /* on light (5.3:1 on paper) */
   --color-cream: #fbf8f1; /* lifted card surface, one step above paper */
   --color-sand: #efe9db; /* warm tinted panel behind imagery/cards */
   --color-sage: #d5e6dd; /* soft green panel */
@@ -44,12 +66,28 @@
      quieter than `muted`, so a placeholder never reads as a filled value. */
   --color-hint: #55685f;
 
-  /* One typeface, sitewide — `font-display` is kept as an alias so headings
-     and body copy stay easy to tell apart in markup, but they resolve to the
-     same font stack. */
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+  /* Fraunces for display, Source Sans 3 for everything you read at length. */
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  --font-display: var(--font-sans);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* The italic cut is its own lazily-loaded family — see app/layout.tsx. */
+  --font-display-italic: var(--font-fraunces-italic), var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Fluid type scale. Body copy never drops below 16px. */
+  --text-hero: clamp(3.1rem, 7.6vw, 7rem);
+  --text-hero--line-height: 0.98;
+  --text-display: clamp(2.5rem, 5.4vw, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(2rem, 3.6vw, 3.15rem);
+  --text-title--line-height: 1.08;
+  --text-lede: clamp(1.15rem, 1.6vw, 1.35rem);
+  --text-lede--line-height: 1.6;
+
+  /* Paper-and-light shadows: a tight contact shadow plus a long, warm one. */
+  --shadow-paper: 0 1px 1px rgba(60, 40, 20, 0.06),
+    0 12px 28px -14px rgba(60, 40, 20, 0.28);
+  --shadow-glow: 0 0 0 1px rgba(242, 194, 123, 0.25),
+    0 10px 40px -8px rgba(242, 194, 123, 0.55);
 
   /* Soft, realistic shadows tuned for the warm paper background —
      a tight contact shadow plus a wide, low-opacity ambient one. */
@@ -117,15 +155,24 @@
   h5 {
     font-family: var(--font-display);
     font-weight: 400;
-    letter-spacing: -0.015em;
+    /* SOFT rounds Fraunces' serifs; opsz follows the font size automatically. */
+    font-variation-settings: "SOFT" 60;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  /* Italic as a deliberate design element inside display type. */
+  /* Emphasis budget: italic display type is reserved for the signature and
+     pull quotes. An <em> left inside a heading reads as plain heading text,
+     so legacy markup can't spread italics across the site. Use HandUnderline
+     (max twice per page) for a deliberate accent. */
   h1 em,
   h2 em,
-  h3 em,
+  h3 em {
+    font-style: normal;
+    font-weight: inherit;
+  }
   blockquote em {
+    font-family: var(--font-display-italic);
     font-style: italic;
     font-weight: inherit;
   }
@@ -314,33 +361,35 @@
   opacity: 1;
 }
 
+/* The light itself: a wide, very soft amber radial, blended with soft-light
+   so it warms whatever it passes over instead of tinting text. It never
+   carries a word and never covers a label. */
 .cursor-ring-mark {
-  border-color: color-mix(in oklab, var(--color-mint-deep) 45%, transparent);
-  transform: scale(0.6);
-  opacity: 0.75;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-sunlight) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-sunlight) 18%, transparent) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0.7;
+  transform: scale(0.9);
   transition:
-    transform 0.35s var(--ease-soft),
-    opacity 0.35s var(--ease-soft),
-    border-color 0.35s var(--ease-soft),
-    background-color 0.35s var(--ease-soft);
+    transform 0.6s var(--ease-soft),
+    opacity 0.6s var(--ease-soft);
 }
-/* On a deep-green band the ring flips to mint, matching the focus rings. */
+/* On deep-green bands the light reads more strongly, so it's turned down. */
 .cursor-ring-mark[data-tone="light"] {
-  border-color: color-mix(in oklab, var(--color-mint) 55%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0.22;
 }
-/* Over a link or button it opens and softens — it never carries a word,
-   so it can't sit on top of the element's own label. */
+/* Over a link or button it gathers a little. */
 .cursor-ring-mark[data-open="true"] {
-  transform: scale(1);
-  opacity: 0.55;
-  background-color: color-mix(in oklab, var(--color-mint) 12%, transparent);
+  transform: scale(0.7);
+  opacity: 0.95;
 }
-.cursor-ring-mark[data-press="true"] {
-  transform: scale(0.5);
-  opacity: 0.9;
-}
-.cursor-ring-mark[data-open="true"][data-press="true"] {
-  transform: scale(0.88);
+.cursor-ring-mark[data-tone="light"][data-open="true"] {
+  opacity: 0.32;
 }
 /* Text fields keep the caret to themselves. */
 .cursor-ring-mark[data-text="true"] {
@@ -446,18 +495,128 @@ html[data-booted] .boot {
 /* Editorial helpers                                                   */
 /* ------------------------------------------------------------------ */
 
-/* Animated underline for quiet text links — draws in from the left. */
+/* Hand-drawn underline for quiet text links — a slightly uneven pen stroke
+   that draws in from the left on hover. A background (not a pseudo-element)
+   so it follows a link that wraps onto two lines. mint-deep on light
+   surfaces, mint inside `.on-forest`. */
 .link-underline {
-  background-image: linear-gradient(currentColor, currentColor);
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C30 3.4 58 6.3 92 4.6S160 2.8 199 4.4' fill='none' stroke='%23136C50' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: var(--pen);
   background-repeat: no-repeat;
   background-position: 0 100%;
-  background-size: 0% 1px;
-  transition: background-size 0.35s var(--ease-soft);
-  padding-bottom: 2px;
+  background-size: 0% 0.42em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.5s var(--ease-soft);
+  padding-bottom: 0.18em;
+}
+.on-forest .link-underline {
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C30 3.4 58 6.3 92 4.6S160 2.8 199 4.4' fill='none' stroke='%234DBB94' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .link-underline:hover,
-.link-underline:focus-visible {
-  background-size: 100% 1px;
+.link-underline:focus-visible,
+.group:hover .link-underline {
+  background-size: 100% 0.42em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Paper & hand — the craft layer                                      */
+/* ------------------------------------------------------------------ */
+
+/* A pen stroke drawing itself (SVG paths with pathLength="1"). Starts at
+   first paint, so it's safe above the fold: the stroke is decorative and
+   never the LCP element. */
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pen-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pen-draw var(--pen-duration, 1.6s) var(--ease-soft)
+    var(--pen-delay, 0.3s) forwards;
+}
+
+/* The hero's light: a warm wash breathing very slowly behind the path. */
+@keyframes light-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+.light-drift {
+  animation: light-drift 18s ease-in-out infinite;
+}
+
+/* The sun in the closing band: a slow rise once, then a barely-there glow. */
+@keyframes sun-rise {
+  from {
+    transform: translateY(18%);
+  }
+}
+.sun-rise {
+  animation: sun-rise 2.4s var(--ease-soft) both;
+}
+
+/* Breathing guide: 4s in, 4s hold, 6s out — one 14s cycle. Paused until the
+   visitor presses play (see BreathingSun). */
+@keyframes breathe {
+  0% {
+    transform: scale(0.72);
+  }
+  28.6% {
+    transform: scale(1);
+  }
+  57.1% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.72);
+  }
+}
+.breathe {
+  transform: scale(0.72);
+}
+.breathe[data-on="true"] {
+  animation: breathe 14s ease-in-out infinite;
+}
+
+/* Paper notes — pinned to the page with a strip of tape. In the components
+   layer so utilities (lg:absolute, rotations…) can still override it. */
+@layer components {
+  .paper-note {
+    background-color: var(--color-cream);
+    box-shadow: var(--shadow-paper);
+    position: relative;
+  }
+  .paper-note::before {
+    content: "";
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 6.5rem;
+    height: 1.5rem;
+    transform: translateX(-50%) rotate(-3deg);
+    background: color-mix(in srgb, var(--color-dawn) 80%, transparent);
+    box-shadow: 0 1px 2px rgba(60, 40, 20, 0.08);
+    clip-path: polygon(2% 8%, 98% 0, 100% 92%, 0 100%);
+  }
+}
+
+/* Warm photo grade — replaces the old green duotone. Lifts the blacks a
+   touch, warms the highlights and takes a little saturation out, so every
+   photo sits in the same morning light without losing skin tones. */
+.photo-grade {
+  filter: saturate(0.86) contrast(0.96) brightness(1.02) sepia(0.12);
 }
 
 /* Oversized editorial drop cap — first letter of a marked paragraph. */
@@ -553,7 +712,7 @@ html[data-booted] .boot {
   border-left: 2px solid var(--color-mint-deep);
   margin-left: -1.25rem;
   padding-left: 1.85rem;
-  font-family: var(--font-display);
+  font-family: var(--font-display-italic);
   font-style: italic;
   font-size: 1.3em;
   line-height: 1.55;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AccordionItem = {
@@ -13,7 +12,8 @@ export type AccordionItem = {
  * Accessible single-open disclosure list. Keyboard operable (native buttons),
  * proper aria-expanded / aria-controls wiring, reduced-motion aware. Every
  * answer is server-rendered, open or not — see the panel below.
- * One icon, one gesture: the plus rotates into a close mark.
+ * Questions are set upright and calm; a plus that folds into a minus says
+ * which rows are open, and an ember rule marks your place.
  */
 export function Accordion({
   items,
@@ -26,13 +26,28 @@ export function Accordion({
   const baseId = useId();
 
   return (
-    <div className="divide-y divide-sage-deep/25 border-y border-sage-deep/25">
+    <div className="border-t border-forest/15">
       {items.map((item, i) => {
         const isOpen = open === i;
         const buttonId = `${baseId}-button-${i}`;
         const panelId = `${baseId}-panel-${i}`;
         return (
-          <div key={i} className={cn("transition-colors duration-300", isOpen && "bg-cream/60")}>
+          <div
+            key={i}
+            className={cn(
+              "relative border-b border-forest/15 transition-colors duration-500 ease-soft",
+              isOpen && "bg-cream/70",
+            )}
+          >
+            {/* A short ember rule marks the open question, like a finger
+                keeping your place on the page. */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute left-0 top-5 h-8 w-[3px] origin-top rounded-full bg-ember transition-transform duration-500 ease-soft",
+                isOpen ? "scale-y-100" : "scale-y-0",
+              )}
+            />
             <h3 className="m-0">
               <button
                 id={buttonId}
@@ -40,26 +55,28 @@ export function Accordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="group flex w-full items-center justify-between gap-5 px-1 py-6 text-left sm:px-2"
+                className="group flex min-h-14 w-full items-center justify-between gap-6 py-5 pl-5 pr-2 text-left sm:pl-7 sm:pr-4"
               >
-                <span
-                  className={cn(
-                    "font-display text-lg leading-snug transition-colors duration-300 sm:text-xl",
-                    isOpen ? "italic text-forest" : "text-forest group-hover:text-forest-soft",
-                  )}
-                >
+                <span className="font-display text-[1.18rem] leading-snug text-forest transition-colors duration-300 group-hover:text-ember sm:text-[1.3rem]">
                   {item.question}
                 </span>
+                {/* Plus and minus: the upright stroke folds away when open. */}
                 <span
-                  className={cn(
-                    "grid size-9 shrink-0 place-items-center rounded-full border transition-all duration-300 ease-soft",
-                    isOpen
-                      ? "rotate-45 border-mint bg-mint text-forest shadow-soft"
-                      : "border-sage-deep/40 text-muted group-hover:border-mint-deep group-hover:text-forest",
-                  )}
                   aria-hidden="true"
+                  className={cn(
+                    "relative grid size-10 shrink-0 place-items-center rounded-full border transition-colors duration-300",
+                    isOpen
+                      ? "border-ember bg-ember text-paper"
+                      : "border-forest/25 text-forest group-hover:border-ember group-hover:text-ember",
+                  )}
                 >
-                  <Plus className="size-4" strokeWidth={2} />
+                  <span className="absolute h-[1.5px] w-3.5 rounded-full bg-current" />
+                  <span
+                    className={cn(
+                      "absolute h-3.5 w-[1.5px] rounded-full bg-current transition-transform duration-300 ease-soft",
+                      isOpen ? "scale-y-0" : "scale-y-100",
+                    )}
+                  />
                 </span>
               </button>
             </h3>
@@ -83,7 +100,7 @@ export function Accordion({
               )}
             >
               <div className="overflow-hidden">
-                <p className="max-w-[62ch] px-1 pb-7 pr-8 leading-[1.8] text-muted sm:px-2 sm:pr-14">
+                <p className="max-w-[62ch] pb-7 pl-5 pr-14 text-[1.05rem] leading-[1.8] text-muted sm:pl-7 sm:pr-20">
                   {item.answer}
                 </p>
               </div>

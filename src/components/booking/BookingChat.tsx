@@ -173,7 +173,7 @@ export function BookingChat({
             {!done && (
               <div className="h-0.5 shrink-0 bg-sage" role="presentation">
                 <div
-                  className="h-full bg-mint transition-[width] duration-500 ease-soft"
+                  className="h-full bg-ember transition-[width] duration-500 ease-soft"
                   style={{
                     width: `${((flow.stepIndex + 1) / flow.totalSteps) * 100}%`,
                   }}
@@ -194,7 +194,7 @@ export function BookingChat({
                     type="button"
                     onClick={() => flow.goTo(answer.to)}
                     title="Change this answer"
-                    className="max-w-[85%] rounded-2xl rounded-br-sm bg-forest px-4 py-2.5 text-left text-sm text-paper transition-opacity hover:opacity-90"
+                    className="min-h-11 max-w-[85%] rounded-2xl rounded-br-sm bg-forest px-4 py-2.5 text-left text-[0.95rem] text-paper transition-opacity hover:opacity-90"
                   >
                     {answer.text}
                   </button>
@@ -223,12 +223,12 @@ export function BookingChat({
                 <button
                   type="button"
                   onClick={flow.restart}
-                  className="text-xs text-muted underline underline-offset-4 transition-colors hover:text-forest"
+                  className="inline-flex min-h-11 items-center text-[0.9rem] font-semibold text-forest underline decoration-forest/30 underline-offset-4 transition-colors hover:decoration-ember"
                 >
                   Book another session
                 </button>
               ) : (
-                <p className="text-[0.7rem] leading-relaxed text-muted">
+                <p className="text-[0.8rem] leading-relaxed text-muted">
                   Nothing is confirmed until we write back — usually within a
                   couple of working days.
                 </p>
@@ -255,7 +255,7 @@ export function BookingChat({
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex">
-      <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-sage-mist px-4 py-2.5 text-sm leading-relaxed text-forest">
+      <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-linen px-4 py-2.5 text-[0.95rem] leading-relaxed text-forest">
         {children}
       </p>
     </div>

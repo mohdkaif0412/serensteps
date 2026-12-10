@@ -60,7 +60,7 @@ export default async function AdminTestimonialsPage({
                 className="size-5 shrink-0 text-mint-deep/50"
                 aria-hidden="true"
               />
-              <blockquote className="mt-3 flex-1 font-display text-[0.95rem] italic leading-relaxed text-forest/90">
+              <blockquote className="mt-3 flex-1 font-display-italic text-[0.95rem] italic leading-relaxed text-forest/90">
                 {`“${t.quote}”`}
               </blockquote>
               <div className="mt-4 flex items-start justify-between gap-2 border-t border-sage-deep/15 pt-3">

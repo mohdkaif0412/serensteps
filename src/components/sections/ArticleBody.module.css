@@ -1,0 +1,204 @@
+/*
+ * Long-form reading for journal articles (Tiptap HTML from the admin).
+ *
+ * Scoped here rather than in globals.css so the article can read larger and
+ * more bookish than the legal pages that share `.prose-serene`. Colours come
+ * only from the theme variables; mint-contrast rule applies — small marks on
+ * paper use mint-deep or ember, never mint.
+ */
+
+.body {
+  color: var(--color-forest);
+  font-size: 1.125rem; /* 18px on phones */
+  line-height: 1.75;
+  max-width: 68ch;
+  overflow-wrap: break-word;
+}
+@media (min-width: 640px) {
+  .body {
+    font-size: 1.1875rem; /* 19px */
+  }
+}
+
+.body > * + * {
+  margin-top: 1.2em;
+}
+
+.body p {
+  color: color-mix(in srgb, var(--color-forest) 88%, var(--color-muted));
+}
+
+/* The opening paragraph: a drop cap, set in the display face. */
+.body > p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 4.1em;
+  line-height: 0.8;
+  padding-right: 0.1em;
+  margin-top: 0.07em;
+  color: var(--color-ember);
+  font-variation-settings: "SOFT" 100;
+}
+.body > p:first-child {
+  font-size: 1.06em;
+  color: var(--color-forest);
+}
+
+/* Headings: size and weight carry hierarchy, a short pen-stroke rule marks
+   each new part of the piece. */
+.body h2 {
+  position: relative;
+  margin-top: 2.4em;
+  padding-top: 1.1em;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--color-forest);
+}
+.body h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 0.45rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C12 2.6 22 6 34 4.2S50 2.6 59 4' fill='none' stroke='%239A4526' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat 0 50% / 100% 100%;
+}
+.body h3 {
+  margin-top: 1.9em;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.3;
+  color: var(--color-forest);
+}
+.body h2 + *,
+.body h3 + * {
+  margin-top: 0.7em;
+}
+
+.body a {
+  color: var(--color-forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-ember) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.3s var(--ease-soft);
+}
+.body a:hover {
+  text-decoration-color: var(--color-ember);
+}
+.body strong {
+  font-weight: 650;
+  color: var(--color-forest);
+}
+.body em {
+  font-style: italic;
+}
+
+/* Lists: small ember pebbles and serif numerals instead of bullets. */
+.body ul,
+.body ol {
+  list-style: none;
+  padding-left: 0;
+}
+.body li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.body li + li {
+  margin-top: 0.55em;
+}
+.body ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0.68em;
+  width: 0.5rem;
+  height: 0.4rem;
+  border-radius: 46% 54% 48% 52% / 55% 45% 55% 45%;
+  background: var(--color-ember);
+  opacity: 0.85;
+}
+.body ol {
+  counter-reset: item;
+}
+.body ol > li::before {
+  counter-increment: item;
+  content: counter(item) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--color-ember);
+}
+
+/* Blockquotes become set pull quotes: display face, large, an oversized
+   opening mark, and on wide screens they step out of the measure. */
+.body blockquote {
+  position: relative;
+  margin-block: 2.4em;
+  padding: 1.6em 0 1.4em;
+  border-block: 1px solid color-mix(in srgb, var(--color-forest) 15%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-forest);
+  font-variation-settings: "SOFT" 100;
+}
+.body blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.42em;
+  left: 0;
+  padding-right: 0.15em;
+  background: var(--color-paper);
+  font-size: 2.6em;
+  line-height: 1;
+  color: var(--color-ember);
+}
+.body blockquote p {
+  color: inherit;
+}
+.body blockquote > * + * {
+  margin-top: 0.6em;
+}
+@media (min-width: 1024px) {
+  .body blockquote {
+    margin-inline: -3rem;
+    padding-inline: 3rem;
+  }
+  .body blockquote::before {
+    left: 3rem;
+  }
+}
+
+.body hr {
+  margin-block: 2.6em;
+  border: 0;
+  height: 0.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8'%3E%3Cpath d='M6 4.5c0-1.5 1.6-2.6 3.6-2.6S13 3 13 4.4 11.6 6.6 9.6 6.6 6 6 6 4.5ZM26 4.3c0-1.4 1.7-2.4 3.8-2.4s3.4 1 3.4 2.3-1.5 2.3-3.5 2.3S26 5.7 26 4.3ZM46 4.6c0-1.3 1.5-2.3 3.4-2.3s3.1 1 3.1 2.2-1.4 2.1-3.2 2.1S46 5.8 46 4.6Z' fill='%239A4526' fill-opacity='.7'/%3E%3C/svg%3E")
+    no-repeat center / 3.75rem 100%;
+}
+
+.body img {
+  border-radius: 0.75rem;
+  margin-block: 2em;
+}
+
+.body code {
+  font-size: 0.9em;
+  background: var(--color-linen);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body a {
+    transition: none;
+  }
+}

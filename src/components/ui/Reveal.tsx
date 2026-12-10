@@ -14,6 +14,14 @@ type RevealProps = {
   as?: "div" | "li" | "span" | "section" | "article";
   /** Anchor target, when the revealed block is itself a deep-link destination. */
   id?: string;
+  /**
+   * The entrance. Different content arrives differently, so the page doesn't
+   * fade up in one uniform way:
+   *  - `settle` — rises a short distance (default; text blocks)
+   *  - `fade`   — opacity only (images, things already in their place)
+   *  - `unfold` — a paper note laid down: a small turn and drop
+   */
+  motion?: "settle" | "fade" | "unfold";
 };
 
 // Cap any caller-supplied stagger so nothing ever waits long enough to read as
@@ -21,8 +29,7 @@ type RevealProps = {
 const MAX_DELAY = 0.18;
 
 /**
- * Scroll-triggered settle: a quick fade plus a soft spring on y, so content
- * lands with a gentle exhale rather than a generic linear fade-up. Runs once
+ * Scroll-triggered entrance (settle / fade / unfold) with a calm ease-out. Runs once
  * and reveals *early* — the viewport trigger fires as the element approaches
  * (low threshold + negative bottom margin), so during normal scrolling content
  * is already visible on arrival; no blank-then-pop-in frames.
@@ -38,6 +45,7 @@ export function Reveal({
   y = 18,
   as = "div",
   id,
+  motion: kind = "settle",
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
   const cappedDelay = Math.min(delay, MAX_DELAY);
@@ -51,19 +59,20 @@ export function Reveal({
     : {
         // Start *nearly* opaque (0.001) rather than fully transparent so a
         // brief pre-reveal frame is imperceptible instead of a blank flash.
-        hidden: { opacity: 0.001, y },
+        hidden: {
+          opacity: 0.001,
+          y: kind === "fade" ? 0 : kind === "unfold" ? y * 1.4 : y,
+          rotate: kind === "unfold" ? -2.5 : 0,
+        },
         visible: {
           opacity: 1,
           y: 0,
+          rotate: 0,
+          // Calm ease-out, no spring: nothing on this site should bounce.
           transition: {
-            opacity: { duration: 0.35, ease: "easeOut", delay: cappedDelay },
-            y: {
-              type: "spring",
-              stiffness: 210,
-              damping: 26,
-              mass: 0.7,
-              delay: cappedDelay,
-            },
+            duration: kind === "unfold" ? 0.9 : kind === "fade" ? 0.8 : 0.7,
+            ease: [0.22, 1, 0.36, 1],
+            delay: cappedDelay,
           },
         },
       };

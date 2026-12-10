@@ -47,7 +47,7 @@ const PRACTICE_FACTS = {
     /** Approaches she actually uses, comma-separated, e.g. "CBT, Person-centred therapy". */
     modalities: PLACEHOLDER,
     /** Path under /public, e.g. "/images/isha.jpg". */
-    photo: PLACEHOLDER,
+    photo: "/images/isha-portrait.jpg",
   },
   address: {
     street: "68 C, Platinum Homes, Dhakoli",

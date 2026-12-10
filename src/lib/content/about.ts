@@ -88,3 +88,29 @@ export const practitionerBio = {
     : [],
   verifyNote: "Anyone can check an RCI registration on the Council's website:",
 } as const;
+
+/* ── Page furniture for /about ─────────────────────────────────────── */
+
+export const aboutPage = {
+  invitation: {
+    heading: "Take a step forward.",
+    text: "Whenever you're ready — there's no rush, and no commitment in asking.",
+    cta: "Book your first session",
+  },
+  story: {
+    eyebrow: "Our story",
+    heading: "We walk alongside you, step by step",
+  },
+  values: {
+    eyebrow: "Our values",
+    heading: "What shapes every session",
+    intro:
+      "They're also the shape of the work itself — beginning with safety, ending with a proper close.",
+  },
+  inPractice: {
+    eyebrow: "In practice",
+    heading: "See how this looks in a session",
+    intro:
+      "The same six values run through every kind of work we offer. Choose the one closest to where you are.",
+  },
+} as const;

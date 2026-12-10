@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Check } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { SessionFormats } from "@/components/sections/SessionFormats";
-import { GuideSections, GuideFaqs, GuideSources } from "@/components/sections/GuideBlocks";
-import { Section } from "@/components/ui/Section";
+import {
+  GuideSections,
+  GuideFaqs,
+  GuideSources,
+  guideSectionId,
+} from "@/components/sections/GuideBlocks";
+import { GuideToc } from "@/components/sections/GuideToc";
+import { HandIcon } from "@/components/ui/HandIcon";
+import { Botanical } from "@/components/ui/Botanical";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd, topicPageJsonLd } from "@/lib/structured-data";
 import {
@@ -87,6 +93,15 @@ export default async function TopicPage({ params }: Params) {
     .map((topicSlug) => getTopic(topicSlug))
     .filter((related) => related !== undefined);
 
+  const toc = [
+    ...topic.sections.map((section) => ({
+      id: guideSectionId(section.heading),
+      label: section.heading,
+    })),
+    { id: "when-to-reach-out", label: "When to reach out" },
+    ...(topic.faqs.length ? [{ id: "faq", label: "Common questions" }] : []),
+  ];
+
   const person = site.practitioner;
   const reviewed = Boolean(person && site.editorial.practitionerReviewsArticles);
 
@@ -110,11 +125,14 @@ export default async function TopicPage({ params }: Params) {
       {/* Who stands behind the page, and how fresh it is. "Reviewed by" is only
           claimed when it's true — see `editorial` in src/lib/site.ts. */}
       <Container>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted">
+        <p className="max-w-3xl text-[0.98rem] leading-relaxed text-muted">
           {person ? (
             <>
               {reviewed ? "Clinically reviewed by " : `Published by ${site.name}, the practice of `}
-              <Link href="/about#practitioner" className="font-medium text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest">
+              <Link
+                href="/about#practitioner"
+                className="font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] hover:decoration-ember"
+              >
                 {person.displayName}
               </Link>
               , {person.jobTitle.toLowerCase()} (RCI-registered)
@@ -129,56 +147,69 @@ export default async function TopicPage({ params }: Params) {
         </p>
       </Container>
 
-      <Section spacing="lg">
+      {/* The guide, read like a long article: contents in a sticky margin on
+          desktop (a closed <details> on phones), the text at a reading measure. */}
+      <section className="relative overflow-x-clip py-12 sm:py-16">
+        <Botanical
+          name="sprig"
+          className="absolute -right-6 top-[38%] hidden h-28 w-auto rotate-[24deg] text-sage-deep/40 xl:block"
+        />
         <Container>
-          <div className="max-w-3xl">
-            <GuideSections sections={topic.sections} />
+          <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-24">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <GuideToc items={toc} />
+            </div>
 
-            <Reveal className="mt-14">
-              <h2 className="font-display text-[clamp(1.6rem,3vw,2.1rem)] leading-[1.15] text-forest">
-                When is it time to <em>reach out?</em>
-              </h2>
-              <p className="mt-4 leading-[1.8] text-muted">
-                You don&rsquo;t need to wait until things feel unbearable. Any of these is a
-                good reason to talk to someone:
-              </p>
-              <ul className="mt-5 space-y-3">
-                {topic.whenToReachOut.map((item) => (
-                  <li key={item} className="flex gap-3 leading-[1.7] text-forest">
-                    <Check className="mt-1 size-4.5 shrink-0 text-mint-deep" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+            <div className="min-w-0 max-w-[44rem]">
+              <GuideSections sections={topic.sections} className="space-y-16" />
 
-            <Reveal className="mt-10">
-              <CrisisHelplines />
-            </Reveal>
+              {/* When to reach out — on a pinned note, with hand-drawn checks. */}
+              <Reveal motion="unfold" className="mt-20">
+                <section
+                  id="when-to-reach-out"
+                  aria-labelledby="when-to-reach-out-heading"
+                  className="paper-note scroll-mt-28 rounded-[0.35rem] px-6 pb-9 pt-11 sm:px-10"
+                >
+                  <h2
+                    id="when-to-reach-out-heading"
+                    className="font-display text-[clamp(1.7rem,3vw,2.3rem)] leading-[1.12] tracking-[-0.015em] text-forest"
+                  >
+                    When is it time to reach out?
+                  </h2>
+                  <p className="mt-4 text-[1.075rem] leading-[1.8] text-muted">
+                    You don&rsquo;t need to wait until things feel unbearable. Any of these is a
+                    good reason to talk to someone:
+                  </p>
+                  <ul className="mt-6 space-y-3.5">
+                    {topic.whenToReachOut.map((item) => (
+                      <li key={item} className="flex gap-3.5 text-[1.075rem] leading-[1.7] text-forest">
+                        <HandIcon name="check" className="mt-[0.15em] size-5 text-ember" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </Reveal>
+
+              <Reveal className="mt-10">
+                <CrisisHelplines />
+              </Reveal>
+
+              <GuideFaqs faqs={topic.faqs} className="mt-20" />
+              <GuideSources sources={topic.sources} className="mt-14" />
+            </div>
           </div>
         </Container>
-      </Section>
+      </section>
 
       <SessionFormats only={sessionTypesFor(topic)} />
 
-      <Section spacing="lg">
-        <Container>
-          <div className="max-w-3xl">
-            <GuideFaqs faqs={topic.faqs} />
-            <GuideSources sources={topic.sources} className="mt-14" />
-          </div>
-        </Container>
-      </Section>
-
-      <Section surface="mist" spacing="lg">
+      <section className="py-16 sm:py-24">
         <Container>
           <Reveal className="max-w-2xl">
-            <Eyebrow>Keep exploring</Eyebrow>
-            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-[1.15] text-forest">
-              Related <em>support and reading</em>
-            </h2>
+            <h2 className="font-display text-title text-forest">Related support and reading</h2>
           </Reveal>
-          <Reveal delay={0.06} className="mt-10 grid gap-10 lg:grid-cols-3">
+          <Reveal motion="fade" delay={0.06} className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-14">
             <LinkColumn
               title="Counselling services"
               links={relatedServices.map((service) => ({
@@ -209,7 +240,7 @@ export default async function TopicPage({ params }: Params) {
             />
           </Reveal>
         </Container>
-      </Section>
+      </section>
 
       <FinalCta />
     </>
@@ -228,23 +259,25 @@ function LinkColumn({
   if (!links.length) return null;
   return (
     <div>
-      <h3 className="font-display text-xl text-forest">{title}</h3>
-      <ul className="mt-4 space-y-4 border-t border-sage-deep/25 pt-4">
+      <h3 className="border-b border-forest/15 pb-3 font-display text-[1.35rem] text-forest">
+        {title}
+      </h3>
+      <ul className="mt-5 space-y-5">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="group inline-flex items-start gap-2 font-medium text-forest underline decoration-mint-deep/50 underline-offset-4 transition-colors hover:decoration-forest"
+              className="group inline-flex items-start gap-2 font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] transition-colors hover:decoration-ember"
             >
               {icon ? (
-                <BookOpen className="mt-1 size-4 shrink-0 text-mint-deep" aria-hidden="true" />
+                <BookOpen className="mt-1 size-4 shrink-0 text-ember" aria-hidden="true" />
               ) : (
-                <ArrowRight className="mt-1 size-4 shrink-0 text-mint-deep" aria-hidden="true" />
+                <ArrowRight className="mt-1 size-4 shrink-0 text-ember" aria-hidden="true" />
               )}
               {link.label}
             </Link>
             {link.note && (
-              <p className="mt-1 line-clamp-2 pl-6 text-sm leading-relaxed text-muted">{link.note}</p>
+              <p className="mt-1.5 line-clamp-2 pl-6 text-[0.95rem] leading-relaxed text-muted">{link.note}</p>
             )}
           </li>
         ))}

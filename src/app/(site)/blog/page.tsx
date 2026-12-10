@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { ExploreServices } from "@/components/sections/InternalLinks";
-import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
+import { Botanical } from "@/components/ui/Botanical";
 import { PostCard } from "@/components/ui/PostCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { blogJsonLd } from "@/lib/structured-data";
@@ -53,11 +53,13 @@ export default async function BlogPage({
   // Google reports and may index. Past the last page there is nothing here.
   if (page > totalPages) notFound();
 
-  // Magazine front: the newest piece leads full-width on page one,
-  // the rest settle into a staggered grid.
-  const [lead, ...rest] = posts;
-  const showFeature = page === 1 && posts.length > 1;
-  const gridPosts = showFeature ? rest : posts;
+  // Magazine front: on page one the newest piece leads with a big cover and
+  // the next two sit beside it as a numbered reading list; everything after
+  // settles into long alternating entries — three sizes, not one card shape.
+  const front = page === 1 && posts.length > 1;
+  const lead = front ? posts[0] : undefined;
+  const beside = front ? posts.slice(1, 3) : [];
+  const later = front ? posts.slice(3) : posts;
 
   return (
     <>
@@ -65,45 +67,80 @@ export default async function BlogPage({
       <PageHeader
         trail={[{ name: "Journal", path: "/blog" }]}
         eyebrow="Mental wellness journal"
-        title={
-          <>
-            Gentle reads <em>for the journey</em>
-          </>
-        }
+        title="Gentle reads for the journey"
         intro="Honest, practical reflections on the things we carry — and small, kind ways to feel a little lighter."
       />
 
-      <Section spacing="md">
+      <section className="relative pb-20 pt-4 sm:pb-28">
         <Container>
           {posts.length ? (
             <>
-              {/* The cards are h3s, so the list needs an h2 above them. */}
+              {/* The entries are h3s, so the list needs an h2 above them. */}
               <h2 className="sr-only">Latest articles</h2>
 
-              {/* Not wrapped in <Reveal>, and `priority`: the lead cover is the
-                  LCP element, and a Reveal holds it at near-zero opacity until
-                  the bundle hydrates — which put LCP at ~4.7s on a phone. */}
-              {showFeature && (
-                <div className="mb-10">
-                  <PostCard post={lead} variant="feature" priority />
+              {lead && (
+                <div className="grid gap-14 lg:grid-cols-12 lg:gap-0">
+                  {/* Not wrapped in <Reveal>, and `priority`: the lead cover is
+                      the LCP element, and a Reveal holds it at near-zero opacity
+                      until the bundle hydrates — which put LCP at ~4.7s on a phone. */}
+                  <div className="lg:col-span-7 lg:pr-14">
+                    <PostCard post={lead} variant="feature" priority />
+                  </div>
+
+                  {beside.length > 0 && (
+                    <div className="lg:col-span-5 lg:border-l lg:border-forest/15 lg:pl-12">
+                      <p className="border-b border-forest/15 pb-4 font-display text-[1.35rem] text-forest">
+                        Also in the journal
+                      </p>
+                      <ol>
+                        {beside.map((post, i) => (
+                          <Reveal
+                            as="li"
+                            key={post.slug}
+                            delay={0.06 * (i + 1)}
+                            className="border-b border-forest/10 py-8 last:border-b-0"
+                          >
+                            <PostCard post={post} variant="row" index={i + 2} />
+                          </Reveal>
+                        ))}
+                      </ol>
+                      <Botanical
+                        name="sprig"
+                        className="ml-auto mt-6 hidden h-24 w-auto -rotate-6 text-sage-deep/50 lg:block"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 
-              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {gridPosts.map((post, i) => (
-                  <Reveal
-                    key={post.slug}
-                    delay={(i % 3) * 0.06}
-                    className={cn("h-full", i % 3 === 1 && "lg:translate-y-8")}
-                  >
-                    <PostCard post={post} />
-                  </Reveal>
-                ))}
-              </div>
+              {later.length > 0 && (
+                <div className={cn(lead && "mt-20 sm:mt-28")}>
+                  {lead && (
+                    <div className="flex items-end justify-between gap-6 border-b border-forest/15 pb-5">
+                      <p className="font-display text-title text-forest">More to read</p>
+                      <p className="hidden text-[0.95rem] text-muted sm:block">
+                        {later.length} more {later.length === 1 ? "piece" : "pieces"}
+                      </p>
+                    </div>
+                  )}
+                  <ul>
+                    {later.map((post, i) => (
+                      <Reveal
+                        as="li"
+                        key={post.slug}
+                        motion={i % 2 ? "fade" : "settle"}
+                        className="border-b border-forest/10 py-10 last:border-b-0 sm:py-14"
+                      >
+                        <PostCard post={post} variant="wide" flip={i % 2 === 1} priority={!lead && i === 0} />
+                      </Reveal>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {totalPages > 1 && (
                 <nav
-                  className="mt-12 flex items-center justify-center gap-2"
+                  className="mt-16 flex items-center justify-center gap-2"
                   aria-label="Blog pagination"
                 >
                   <PageLink
@@ -135,25 +172,19 @@ export default async function BlogPage({
               )}
             </>
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-sage-deep/40 bg-cream p-12 text-center">
-              <h2 className="font-display text-2xl text-forest">
-                New writing is on its way
-              </h2>
-              <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted">
+            <div className="paper-note mx-auto max-w-xl rounded-[0.35rem] px-8 pb-10 pt-12 text-center">
+              <h2 className="font-display text-title text-forest">New writing is on its way</h2>
+              <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-muted">
                 We&rsquo;re working on some gentle reads for you. Check back soon.
               </p>
             </div>
           )}
         </Container>
-      </Section>
+      </section>
 
       <ExploreServices
         surface="mist"
-        heading={
-          <>
-            Prefer to talk it <em>through</em>?
-          </>
-        }
+        heading="Prefer to talk it through?"
         intro="If something here sounds familiar, these are the ways we can help."
         extra={[
           { href: "/faq", label: "Questions about starting therapy" },
@@ -179,10 +210,10 @@ function PageLink({
   children: React.ReactNode;
 } & Omit<React.ComponentProps<typeof Link>, "href" | "children">) {
   const classes = cn(
-    "inline-flex size-10 items-center justify-center rounded-full text-sm font-medium transition-all duration-300 ease-soft",
+    "inline-flex size-11 items-center justify-center rounded-full font-display text-lg transition-all duration-300 ease-soft",
     active
-      ? "bg-forest text-paper shadow-soft"
-      : "border border-sage-deep/40 text-forest hover:-translate-y-0.5 hover:border-mint-deep hover:bg-mint-soft",
+      ? "bg-forest text-paper"
+      : "border border-field/60 text-forest hover:-translate-y-0.5 hover:border-forest hover:bg-linen",
     disabled && "pointer-events-none opacity-40",
   );
   if (disabled) {

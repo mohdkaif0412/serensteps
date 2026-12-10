@@ -70,6 +70,10 @@ export function Header() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  // On the homepage the hero is forest-night and slides up under the header,
+  // so until the reader scrolls (or opens the menu) the header is light-on-dark.
+  const overDark = pathname === "/" && !scrolled && !open;
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -78,8 +82,9 @@ export function Header() {
       className={cn(
         "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
         scrolled
-          ? "border-b border-sage-deep/15 bg-paper/80 shadow-soft backdrop-blur-md"
+          ? "border-b border-sage-deep/15 bg-paper/85 shadow-soft backdrop-blur-md"
           : "border-b border-transparent bg-transparent",
+        overDark && "on-forest",
       )}
     >
       <Container>
@@ -95,6 +100,7 @@ export function Header() {
                 styles fail to load. */}
             <Logo
               priority
+              tone={overDark ? "dark" : "light"}
               className="h-10 transition-transform duration-500 ease-soft group-hover:scale-[1.03] sm:h-12"
             />
           </Link>
@@ -108,8 +114,14 @@ export function Header() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-3 py-2 text-sm font-medium transition-colors",
-                  isActive(item.href) ? "text-forest" : "text-muted hover:text-forest",
+                  "relative rounded-full px-3 py-2 text-[1rem] font-semibold transition-colors",
+                  overDark
+                    ? isActive(item.href)
+                      ? "text-paper"
+                      : "text-mint-pale hover:text-paper"
+                    : isActive(item.href)
+                      ? "text-forest"
+                      : "text-muted hover:text-forest",
                 )}
               >
                 {item.label}
@@ -123,7 +135,10 @@ export function Header() {
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 380, damping: 34 }
                     }
-                    className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-mint-deep"
+                    className={cn(
+                      "absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full",
+                      overDark ? "bg-sunlight" : "bg-ember",
+                    )}
                     aria-hidden="true"
                   />
                 )}
@@ -132,7 +147,7 @@ export function Header() {
           </nav>
 
           <div className="hidden lg:block">
-            <Button href={bookingCta.href} variant="primary" size="sm">
+            <Button href={bookingCta.href} variant={overDark ? "sun" : "ember"} size="sm">
               {bookingCta.label}
             </Button>
           </div>
@@ -140,7 +155,10 @@ export function Header() {
           <button
             ref={toggleRef}
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full text-forest transition-colors hover:bg-sage/60 lg:hidden"
+            className={cn(
+              "inline-flex size-11 items-center justify-center rounded-full transition-colors lg:hidden",
+              overDark ? "text-paper hover:bg-paper/10" : "text-forest hover:bg-sage/60",
+            )}
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -175,7 +193,7 @@ export function Header() {
                 )}
               >
                 <span
-                  className="w-6 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mint-deep"
+                  className="w-6 text-[0.8rem] font-semibold text-mint-deep"
                   aria-hidden="true"
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -183,7 +201,7 @@ export function Header() {
                 <span
                   className={cn(
                     "font-display text-2xl leading-none",
-                    isActive(item.href) && "italic",
+                    isActive(item.href) && "text-ember",
                   )}
                 >
                   {item.label}
@@ -191,7 +209,7 @@ export function Header() {
               </Link>
             ))}
             <div className="px-2 pb-3 pt-4">
-              <Button href={bookingCta.href} variant="primary" size="md" className="w-full">
+              <Button href={bookingCta.href} variant="ember" size="md" className="w-full">
                 {bookingCta.label}
               </Button>
             </div>

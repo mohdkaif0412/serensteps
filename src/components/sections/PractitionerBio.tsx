@@ -1,15 +1,21 @@
-import { BadgeCheck, ExternalLink } from "lucide-react";
-import { Section } from "@/components/ui/Section";
+import { ExternalLink } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Photo } from "@/components/ui/Photo";
+import { Placeholder } from "@/components/ui/Placeholder";
+import { Botanical } from "@/components/ui/Botanical";
+import { HandIcon } from "@/components/ui/HandIcon";
 import { practitionerBio, RCI_URL } from "@/lib/content/about";
 import { site } from "@/lib/site";
 
 /**
  * "Meet your counsellor" — the named, registered practitioner, which is the
  * single strongest trust signal a mental-health site can carry (YMYL / E-E-A-T).
+ *
+ * Told editorially: a tall portrait held still on the left, her story on the
+ * right, and the credentials set as a ruled register rather than a grid of
+ * cards — the kind of thing you'd find printed inside a book's back cover.
  *
  * Every fact comes from `site.practitioner` (src/lib/site.ts). A detail that's
  * still a PLACEHOLDER there simply isn't rendered — no empty rows, no "TBC".
@@ -55,77 +61,97 @@ export function PractitionerBio() {
   ];
 
   return (
-    <Section spacing="lg" surface="mist" id="practitioner">
+    <section
+      id="practitioner"
+      className="relative scroll-mt-24 overflow-hidden bg-linen py-24 sm:py-32"
+    >
+      <Botanical
+        name="sprig"
+        className="absolute -right-6 top-16 hidden h-32 rotate-[200deg] text-sage-deep/45 xl:block"
+      />
       <Container>
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal className="lg:col-span-4">
+        <div className="grid items-start gap-14 lg:grid-cols-12 lg:gap-10">
+          {/* Portrait — the same brief as the homepage slot, so one photo fills both */}
+          <Reveal motion="fade" className="relative lg:sticky lg:top-28 lg:col-span-5">
             {person.photo ? (
               <Photo
                 image={{ src: person.photo, alt: `${person.displayName}, ${person.jobTitle}` }}
-                mask="arch"
-                sizes="(max-width: 1024px) 80vw, 30vw"
-                className="mx-auto aspect-[4/5] w-full max-w-xs shadow-lift"
-                toned
+                mask="window-left"
+                sizes="(max-width: 1024px) 92vw, 38vw"
+                className="aspect-[4/5] w-full shadow-lift"
               />
             ) : (
-              // No photo yet: a quiet monogram rather than a stock face.
-              <div
-                aria-hidden="true"
-                className="mx-auto grid aspect-square w-40 place-items-center rounded-full bg-forest font-display text-6xl text-mint shadow-lift lg:mx-0"
-              >
-                {person.name.charAt(0)}
-              </div>
+              <Placeholder
+                label={`Portrait of ${person.displayName}`}
+                brief="Vertical 4:5, at least 1600 × 2000 px. Natural window light from one side, in the counselling room; seated, relaxed, looking just past the camera, soft smile. Plain warm background (wall, plant, shelf). No studio backdrop, no heavy retouching."
+                className="aspect-[4/5] w-full rounded-[0.75rem] rounded-tl-[9rem] shadow-lift sm:rounded-tl-[14rem]"
+              />
             )}
+            <p className="mt-5 text-[0.95rem] text-muted">
+              {person.displayName} · {person.jobTitle}
+            </p>
           </Reveal>
 
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-6 lg:col-start-7 lg:pt-8">
             <Reveal>
               <Eyebrow>{practitionerBio.eyebrow}</Eyebrow>
-              <h2 className="font-display text-[clamp(2rem,4.2vw,2.9rem)] leading-[1.12] text-forest">
-                {person.displayName}, <em>{person.jobTitle.toLowerCase()}</em>
+              <h2 className="font-display text-title text-forest">
+                {person.displayName}
+                <span className="sr-only">, </span>
+                <span className="mt-2 block text-[0.55em] leading-tight text-forest-soft">
+                  {person.jobTitle}
+                </span>
               </h2>
-              <div className="mt-5 max-w-[62ch] space-y-4 text-lg leading-[1.8] text-muted">
-                {practitionerBio.paragraphs.map((paragraph) => (
-                  <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+              <div className="mt-8 max-w-[58ch] space-y-5 text-lg leading-[1.8] text-muted">
+                {practitionerBio.paragraphs.map((paragraph, i) => (
+                  <p
+                    key={paragraph.slice(0, 32)}
+                    className={i === 0 ? "text-[1.2rem] leading-[1.7] text-forest" : undefined}
+                  >
+                    {paragraph}
+                  </p>
                 ))}
               </div>
             </Reveal>
 
-            <Reveal delay={0.06}>
-              <dl className="mt-8 grid gap-4 sm:grid-cols-2">
+            {/* The register: one ruled line per fact */}
+            <Reveal delay={0.08} className="mt-12">
+              <dl className="border-t border-forest/15">
                 {facts.map((fact) => (
                   <div
                     key={fact.term}
-                    className="rounded-2xl border border-sage-deep/25 bg-paper p-5"
+                    className="grid gap-1 border-b border-forest/15 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6"
                   >
-                    <dt className="text-sm font-semibold uppercase tracking-wide text-mint-deep">
-                      {fact.term}
-                    </dt>
-                    <dd className="mt-1.5 leading-relaxed text-forest">{fact.detail}</dd>
+                    <dt className="text-[0.95rem] font-semibold text-mint-deep">{fact.term}</dt>
+                    <dd className="text-[1.05rem] leading-relaxed text-forest">{fact.detail}</dd>
                   </div>
                 ))}
               </dl>
-              {person.registration && (
-                <p className="mt-5 flex items-start gap-2 text-sm leading-relaxed text-muted">
-                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-mint-deep" aria-hidden="true" />
-                  <span>
-                    {practitionerBio.verifyNote}{" "}
-                    <a
-                      href={RCI_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-mint-deep underline underline-offset-2"
-                    >
-                      rehabcouncil.nic.in
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
-                  </span>
-                </p>
-              )}
             </Reveal>
+
+            {person.registration && (
+              <Reveal motion="unfold" delay={0.12} className="mt-10">
+                <div className="paper-note max-w-md -rotate-[1deg] rounded-[0.35rem] px-6 pb-6 pt-8">
+                  <p className="flex items-start gap-3 text-[1.02rem] leading-relaxed text-forest">
+                    <HandIcon name="check" className="mt-0.5 size-5 text-ember" />
+                    <span>{practitionerBio.verifyNote}</span>
+                  </p>
+                  <a
+                    href={RCI_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-3 ml-8 inline-flex min-h-11 items-center gap-1.5 font-semibold text-ember"
+                  >
+                    <span className="link-underline">rehabcouncil.nic.in</span>
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </div>
+              </Reveal>
+            )}
           </div>
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }

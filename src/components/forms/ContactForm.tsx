@@ -14,15 +14,15 @@ import { submitContact } from "@/actions/contact";
 import { Select } from "@/components/ui/Select";
 import { cn } from "@/lib/utils";
 
-// Soft-filled, tactile inputs: a whisper of sage at rest, warming to cream on
-// focus. (The form itself sits on a cream sheet.)
+// Inputs read as wells pressed into the paper: a slightly warmer fill than the
+// cream sheet they sit on, lifting to cream on focus.
 //
 // `border-field` gives the control a 3.3:1 boundary against its own fill, and
 // `text-hint` keeps placeholders at 4.6:1 — both were below AA before. The
 // focus outline is left to the global `:focus-visible` rule rather than being
 // swapped for a translucent ring, which never reached 3:1 on this fill.
 const fieldStyles =
-  "w-full rounded-xl border border-field bg-sage-mist/70 px-4 py-3 text-forest placeholder:text-hint shadow-[inset_0_1px_2px_rgba(15,44,37,0.04)] transition-all duration-200 focus:border-mint-deep focus:bg-cream";
+  "min-h-12 w-full rounded-[0.6rem] border border-field bg-paper px-4 py-3 text-[1.02rem] text-forest placeholder:text-hint shadow-[inset_0_1px_2px_rgba(60,40,20,0.05)] transition-colors duration-200 focus:border-forest focus:bg-cream aria-[invalid=true]:border-red-700";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -60,14 +60,12 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="rounded-[1.5rem] border border-mint/30 bg-mint-soft/50 p-8 text-center">
-        <div className="mx-auto grid size-14 place-items-center rounded-full bg-mint text-forest shadow-soft">
-          <Check className="size-7" aria-hidden="true" />
-        </div>
-        <h3 className="mt-5 font-display text-2xl text-forest">
+      <div className="py-6" role="status">
+        <Check className="size-9 text-ember" strokeWidth={1.6} aria-hidden="true" />
+        <h3 className="mt-4 font-display text-[1.9rem] leading-tight text-forest">
           Thank you for reaching out.
         </h3>
-        <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">
+        <p className="mt-3 max-w-[46ch] text-[1.05rem] leading-relaxed text-muted">
           Your message is on its way. We&rsquo;ll get back to you soon — usually
           within a couple of working days. Take a deep breath; you&rsquo;ve taken a
           good first step.
@@ -75,7 +73,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="mt-6 text-sm font-medium text-forest underline underline-offset-4 hover:text-mint-deep"
+          className="mt-6 inline-flex min-h-11 items-center font-semibold text-ember underline decoration-ember/40 underline-offset-4 hover:decoration-ember"
         >
           Send another message
         </button>
@@ -102,6 +100,7 @@ export function ContactForm() {
             className={fieldStyles}
             autoComplete="name"
             placeholder="Jordan"
+            {...invalid(errors.name, "name")}
             {...register("name")}
           />
         </Field>
@@ -112,6 +111,7 @@ export function ContactForm() {
             className={fieldStyles}
             autoComplete="email"
             placeholder="you@example.com"
+            {...invalid(errors.email, "email")}
             {...register("email")}
           />
         </Field>
@@ -130,6 +130,7 @@ export function ContactForm() {
             className={fieldStyles}
             autoComplete="tel"
             placeholder="10-digit mobile number"
+            {...invalid(errors.phone, "phone")}
             {...register("phone")}
           />
         </Field>
@@ -164,22 +165,23 @@ export function ContactForm() {
           rows={5}
           className={cn(fieldStyles, "min-h-[140px] resize-y")}
           placeholder="Share as much or as little as you feel comfortable with…"
+          {...invalid(errors.message, "message")}
           {...register("message")}
         />
       </Field>
 
       {serverError && (
-        <p className="flex items-center gap-2 text-sm text-red-700" role="alert">
+        <p className="flex items-center gap-2 text-[0.95rem] text-red-700" role="alert">
           <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
           {serverError}
         </p>
       )}
 
-      <div className="flex flex-col gap-3 pt-1 items-center justify-center">
+      <div className="flex flex-col items-start gap-4 border-t border-forest/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-8 py-3.5 font-medium text-paper shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift active:translate-y-0 active:scale-[0.985] disabled:opacity-70"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ember px-8 py-3 font-semibold text-paper shadow-paper transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift active:translate-y-0 active:scale-[0.985] disabled:opacity-70"
         >
           {isSubmitting ? (
             <>
@@ -190,9 +192,9 @@ export function ContactForm() {
             "Send message"
           )}
         </button>
-        <p className="text-xs leading-relaxed text-muted">
+        <p className="max-w-[34ch] text-[0.95rem] leading-relaxed text-muted">
           We&rsquo;ll only use your details to reply. See our{" "}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-forest">
+          <Link href="/privacy" className="text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest">
             privacy note
           </Link>
           .
@@ -200,6 +202,13 @@ export function ContactForm() {
       </div>
     </form>
   );
+}
+
+/** Ties a field to its error message, so the message is read with the field. */
+function invalid(error: unknown, id: string) {
+  return error
+    ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` }
+    : {};
 }
 
 function Field({
@@ -215,14 +224,14 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-forest">
+      <label htmlFor={htmlFor} className="mb-2 block text-base font-semibold text-forest">
         {label}
       </label>
       {children}
       {error && (
         <span
           id={`${htmlFor}-error`}
-          className="mt-1.5 block text-sm text-red-700"
+          className="mt-1.5 block text-[0.95rem] text-red-700"
           role="alert"
         >
           {error}

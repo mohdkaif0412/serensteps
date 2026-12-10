@@ -27,7 +27,7 @@ export function ChooseTime({
 
   if (flow.loadingSlots) {
     return (
-      <p className="flex items-center gap-2 py-6 text-sm text-muted">
+      <p className="flex items-center gap-2 py-6 text-[0.98rem] text-muted">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         {bookingLabels.loadingTimes}
       </p>
@@ -36,7 +36,7 @@ export function ChooseTime({
 
   if (!anyFree) {
     return (
-      <p className="rounded-2xl border border-dashed border-sage-deep/40 bg-cream/80 p-5 leading-relaxed text-muted">
+      <p className="rounded-[0.6rem] border border-dashed border-forest/30 bg-paper p-5 text-[1.02rem] leading-relaxed text-muted">
         {bookingLabels.noTimesAtAll}
       </p>
     );
@@ -52,13 +52,13 @@ export function ChooseTime({
       />
 
       {/* Not decoration — see content/booking.ts. */}
-      <div className="flex items-start gap-3 rounded-2xl border border-sage-deep/25 bg-sand p-3.5 @md:p-4">
+      <div className="flex items-start gap-3 rounded-[0.6rem] border-l-[3px] border-ember bg-dawn/60 p-4 @md:px-5">
         <ShieldAlert
-          className="mt-0.5 size-4 shrink-0 text-mint-deep @md:size-5"
+          className="mt-0.5 size-5 shrink-0 text-ember"
           strokeWidth={1.75}
           aria-hidden="true"
         />
-        <p className="text-[0.8rem] leading-relaxed text-forest/90 @md:text-sm">
+        <p className="text-[0.92rem] leading-relaxed text-forest @md:text-[0.98rem]">
           <span className="font-semibold text-forest">{crisisNote.title}. </span>
           {crisisNote.text}
         </p>

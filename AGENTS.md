@@ -21,6 +21,12 @@ the display name from `site.name` rather than hardcoding it.
   deep surfaces `forest`, `forest-deep`, `forest-soft`; accents and text `mint`,
   `mint-deep`, `mint-pale`, `mint-soft`, `sage-deep`, `field`, `muted`, `hint`.
   `forest` (#174238) and `mint` (#4DBB94) are sampled from the client's logo.
+  Warm surfaces `linen` and `dawn`. The one warm accent, the "light", comes in
+  two forms: `sunlight` (#F2C27B, a fill or CTA on **forest**, with forest text
+  at 6.8:1) and `ember` (#9A4526, the CTA, small accent text and underline on
+  **light** surfaces, with paper text at 5.8:1). Don't put `sunlight` text on
+  paper. `ink` / `brass` / `brass-deep` belong to Astrology & Tarot **only**, so
+  the reflective offering never reads as a clinical one.
 - **The mint contrast rule.** `mint` is a *large-element* colour — headings,
   fills, chips, and any accent on a forest surface. On light surfaces it only
   reaches 2.1:1, so small text, thin rules, icons and focus rings use
@@ -30,17 +36,30 @@ the display name from `site.name` rather than hardcoding it.
 - **Focus rings** are owned by the global `:focus-visible` rule — don't set
   `focus-visible:outline-*` per component. Add `on-forest` to any deep-green
   band so rings inside it flip from `mint-deep` to `mint`.
-- Fonts: one typeface sitewide, Plus Jakarta Sans. `font-display` and `font-sans`
-  both resolve to it — `font-display` is kept as a semantic alias for headings,
-  not a different font.
+- Fonts: Fraunces (variable serif, `SOFT` axis) for `font-display` headings,
+  and Source Sans 3 for `font-sans` body text. Both are OFL and loaded by next/font.
+  Use the type scale `text-hero` / `text-display` / `text-title` / `text-lede`
+  (registered with tailwind-merge in `utils.ts`, so `cn` doesn't drop them).
+  Italic Fraunces is a separate, non-preloaded family: write `font-display-italic
+  italic`, never `font-display italic` (that would synthesise a fake italic).
+  **Emphasis budget:** a hand-drawn underline (`HandUnderline`) appears at most
+  twice per page (hero + closing CTA on home). Don't add italics or underlines
+  elsewhere for decoration.
 - Brand assets live in `public/brand/` (two inks of the same lockup — use the
-  `Logo` component with `tone`), imagery in `public/images/`. Photography is
-  green-duotoned by `Photo`; artwork the client already supplied on-brand passes
-  `toned` to skip the grade.
+  `Logo` component with `tone`), imagery in `public/images/`. `Photo` gives
+  photography a warm, slightly desaturated grade plus a sunlight wash, and its
+  `mask` gives the shape (`window`, `arch`, `pebble`, `postcard`…). Artwork the
+  client already supplied on-brand passes `toned` to skip the grade. A missing
+  photo is a `Placeholder` with an exact shot brief. In production it renders a
+  quiet botanical panel. See `design-audit/PLACEHOLDERS.md`. No AI-generated faces.
 - Reusable primitives live in `src/components/ui`: `Button`, `Container`, `Section`,
   `Reveal` (scroll wrapper), `RevealText`/`RiseIn` (CSS entrance), `Logo`, `Tabs`,
   `StepsPath` (the wave-of-faces journey motif), `WaveEdge`, `WaveMark`,
-  `Magnetic`, `Accordion`.
+  `Magnetic`, `Accordion`, plus the handcrafted layer: `HandUnderline`, `HandIcon`,
+  `Stone` (numbered pebble), `Botanical`, `PathDivider` (scroll-drawn path),
+  `BreathingSun`, `Placeholder`. `.paper-note` (tape-topped card) and
+  `.link-underline` (pen-stroke underline) live in `globals.css`. Component
+  classes that utilities must override go in `@layer components`.
 - **Above the fold animates in CSS; below the fold animates in JS.** A Framer
   Motion reveal can't start until the bundle hydrates, which keeps the LCP
   heading invisible until then — so the hero and `PageHeader` use `RevealText` /

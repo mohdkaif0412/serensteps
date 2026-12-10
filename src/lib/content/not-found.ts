@@ -6,14 +6,14 @@ export const notFoundPage = {
   metaTitle: "Page not found",
   metaDescription:
     "This page couldn't be found. Head back home, explore our counselling services, or book a session.",
-  eyebrow: "Error 404 · Page not found",
-  /** Rendered as "{lead} <em>{emphasis}</em>". */
+  eyebrow: "404 · Page not found",
+  /** Rendered as one line: "{lead} {emphasis}". */
   title: {
     lead: "This path seems to have",
     emphasis: "wandered off.",
   },
   intro:
-    "The page you were looking for may have moved, been renamed, or never quite existed. That's alright — every journey has a few unexpected turns. Let's find your next step together.",
+    "The page you were looking for may have moved, or never quite existed. That's alright — every walk has a turn or two that leads nowhere. Here's the way back.",
   missedLabel: "You tried",
   primary: { label: "Back to home", href: "/" },
   suggestionsTitle: "Or pick up from here",

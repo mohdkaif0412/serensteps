@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A quiet mint ring that follows the pointer.
+ * A soft pool of warm light that follows the pointer (desktop only) — the
+ * "light" of the site's path-into-light idea, held in the visitor's hand.
  *
  * It is an *accent*, not a replacement: the native cursor stays visible and
  * keeps its own precision, so nothing you click is ever a guess. The ring is
@@ -35,8 +36,9 @@ const INTERACTIVE =
 const TEXT_FIELD =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
 
-/** How much of the remaining distance is closed each frame. Nearly 1:1. */
-const EASE = 0.35;
+/** How much of the remaining distance is closed each frame. A light trails a
+ *  little behind the hand — slow enough to feel soft, never laggy. */
+const EASE = 0.14;
 
 export function Cursor() {
   const [enabled, setEnabled] = useState(false);
@@ -149,7 +151,7 @@ export function Cursor() {
         data-text="false"
         data-tone="dark"
         data-press="false"
-        className="cursor-ring-mark size-9 rounded-full border"
+        className="cursor-ring-mark size-[26rem] rounded-full"
       />
     </div>
   );

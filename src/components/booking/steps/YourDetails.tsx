@@ -52,6 +52,7 @@ export function YourDetails({
         <BookingField label="Your name" htmlFor="booking-name" error={fieldErrors.name}>
           <input
             id="booking-name"
+            {...describe("booking-name", fieldErrors.name)}
             className={bookingField}
             autoComplete="name"
             placeholder="Jordan"
@@ -62,6 +63,7 @@ export function YourDetails({
         <BookingField label="Email" htmlFor="booking-email" error={fieldErrors.email}>
           <input
             id="booking-email"
+            {...describe("booking-email", fieldErrors.email)}
             type="email"
             className={bookingField}
             autoComplete="email"
@@ -85,6 +87,7 @@ export function YourDetails({
         >
           <input
             id="booking-phone"
+            {...describe("booking-phone", fieldErrors.phone, true)}
             type="tel"
             inputMode="tel"
             className={bookingField}
@@ -107,7 +110,7 @@ export function YourDetails({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-forest">
+        <legend className="mb-2 text-base font-semibold text-forest">
           {bookingLabels.firstTimeQuestion}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -121,10 +124,10 @@ export function YourDetails({
               aria-pressed={details.firstTime === option.value}
               onClick={() => flow.updateDetails({ firstTime: option.value })}
               className={cn(
-                "rounded-full border px-4 py-2 text-sm transition-all duration-200 ease-soft",
+                "inline-flex min-h-11 items-center rounded-full border px-5 py-2 text-[0.98rem] transition-all duration-200 ease-soft",
                 details.firstTime === option.value
                   ? "border-forest bg-forest text-paper"
-                  : "border-sage-deep/30 bg-cream text-forest hover:border-mint-deep/40",
+                  : "border-field/60 bg-paper text-forest hover:border-ember/60",
               )}
             >
               {option.label}
@@ -140,6 +143,7 @@ export function YourDetails({
       >
         <textarea
           id="booking-message"
+          {...describe("booking-message", fieldErrors.message)}
           rows={4}
           className={cn(bookingField, "min-h-[110px] resize-y")}
           placeholder={bookingLabels.messagePlaceholder}
@@ -149,10 +153,12 @@ export function YourDetails({
       </BookingField>
 
       <div>
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-forest">
+        <label className="flex cursor-pointer items-start gap-3 py-1 text-[0.98rem] leading-relaxed text-forest">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-forest"
+            className="mt-1 size-5 shrink-0 accent-ember"
+            aria-invalid={fieldErrors.consent ? true : undefined}
+            aria-describedby={fieldErrors.consent ? "booking-consent-error" : undefined}
             checked={details.consent}
             onChange={(event) => flow.updateDetails({ consent: event.target.checked })}
           />
@@ -160,7 +166,7 @@ export function YourDetails({
             {bookingLabels.consent}{" "}
             <Link
               href="/privacy"
-              className="underline underline-offset-2 hover:text-mint-deep"
+              className="underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest"
             >
               Privacy note
             </Link>
@@ -168,14 +174,14 @@ export function YourDetails({
           </span>
         </label>
         {fieldErrors.consent && (
-          <p className="mt-1.5 text-sm text-red-700" role="alert">
+          <p id="booking-consent-error" className="mt-1.5 text-[0.95rem] text-red-700" role="alert">
             {fieldErrors.consent}
           </p>
         )}
       </div>
 
       {flow.error && (
-        <p className="flex items-start gap-2 text-sm text-red-700" role="alert">
+        <p className="flex items-start gap-2 text-[0.95rem] text-red-700" role="alert">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {flow.error}
         </p>
@@ -184,7 +190,7 @@ export function YourDetails({
       <button
         type="submit"
         disabled={flow.submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-8 py-3.5 font-medium text-paper shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift active:translate-y-0 active:scale-[0.985] disabled:opacity-70 @md:w-auto"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ember px-8 py-3 font-semibold text-paper shadow-paper transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift active:translate-y-0 active:scale-[0.985] disabled:opacity-70 @md:w-auto"
       >
         {flow.submitting ? (
           <>
@@ -199,6 +205,18 @@ export function YourDetails({
   );
 }
 
+/**
+ * Ties an input to its error (and hint) text, so a screen reader reads the
+ * message with the field rather than only when it first appears.
+ */
+function describe(id: string, error?: string, hasHint = false) {
+  const ids = [error ? `${id}-error` : hasHint ? `${id}-hint` : null].filter(Boolean);
+  return {
+    "aria-invalid": error ? (true as const) : undefined,
+    "aria-describedby": ids.length ? ids.join(" ") : undefined,
+  };
+}
+
 /** What they're about to ask for, in one glance. */
 export function Summary({
   flow,
@@ -211,20 +229,18 @@ export function Summary({
   const start = new Date(flow.startsAt);
 
   return (
-    <div className="flex items-start gap-4 rounded-2xl border border-mint-deep/25 bg-mint-soft p-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest text-mint">
-        <CalendarCheck className="size-5" strokeWidth={1.75} aria-hidden="true" />
-      </span>
+    <div className="flex items-start gap-4 rounded-[0.6rem] border-l-[3px] border-ember bg-dawn/50 p-4 @md:px-5">
+      <CalendarCheck className="mt-1 size-5 shrink-0 text-ember" strokeWidth={1.75} aria-hidden="true" />
       <div className="min-w-0">
-        <p className="font-display text-lg text-forest">{flow.sessionType.name}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-forest/80">
+        <p className="font-display text-[1.2rem] leading-snug text-forest">{flow.sessionType.name}</p>
+        <p className="mt-0.5 text-[0.98rem] leading-relaxed text-forest">
           {formatLongDate(start, timeZone)} at {formatTime(start, timeZone)} ·{" "}
           {MODE_LABELS[flow.mode as SessionMode]}
         </p>
         <button
           type="button"
           onClick={() => flow.goTo("time")}
-          className="mt-1.5 text-sm text-mint-deep underline underline-offset-4 hover:text-forest"
+          className="mt-1 inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-ember underline decoration-ember/40 underline-offset-4 hover:decoration-ember"
         >
           Change
         </button>

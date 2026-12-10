@@ -16,36 +16,34 @@ export function Done({ flow, timeZone }: { flow: BookingFlowState; timeZone: str
   const start = flow.startsAt ? new Date(flow.startsAt) : null;
 
   return (
-    <div className="rounded-[1.5rem] border border-mint/30 bg-mint-soft/50 p-5 text-center @md:p-8">
-      <div className="mx-auto grid size-14 place-items-center rounded-full bg-mint text-forest shadow-soft">
-        <Check className="size-7" aria-hidden="true" />
-      </div>
-      <h3 className="mt-5 font-display text-2xl text-forest">
+    <div className="py-2">
+      <Check className="size-9 text-ember" strokeWidth={1.6} aria-hidden="true" />
+      <h3 className="mt-4 font-display text-[clamp(1.7rem,2.6vw,2.2rem)] leading-[1.15] text-forest">
         {bookingConfirmation.heading}
       </h3>
 
       {flow.sessionType && start && (
-        <p className="mx-auto mt-3 max-w-md leading-relaxed text-forest/85">
+        <p className="mt-5 max-w-[46ch] border-y border-forest/10 py-3 font-display text-[1.15rem] leading-snug text-forest">
           {flow.sessionType.name} · {formatLongDate(start, timeZone)} at{" "}
           {formatTime(start, timeZone)}
           {flow.mode ? ` · ${MODE_LABELS[flow.mode as SessionMode]}` : ""}
         </p>
       )}
 
-      <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">
+      <p className="mt-4 max-w-[52ch] text-[1.05rem] leading-relaxed text-muted">
         {bookingConfirmation.body}
       </p>
 
       {flow.token && (
         <Link
           href={`/booking/${flow.token}`}
-          className="mt-6 inline-flex items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-medium text-paper shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift"
+          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-ember px-7 py-3 font-semibold text-paper shadow-paper transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift"
         >
           View your booking
         </Link>
       )}
 
-      <p className="mx-auto mt-5 max-w-md text-xs leading-relaxed text-muted">
+      <p className="mt-5 max-w-[52ch] text-[0.92rem] leading-relaxed text-muted">
         {bookingConfirmation.note}
       </p>
     </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
 import { OptionCard, formatDuration } from "@/components/booking/shared";
 import type { BookingFlowState } from "@/components/booking/useBookingFlow";
 
@@ -11,7 +10,7 @@ import type { BookingFlowState } from "@/components/booking/useBookingFlow";
 export function ChooseSessionType({ flow }: { flow: BookingFlowState }) {
   if (flow.sessionTypes.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-sage-deep/40 bg-cream/80 p-5 leading-relaxed text-muted">
+      <p className="rounded-[0.6rem] border border-dashed border-forest/30 bg-paper p-5 text-[1.02rem] leading-relaxed text-muted">
         Online booking isn&rsquo;t available at the moment. Please send us a message
         and we&rsquo;ll find a time together.
       </p>
@@ -19,11 +18,10 @@ export function ChooseSessionType({ flow }: { flow: BookingFlowState }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {flow.sessionTypes.map((type) => (
         <OptionCard
           key={type.slug}
-          icon={<CalendarDays className="size-5" strokeWidth={1.75} aria-hidden="true" />}
           title={type.name}
           description={type.blurb}
           meta={[formatDuration(type.durationMin), type.price].filter(Boolean).join(" · ")}

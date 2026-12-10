@@ -21,9 +21,9 @@ export function MissedPath({ label }: { label: string }) {
   if (!pathname || pathname === "/") return null;
 
   return (
-    <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-sage-deep/40 bg-cream/80 px-4 py-1.5 text-sm text-muted shadow-soft">
-      <span className="shrink-0 font-medium">{label}</span>
-      <code className="truncate font-mono text-[0.82rem] text-mint-deep">
+    <p className="inline-flex max-w-full items-center gap-2.5 border-l-2 border-ember/50 py-1 pl-3 text-[0.95rem] text-muted">
+      <span className="shrink-0">{label}</span>
+      <code className="truncate rounded bg-linen px-2 py-0.5 font-mono text-[0.88rem] text-forest">
         {safeDecode(pathname)}
       </code>
     </p>

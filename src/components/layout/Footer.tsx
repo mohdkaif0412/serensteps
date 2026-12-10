@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone, ArrowRight, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { WaveEdge } from "@/components/ui/WaveEdge";
 import { Logo } from "@/components/ui/Logo";
@@ -10,7 +10,7 @@ import {
   WhatsAppIcon,
 } from "@/components/ui/BrandIcons";
 import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
-import { site, bookingCta } from "@/lib/site";
+import { site } from "@/lib/site";
 import { services, servicePath, REFLECTIVE_PATH } from "@/lib/content/services";
 import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
 
@@ -38,7 +38,7 @@ export function Footer() {
   return (
     // `on-forest` flips focus rings to pure mint inside this deep-green band —
     // mint-deep (the light-surface ring) would vanish against forest.
-    <footer className="on-forest mt-auto">
+    <footer className="on-forest relative mt-auto">
       {/* Organic top edge — the footer rises out of whatever section precedes it. */}
       <WaveEdge className="-mb-px text-forest-deep" />
       <div className="bg-forest-deep text-paper">
@@ -47,30 +47,9 @@ export function Footer() {
             right-aligned from sm up — without this the pill sits on top of them
             once you reach the end of the page. */}
         <Container className="pb-24 pt-10 sm:pt-12">
-          {/* Closing moment: one quiet, confident line. */}
-          <div className="flex flex-col gap-8 border-b border-sage/10 pb-12 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
-              <p className="font-display text-[clamp(1.7rem,3.4vw,2.5rem)] leading-[1.2]">
-                Mental wellness isn&rsquo;t a destination —{" "}
-                <em className="text-mint">it&rsquo;s a journey.</em>
-              </p>
-              {/* The mark drawing itself, once — the journey the sentence
-                  describes, traced out beneath it. */}
-              <WaveMark className="mt-6 h-12 text-mint/60" />
-            </div>
-            <Link
-              href={bookingCta.href}
-              className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-medium text-forest shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 active:scale-[0.985]"
-            >
-              {bookingCta.label}
-              <ArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-
-          <div className="grid gap-12 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
+          {/* No call to action here: every page that needs one ends with
+              FinalCta directly above, and two in a row read as pushy. */}
+          <div className="grid gap-12 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
             {/* Brand + contact — one column, so the link groups get the width. */}
             <div className="max-w-sm">
               <Link
@@ -83,9 +62,10 @@ export function Footer() {
                   className="h-14 transition-transform duration-500 ease-soft group-hover:scale-[1.03] sm:h-16"
                 />
               </Link>
-              <p className="mt-5 text-[0.95rem] leading-relaxed text-mint-pale/85">
+              <p className="mt-5 text-[1rem] leading-relaxed text-mint-pale/85">
                 We walk alongside you, one gentle step at a time.
               </p>
+              <WaveMark className="mt-5 h-10 text-mint/60" />
               <div className="mt-6 flex items-center gap-3">
                 {/* Social icons appear only when a real profile URL is configured
                     (see NEXT_PUBLIC_INSTAGRAM_URL / _FACEBOOK_URL) — no dead links. */}
@@ -111,7 +91,7 @@ export function Footer() {
               </div>
               {/* Get in touch */}
               <div className="mt-10 text-[0.95rem]">
-                <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
+                <h2 className="font-display text-[1.2rem] text-paper">
                   Get in touch
                 </h2>
                 <ul className="mt-5 space-y-3">
@@ -258,7 +238,7 @@ function FooterLinkGroup({
 }) {
   return (
     <div>
-      <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-mint-pale/80">
+      <h2 className="font-display text-[1.2rem] text-paper">
         {title}
       </h2>
       <ul className="mt-5 space-y-3">

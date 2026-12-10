@@ -1,12 +1,14 @@
-import { StepsPath } from "@/components/ui/StepsPath";
 import { Hero } from "@/components/sections/Hero";
-import { WelcomeLetter } from "@/components/sections/WelcomeLetter";
-import { ServicesPreview } from "@/components/sections/ServicesPreview";
-import { ApproachBand } from "@/components/sections/ApproachBand";
-import { ReflectionQuote } from "@/components/sections/ReflectionQuote";
+import { WhoWeHelp } from "@/components/sections/WhoWeHelp";
+import { ApproachPath } from "@/components/sections/ApproachPath";
+import { MeetCounsellor } from "@/components/sections/MeetCounsellor";
 import { TestimonialsShowcase } from "@/components/sections/Testimonials";
+import { FirstSessionNote } from "@/components/sections/FirstSessionNote";
 import { LatestPosts } from "@/components/sections/LatestPosts";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { PathDivider } from "@/components/ui/PathDivider";
+import { approach, audiences, whoWeHelp } from "@/lib/content/home";
+import { servicesIndexCopy, REFLECTIVE_PATH } from "@/lib/content/services";
 import { getLatestPosts, getPublishedTestimonials } from "@/lib/queries";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -37,16 +39,37 @@ export default async function Home() {
     getPublishedTestimonials(),
   ]);
 
+  // The page is one walk, getting lighter as it goes: forest-night hero →
+  // paper → linen → paper → linen → paper → dawn. The path dividers carry
+  // the line across the joins.
   return (
-    <StepsPath steps={7}>
+    <>
       <Hero />
-      <WelcomeLetter />
-      <ServicesPreview />
-      <ApproachBand />
-      <ReflectionQuote />
-      <TestimonialsShowcase items={testimonials} />
+      <WhoWeHelp
+        audiences={audiences}
+        heading={whoWeHelp.heading}
+        intro={whoWeHelp.intro}
+        reflective={{
+          line: servicesIndexCopy.homeLine,
+          label: servicesIndexCopy.homeLinkLabel,
+          href: REFLECTIVE_PATH,
+        }}
+      />
+      <PathDivider side="right" />
+      <ApproachPath
+        heading={approach.heading}
+        intro={approach.intro}
+        steps={approach.steps}
+        link={approach.link}
+      />
+      <MeetCounsellor />
+      {testimonials.length > 0 ? (
+        <TestimonialsShowcase items={testimonials} />
+      ) : (
+        <FirstSessionNote />
+      )}
       <LatestPosts posts={latest} />
       <FinalCta />
-    </StepsPath>
+    </>
   );
 }

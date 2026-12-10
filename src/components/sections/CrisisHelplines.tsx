@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
  * `onForest` for the deep-green footer band; the default is a light panel for
  * articles, topic pages and Resources. Numbers come from src/lib/content/crisis.ts
  * only — never type a helpline number into a page.
+ *
+ * Calm, not alarming — but never small: the numbers are set large in the
+ * display face and every one is a 44px tap target.
  */
 export function CrisisHelplines({
   onForest = false,
@@ -22,65 +25,96 @@ export function CrisisHelplines({
     <aside
       aria-labelledby={headingId}
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-start sm:gap-5 sm:p-6",
-        onForest ? "border-mint/25 bg-paper/[0.04]" : "border-mint-deep/25 bg-mint-soft",
+        "relative overflow-hidden rounded-[0.5rem] border p-6 sm:p-8",
+        onForest
+          ? "on-forest border-mint/30 bg-paper/[0.05]"
+          : "border-forest/15 bg-cream shadow-paper",
         className,
       )}
     >
+      {/* A steady bar down the left edge — the one place it says "important". */}
       <span
+        aria-hidden="true"
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-full",
-          onForest ? "bg-mint/15 text-mint" : "bg-paper text-mint-deep",
+          "absolute inset-y-0 left-0 w-1.5",
+          onForest ? "bg-sunlight" : "bg-ember",
+        )}
+      />
+
+      <div className="flex items-start gap-4">
+        <span
+          className={cn(
+            "grid size-11 shrink-0 place-items-center rounded-[46%_54%_48%_52%/55%_45%_55%_45%]",
+            onForest ? "bg-sunlight/15 text-sunlight" : "bg-dawn text-ember",
+          )}
+        >
+          <HeartHandshake className="size-5" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2
+            id={headingId}
+            className={cn(
+              "font-display text-[1.45rem] leading-tight sm:text-[1.6rem]",
+              onForest ? "text-paper" : "text-forest",
+            )}
+          >
+            {crisisCopy.heading}
+          </h2>
+          <p
+            className={cn(
+              "mt-2 max-w-[60ch] text-[1.02rem] leading-relaxed",
+              onForest ? "text-mint-pale" : "text-muted",
+            )}
+          >
+            {crisisCopy.lead}
+          </p>
+        </div>
+      </div>
+
+      <ul
+        className={cn(
+          "mt-6 grid gap-6 border-t pt-6 sm:grid-cols-2 sm:gap-8",
+          onForest ? "border-mint/20" : "border-forest/10",
         )}
       >
-        <HeartHandshake className="size-5" strokeWidth={1.75} aria-hidden="true" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2
-          id={headingId}
-          className={cn(
-            "text-base font-semibold",
-            onForest ? "text-paper" : "text-forest",
-          )}
-        >
-          {crisisCopy.heading}
-        </h2>
-        <p
-          className={cn(
-            "mt-1 text-sm leading-relaxed",
-            onForest ? "text-sage/90" : "text-muted",
-          )}
-        >
-          {crisisCopy.lead}
-        </p>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {helplines.map((line) => (
-            <li key={line.name} className="text-sm leading-relaxed">
-              <span className={cn("font-semibold", onForest ? "text-paper" : "text-forest")}>
-                {line.name}:{" "}
-              </span>
+        {helplines.map((line) => (
+          <li key={line.name}>
+            <p className={cn("font-semibold", onForest ? "text-paper" : "text-forest")}>
+              {line.name}
+            </p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               {line.numbers.map((number, i) => (
-                <span key={number.tel}>
-                  {i > 0 && <span className={onForest ? "text-sage/80" : "text-muted"}> or </span>}
+                <span key={number.tel} className="inline-flex items-center gap-x-3">
+                  {i > 0 && (
+                    <span className={onForest ? "text-mint-pale" : "text-muted"}>or</span>
+                  )}
                   <a
                     href={`tel:${number.tel}`}
+                    aria-label={`Call ${line.name} on ${number.display}`}
                     className={cn(
-                      "inline-flex items-center gap-1 font-semibold underline underline-offset-2",
-                      onForest ? "text-mint" : "text-mint-deep",
+                      "inline-flex min-h-11 items-center gap-2 font-display text-[1.6rem] leading-none underline decoration-[1.5px] underline-offset-[0.2em] [font-variation-settings:'SOFT'_100]",
+                      onForest
+                        ? "text-sunlight decoration-sunlight/50 hover:decoration-sunlight"
+                        : "text-ember decoration-ember/40 hover:decoration-ember",
                     )}
                   >
-                    <Phone className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    <Phone className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     {number.display}
                   </a>
                 </span>
               ))}
-              <span className={cn("block", onForest ? "text-sage/80" : "text-muted")}>
-                {line.detail}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+            </p>
+            <p
+              className={cn(
+                "mt-1 text-[0.95rem] leading-relaxed",
+                onForest ? "text-mint-pale" : "text-muted",
+              )}
+            >
+              {line.detail}
+            </p>
+          </li>
+        ))}
+      </ul>
     </aside>
   );
 }

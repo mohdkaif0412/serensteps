@@ -1,6 +1,5 @@
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Section } from "@/components/ui/Section";
-import { Container } from "@/components/ui/Container";
+import { LegalDocument } from "@/components/sections/LegalDocument";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -13,7 +12,6 @@ export const metadata = pageMetadata({
 });
 
 const html = `
-<p><em>Last updated 18 July 2026.</em></p>
 <p>Your privacy matters to us. This notice explains, in plain language, what information we collect through this website, how we use it, and the choices you have. It is separate from the confidentiality of your therapy sessions, which we discuss with you directly.</p>
 
 <h2>What we collect</h2>
@@ -53,11 +51,7 @@ export default function PrivacyPage() {
         title="Privacy notice"
         intro="How we look after the information you share with us."
       />
-      <Section spacing="md">
-        <Container size="prose">
-          <div className="prose-serene" dangerouslySetInnerHTML={{ __html: html }} />
-        </Container>
-      </Section>
+      <LegalDocument html={html} updated="18 July 2026" />
     </>
   );
 }

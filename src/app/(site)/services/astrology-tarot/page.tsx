@@ -1,13 +1,8 @@
-import { StepsPath } from "@/components/ui/StepsPath";
 import { pageMetadata } from "@/lib/seo";
-import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { Eyebrow, HeadingKicker } from "@/components/ui/Eyebrow";
-import { WaveEdge } from "@/components/ui/WaveEdge";
-import { WaveMark } from "@/components/ui/WaveMark";
-import { Photo } from "@/components/ui/Photo";
 import { RevealText, RiseIn } from "@/components/ui/RevealText";
+import { TarotIllustration } from "@/components/ui/TarotIllustration";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { RelatedServices } from "@/components/sections/ServiceBlocks";
 import { KeepReading } from "@/components/sections/InternalLinks";
@@ -17,6 +12,10 @@ import {
   AstrologyBlock,
   TarotCard,
   WhatWeBelieveBand,
+  BrassLabel,
+  InkEdge,
+  Spark,
+  TarotStars,
 } from "@/components/sections/ReflectiveBlocks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { reflectiveServiceJsonLd } from "@/lib/structured-data";
@@ -29,7 +28,6 @@ import {
   reflectiveIntro,
   REFLECTIVE_PATH,
 } from "@/lib/content/services";
-import { img } from "@/lib/images";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -39,146 +37,150 @@ export const metadata = pageMetadata({
 });
 
 /**
- * The reflective offering, on a page of its own.
+ * The reflective offering, on a page of its own — and in a palette of its own
+ * (ink and brass, used nowhere else on the site), so it never reads as one of
+ * the clinical services.
  *
- * The framing is load-bearing and comes first: the terms callout sits in the
- * opener, above every reading, at the heaviest border weight on the site. It is
- * never an accordion and never moves to the foot of the page.
+ * The framing is load-bearing and comes first: the terms sit in the opener,
+ * above every reading, and again before the reader books. They are never an
+ * accordion and never move to the foot of the page.
  */
 // The journal strip underneath reads the database — same short revalidate as
 // every other content page, so a database-less build self-heals.
 export const revalidate = 300;
 
+/** Breadcrumbs are styled for paper; these flip them for the ink opener. */
+const INK_CRUMBS =
+  "[&_nav]:text-paper/80 [&_span]:text-paper [&_svg]:text-brass [&_a:hover]:text-brass";
+
 export default async function AstrologyTarotPage() {
   const { posts } = await getPublishedPosts({ pageSize: 12 });
 
   return (
-    <StepsPath steps={5}>
+    <>
       <JsonLd data={reflectiveServiceJsonLd()} />
 
       {/* ── Opener ───────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pb-6 pt-8 sm:pt-12">
-        <div
-          aria-hidden="true"
-          className="wash-drift pointer-events-none absolute -right-40 -top-32 size-[26rem] rounded-full bg-mint/10 blur-3xl"
-        />
-        <Container className="relative">
-          <Breadcrumbs
-            trail={[
-              { name: "Services", path: "/services" },
-              { name: "Astrology & tarot", path: REFLECTIVE_PATH },
-            ]}
-          />
+      <InkEdge className="mt-2" />
+      <section className="on-forest relative overflow-hidden bg-ink pb-20 pt-8 sm:pb-28 sm:pt-12">
+        <TarotStars className="opacity-70" />
+        <Container size="wide" className="relative">
+          <div className={INK_CRUMBS}>
+            <Breadcrumbs
+              trail={[
+                { name: "Services", path: "/services" },
+                { name: "Astrology & tarot", path: REFLECTIVE_PATH },
+              ]}
+            />
+          </div>
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
+          <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
               {/* The kicker names the offering, so the h1 reads "Astrology &
                   tarot: Reflective guidance, not prediction" — the framing
                   and the subject together. */}
-              <h1 className="font-display text-[clamp(2.3rem,5vw,3.5rem)] leading-[1.06] text-forest">
-                <HeadingKicker className="rise-in">Astrology &amp; tarot</HeadingKicker>
-                <RevealText>
-                  Reflective guidance, <em>not prediction</em>
-                </RevealText>
+              <h1 className="font-display text-display text-paper">
+                <span className="rise-in mb-4 flex w-fit items-center gap-2 font-sans text-[0.95rem] font-semibold leading-normal tracking-[0.01em] text-brass">
+                  <Spark className="size-3" />
+                  Astrology &amp; tarot
+                </span>
+                <span className="sr-only">: </span>
+                <RevealText>Reflective guidance, not prediction</RevealText>
               </h1>
-              <div className="mt-6 max-w-[56ch] space-y-4 text-lg leading-[1.8] text-muted">
+              <div className="mt-7 max-w-[56ch] space-y-4 text-lede text-paper/85">
                 {reflectiveIntro.body.map((paragraph, i) => (
                   <RiseIn as="p" key={paragraph.slice(0, 32)} delay={i === 0 ? 3 : 4}>
                     {paragraph}
                   </RiseIn>
                 ))}
               </div>
-              <WaveMark className="mt-8 h-10 text-mint-deep/50" />
+
+              <div className="rise-in rise-delay-4 mt-12 max-w-2xl">
+                <TermsCallout />
+              </div>
             </div>
 
-            {/* The terms sit beside the intro, above every service — for this
-                offering the framing *is* the offering. They stay second in the
-                DOM (and so directly under the intro on a phone); on a wide
-                screen the photograph slots between the two. */}
-            <div className="rise-in rise-delay-3 lg:order-3 lg:col-span-4">
-              <TermsCallout />
-            </div>
-
-            {/* This page carries real photography for the same reason its three
-                sibling service pages do — the same arch, the same duotone. */}
-            <div className="rise-in rise-delay-2 mx-auto w-full max-w-[15rem] lg:order-2 lg:col-span-3 lg:mx-0 lg:max-w-none">
-              <Photo
-                image={img.astrologyTarot}
-                mask="arch"
-                // Not `priority`: unlike the sibling heroes this is a small
-                // side element, and on a phone it sits below the fold. The LCP
-                // here is the heading — nothing should compete with it.
-                sizes="(max-width: 1024px) 60vw, 22vw"
-                className="aspect-[3/4] w-full shadow-lift"
-              />
+            <div className="mx-auto w-full max-w-[18rem] sm:max-w-xs lg:col-span-4 lg:col-start-9 lg:max-w-none">
+              <div className="lg:sticky lg:top-28">
+                <TarotIllustration draw className="h-auto w-full" />
+              </div>
             </div>
           </div>
         </Container>
       </section>
+      <InkEdge flip />
 
       {/* ── Astrology ────────────────────────────────────────────── */}
-      <WaveEdge className="-mb-px mt-6 text-sage-mist" />
-      <Section id="astrology" surface="mist" spacing="lg">
-        <Container>
-          <Reveal className="max-w-2xl">
-            <Eyebrow>Astrology services</Eyebrow>
-            <h2 className="font-display text-[clamp(1.8rem,3.6vw,2.5rem)] leading-[1.15] text-forest">
-              Three ways to <em>read the map</em>
-            </h2>
-            <p className="mt-4 text-lg leading-[1.8] text-muted">
+      <section id="astrology" className="relative scroll-mt-24 bg-paper py-20 sm:py-28">
+        <Container size="wide">
+          <Reveal className="grid gap-6 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-6">
+              <BrassLabel tone="paper">Astrology services</BrassLabel>
+              <h2 className="mt-3 font-display text-title text-ink">Three ways to read the map</h2>
+            </div>
+            <p className="max-w-[50ch] text-lg leading-[1.75] text-ink/80 lg:col-span-5 lg:col-start-8 lg:self-end">
               Each reading is set out the same way: what it explores, how it is
               paired with psychological understanding, and what you actually
               leave with.
             </p>
           </Reveal>
 
-          <div className="mt-10 space-y-7">
+          <div className="mt-16 space-y-16 sm:space-y-20">
             {astrologyServices.map((service, i) => (
-              <AstrologyBlock key={service.slug} service={service} index={i} />
+              <div key={service.slug} className={i > 0 ? "border-t border-brass-deep/25 pt-16 sm:pt-20" : undefined}>
+                <AstrologyBlock service={service} index={i} />
+              </div>
             ))}
           </div>
         </Container>
-      </Section>
+      </section>
 
       {/* ── Tarot ────────────────────────────────────────────────── */}
-      <Section id="tarot" spacing="lg">
-        <Container>
+      <InkEdge />
+      <section id="tarot" className="on-forest relative scroll-mt-24 overflow-hidden bg-ink py-20 sm:py-28">
+        <TarotStars />
+        <Container size="wide" className="relative">
           <Reveal className="max-w-2xl">
-            <Eyebrow>Tarot guidance sessions</Eyebrow>
-            <h2 className="font-display text-[clamp(1.8rem,3.6vw,2.5rem)] leading-[1.15] text-forest">
-              A mirror, <em>not a forecast</em>
-            </h2>
-            <p className="mt-4 text-lg leading-[1.8] text-muted">{tarotIntro}</p>
+            <BrassLabel>Tarot guidance sessions</BrassLabel>
+            <h2 className="mt-3 font-display text-title text-paper">A mirror, not a forecast</h2>
+            <p className="mt-5 text-lg leading-[1.75] text-paper/85">{tarotIntro}</p>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 flex flex-wrap justify-center gap-8 lg:gap-6">
             {tarotServices.map((service, i) => (
-              <TarotCard key={service.slug} service={service} index={i} />
+              <div
+                key={service.slug}
+                className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc((100%-3rem)/3)]"
+              >
+                <TarotCard service={service} index={i} />
+              </div>
             ))}
           </div>
         </Container>
-      </Section>
+      </section>
+      <InkEdge flip />
 
-      {/* The terms again, at the foot — a reader who scrolled straight to a
+      {/* The terms again, before booking — a reader who scrolled straight to a
           reading should still meet them before they book. */}
-      <Section surface="sand" spacing="md">
+      <section className="relative bg-paper py-16 sm:py-24">
         <Container size="prose">
-          <Reveal>
+          <Reveal motion="unfold">
             <TermsCallout
               headingId="reflective-terms-heading-footer"
               heading="Before you book a reading"
+              className="-rotate-[0.5deg]"
             />
           </Reveal>
         </Container>
-      </Section>
+      </section>
 
       <WhatWeBelieveBand />
       <KeepReading
         posts={postsForService("astrology-tarot", posts)}
         terms={glossaryForService(REFLECTIVE_PATH)}
       />
-      <RelatedServices currentSlug="astrology-tarot" />
+      <RelatedServices currentSlug="astrology-tarot" heading="Looking for counselling instead?" />
       <FinalCta />
-    </StepsPath>
+    </>
   );
 }

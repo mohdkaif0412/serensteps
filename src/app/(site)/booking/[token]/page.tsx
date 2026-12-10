@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarPlus, Clock, MapPin, Phone, Video } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { CancelBooking } from "@/components/booking/CancelBooking";
 import { getBookingByToken } from "@/lib/queries";
@@ -65,36 +64,38 @@ export default async function BookingPage({
     <>
       <PageHeader
         eyebrow={managePage.title}
-        title={
-          <>
-            {booking.client.name.split(" ")[0]}, here are your <em>details</em>
-          </>
-        }
+        title={`${booking.client.name.split(" ")[0]}, here are your details`}
         intro={statusNotes[status]}
       />
 
-      <Section spacing="md">
+      <section className="pb-24 pt-4 sm:pb-32">
         <Container>
-          <div className="mx-auto max-w-2xl space-y-5">
-            <div className="rounded-[2rem] border border-sage-deep/20 bg-cream p-6 shadow-lift sm:p-8">
+          <div className="max-w-2xl space-y-12">
+            <div className="paper-note rounded-[0.35rem] px-6 pb-8 pt-10 sm:px-10 sm:pb-10 sm:pt-12">
               <span
                 className={cn(
-                  "inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em]",
+                  "inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.95rem] font-semibold",
                   status === "CONFIRMED" && "bg-mint text-forest",
-                  status === "PENDING" && "bg-sand text-forest",
-                  (status === "CANCELLED" || status === "NO_SHOW") &&
-                    "bg-sage text-forest",
-                  status === "COMPLETED" && "bg-sage text-forest",
+                  status === "PENDING" && "bg-dawn text-forest",
+                  (status === "CANCELLED" || status === "NO_SHOW" || status === "COMPLETED") &&
+                    "bg-linen text-forest",
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-2 rounded-full",
+                    status === "CONFIRMED" ? "bg-forest" : status === "PENDING" ? "bg-ember" : "bg-muted",
+                  )}
+                />
                 {STATUS_LABELS[status]}
               </span>
 
-              <h2 className="mt-4 font-display text-2xl text-forest sm:text-[1.7rem]">
+              <h2 className="mt-5 font-display text-[clamp(1.7rem,2.6vw,2.2rem)] leading-[1.15] text-forest">
                 {booking.sessionType.name}
               </h2>
 
-              <dl className="mt-6 space-y-4">
+              <dl className="mt-7 border-t border-forest/15">
                 <Row icon={<Clock className="size-5" strokeWidth={1.75} />} label="When">
                   {formatLongDate(booking.startsAt, timeZone)}
                   <br />
@@ -113,7 +114,7 @@ export default async function BookingPage({
                         href={booking.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="break-all text-mint-deep underline underline-offset-4"
+                        className="break-all font-semibold text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest"
                       >
                         {booking.meetingLink}
                       </a>
@@ -133,7 +134,7 @@ export default async function BookingPage({
               {status === "CONFIRMED" && upcoming && (
                 <a
                   href={`/api/bookings/${booking.token}/calendar.ics`}
-                  className="mt-7 inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-medium text-paper shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift"
+                  className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-ember px-7 py-3 font-semibold text-paper shadow-paper transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift"
                 >
                   <CalendarPlus className="size-4" aria-hidden="true" />
                   Add to my calendar
@@ -144,21 +145,21 @@ export default async function BookingPage({
             {cancellable ? (
               <CancelBooking token={booking.token} />
             ) : (
-              <div className="rounded-2xl border border-sage-deep/20 bg-cream p-5">
-                <p className="text-sm leading-relaxed text-muted">
+              <div className="border-l-[3px] border-mint-deep/40 pl-5">
+                <p className="max-w-[60ch] text-[1.05rem] leading-relaxed text-muted">
                   Need anything? Message us on{" "}
                   <a
                     href={site.phone.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-mint-deep underline underline-offset-4"
+                    className="font-semibold text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest"
                   >
                     WhatsApp
                   </a>{" "}
                   or email{" "}
                   <a
                     href={`mailto:${site.email}`}
-                    className="text-mint-deep underline underline-offset-4"
+                    className="font-semibold text-forest underline decoration-mint-deep/50 underline-offset-4 hover:decoration-forest"
                   >
                     {site.email}
                   </a>
@@ -167,7 +168,7 @@ export default async function BookingPage({
                 {status === "CANCELLED" && (
                   <Link
                     href="/book"
-                    className="mt-4 inline-flex rounded-full bg-forest px-6 py-3 text-sm font-medium text-paper shadow-soft transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-forest-deep"
+                    className="mt-5 inline-flex min-h-12 items-center rounded-full bg-ember px-7 py-3 font-semibold text-paper shadow-paper transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:bg-ember-hover"
                   >
                     Book another time
                   </Link>
@@ -176,7 +177,7 @@ export default async function BookingPage({
             )}
           </div>
         </Container>
-      </Section>
+      </section>
     </>
   );
 }
@@ -191,15 +192,13 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
+    <div className="flex items-start gap-4 border-b border-forest/15 py-5">
+      <span aria-hidden="true" className="mt-0.5 shrink-0 text-mint-deep">
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted">
-          {label}
-        </dt>
-        <dd className="mt-0.5 leading-relaxed text-forest">{children}</dd>
+        <dt className="text-[0.95rem] font-semibold text-mint-deep">{label}</dt>
+        <dd className="mt-1 text-[1.08rem] leading-relaxed text-forest">{children}</dd>
       </div>
     </div>
   );

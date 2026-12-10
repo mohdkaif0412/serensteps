@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * The small pieces both booking shells share. Matching the contact form's
- * tactile fields (see ContactForm) so the two never look like different sites.
+ * fields (see ContactForm) — wells pressed into a cream sheet — so the two
+ * never look like different sites.
  */
 
 export const bookingField =
-  "w-full rounded-xl border border-field bg-sage-mist/70 px-4 py-3 text-forest placeholder:text-hint shadow-[inset_0_1px_2px_rgba(15,44,37,0.04)] transition-all duration-200 focus:border-mint-deep focus:bg-cream";
+  "min-h-12 w-full rounded-[0.6rem] border border-field bg-paper px-4 py-3 text-[1.02rem] text-forest placeholder:text-hint shadow-[inset_0_1px_2px_rgba(60,40,20,0.05)] transition-colors duration-200 focus:border-forest focus:bg-cream aria-[invalid=true]:border-red-700";
 
 export function BookingField({
   label,
@@ -27,13 +28,17 @@ export function BookingField({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-forest">
+      <label htmlFor={htmlFor} className="mb-2 block text-base font-semibold text-forest">
         {label}
       </label>
       {children}
-      {hint && !error && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
+      {hint && !error && (
+        <p id={`${htmlFor}-hint`} className="mt-1.5 text-[0.9rem] text-muted">
+          {hint}
+        </p>
+      )}
       {error && (
-        <p id={`${htmlFor}-error`} className="mt-1.5 text-sm text-red-700" role="alert">
+        <p id={`${htmlFor}-error`} className="mt-1.5 text-[0.95rem] text-red-700" role="alert">
           {error}
         </p>
       )}
@@ -43,9 +48,10 @@ export function BookingField({
 
 /**
  * A pickable card — used for session types and for how you'd like to meet.
- * Selected state is a forest fill rather than a mint outline: mint only reaches
- * 2.1:1 on paper, so it can carry a large fill but never a thin border that has
- * to be seen.
+ * Set like a line in a printed menu: a ruled paper slip, the title in the
+ * display face. Selected state is a forest fill rather than a mint outline:
+ * mint only reaches 2.1:1 on paper, so it can carry a large fill but never a
+ * thin border that has to be seen.
  */
 export function OptionCard({
   title,
@@ -68,17 +74,17 @@ export function OptionCard({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        "group flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-soft @md:gap-4 @md:p-4",
+        "group flex min-h-14 w-full items-start gap-3 rounded-[0.6rem] border p-4 text-left transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-paper @md:gap-4 @md:px-5",
         selected
-          ? "border-forest bg-forest text-paper shadow-soft"
-          : "border-sage-deep/25 bg-cream hover:border-mint-deep/40",
+          ? "border-forest bg-forest text-paper shadow-paper"
+          : "border-forest/15 bg-paper hover:border-ember/50",
       )}
     >
       {icon && (
         <span
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-full transition-colors @md:size-10",
-            selected ? "bg-mint text-forest" : "bg-sage text-forest",
+            "mt-0.5 grid shrink-0 place-items-center transition-colors",
+            selected ? "text-mint" : "text-mint-deep",
           )}
         >
           {icon}
@@ -88,7 +94,7 @@ export function OptionCard({
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span
             className={cn(
-              "font-display text-base @md:text-lg",
+              "font-display text-[1.1rem] leading-snug @md:text-[1.2rem]",
               selected ? "text-paper" : "text-forest",
             )}
           >
@@ -97,8 +103,8 @@ export function OptionCard({
           {meta && (
             <span
               className={cn(
-                "text-[0.68rem] font-medium uppercase tracking-[0.1em] @md:text-xs @md:tracking-[0.12em]",
-                selected ? "text-mint-pale" : "text-muted",
+                "text-[0.85rem] font-semibold @md:text-[0.9rem]",
+                selected ? "text-mint-pale" : "text-mint-deep",
               )}
             >
               {meta}
@@ -108,7 +114,7 @@ export function OptionCard({
         {description && (
           <span
             className={cn(
-              "mt-1 block text-[0.82rem] leading-relaxed @md:text-sm",
+              "mt-1 block text-[0.92rem] leading-relaxed @md:text-[0.98rem]",
               selected ? "text-mint-pale" : "text-muted",
             )}
           >
@@ -117,7 +123,7 @@ export function OptionCard({
         )}
       </span>
       {selected && (
-        <Check className="size-5 shrink-0 text-mint" strokeWidth={2.5} aria-hidden="true" />
+        <Check className="mt-0.5 size-5 shrink-0 text-sunlight" strokeWidth={2.5} aria-hidden="true" />
       )}
     </button>
   );
@@ -129,7 +135,7 @@ export function BackLink({ onClick, label = "Back" }: { onClick: () => void; lab
     <button
       type="button"
       onClick={onClick}
-      className="text-sm text-muted underline underline-offset-4 transition-colors hover:text-forest"
+      className="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-forest underline decoration-forest/30 underline-offset-4 transition-colors hover:decoration-ember"
     >
       {label}
     </button>
