@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { counsellorNote } from "@/lib/content/home";
 import { RCI_URL } from "@/lib/content/about";
+import { IntroVideo } from "@/components/ui/IntroVideo";
 import { site } from "@/lib/site";
 
 /**
@@ -50,6 +51,7 @@ export function MeetCounsellor() {
             <p className="mt-5 text-[0.95rem] text-muted">
               {person.displayName} · {person.jobTitle}
             </p>
+            <IntroVideo className="mt-10" />
           </Reveal>
 
           {/* Words */}

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { TestimonialDuo } from "@/components/sections/Testimonials";
 import { KeepReading } from "@/components/sections/InternalLinks";
+import { Byline } from "@/components/sections/Byline";
+import { AuthorBox } from "@/components/sections/AuthorBox";
 import { SessionFormats } from "@/components/sections/SessionFormats";
 import {
   GuideFaqs,
@@ -191,6 +193,9 @@ export default async function ServiceDetailPage({ params }: Params) {
       <JsonLd data={faqJsonLd(guide.faqs, path)} />
 
       <ServiceHero service={service} {...variant.hero} />
+      <Container className="pt-8">
+        <Byline updated={guide.reviewed} role="publisher" />
+      </Container>
 
       {variant.order.map((key) => blocks[key])}
 
@@ -203,6 +208,9 @@ export default async function ServiceDetailPage({ params }: Params) {
       <SessionFormats only={sessionTypesForService[service.slug]} surface="linen" />
 
       <FaqBand guide={guide} />
+      <Container size="prose" className="pb-8">
+        <AuthorBox className="mt-0" />
+      </Container>
 
       <TestimonialDuo items={voices} />
       <KeepReading
@@ -240,7 +248,7 @@ function GuideBand({ guide }: { guide: ServiceGuide }) {
                 className="paper-note rotate-[1.2deg] rounded-[0.35rem] px-7 pb-7 pt-9"
               >
                 <p className="text-[1.05rem] leading-[1.7] text-forest">{serviceDetailCopy.aside}</p>
-                <Button href={bookingCta.href} variant="ember" className="mt-6">
+                <Button href={bookingCta.href} variant="cta" className="mt-6">
                   {homeHero.cta}
                 </Button>
               </aside>

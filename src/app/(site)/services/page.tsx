@@ -121,7 +121,7 @@ export default async function ServicesPage() {
                   {copy.notSure}
                 </p>
               </div>
-              <Button href={bookingCta.href} variant="ember" size="lg" className="shrink-0 self-start sm:self-center">
+              <Button href={bookingCta.href} variant="cta" size="lg" className="shrink-0 self-start sm:self-center">
                 {homeHero.cta}
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"

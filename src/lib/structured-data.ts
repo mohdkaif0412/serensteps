@@ -12,6 +12,8 @@ import {
   type Service,
 } from "@/lib/content/services";
 import { topicPath, type Topic } from "@/lib/content/topics";
+import { locationPath, type LocationPage } from "@/lib/content/locations";
+import type { JournalEntry } from "@/lib/content/journal";
 
 /**
  * JSON-LD for the whole site.
@@ -38,29 +40,25 @@ const orgLogo = `${site.url}${site.logo.onLight}`;
 type Json = Record<string, unknown>;
 
 /**
- * Where the practice serves, as places rather than a sentence: the town it
- * sits in (in person), and India (online sessions). Falls back to the country
- * alone when no location is configured.
+ * Where the practice serves, as places rather than a sentence: the town and
+ * neighbourhood it sits in and the tricity around it (in person), and India
+ * (online sessions). Falls back to the country alone with no location set.
  */
-const areaServed: Json[] = [
-  ...(site.location
-    ? [
-        {
-          "@type": "City",
-          name: site.location.locality,
-          ...(site.location.region
-            ? {
-                containedInPlace: {
-                  "@type": "State",
-                  name: site.location.region,
-                },
-              }
-            : {}),
+const areaServed: Json[] = site.location
+  ? [
+      // In person: the town, the neighbourhood the room is in, and the tricity
+      // around it. Online: the whole country.
+      ...site.areasServed.map((area) => ({
+        "@type": area.type,
+        name: area.name,
+        containedInPlace: {
+          "@type": area.type === "Place" ? "City" : "AdministrativeArea",
+          name: area.within,
         },
-      ]
-    : []),
-  { "@type": "Country", name: "India" },
-];
+      })),
+      { "@type": "Country", name: "India" },
+    ]
+  : [{ "@type": "Country", name: "India" }];
 
 
 /** Drop keys whose value is empty, so no node carries a blank field. */
@@ -173,7 +171,7 @@ function serviceChannels(): Json[] {
               name: site.name,
               address: postalAddress(),
               geo: geoCoordinates(),
-              hasMap: site.location.mapUrl,
+              hasMap: site.mapLinkUrl,
             }),
             ...languages,
           }),
@@ -206,7 +204,7 @@ function organizationNode(): Json {
     areaServed,
     address: postalAddress(),
     geo: geoCoordinates(),
-    hasMap: site.location?.mapUrl,
+    hasMap: site.mapLinkUrl,
     openingHoursSpecification: openingHoursSpecification(),
     // No `medicalSpecialty`: "Psychiatric" claimed psychiatry (medical doctors)
     // and "Public Health" didn't describe the practice at all. Restore a
@@ -294,7 +292,9 @@ function personNode(): Json | undefined {
   return compact({
     "@type": "Person",
     "@id": PERSON_ID,
-    name: person.name,
+    name: person.fullName,
+    givenName: person.name,
+    familyName: person.familyName,
     honorificPrefix: person.honorificPrefix,
     jobTitle: person.jobTitle,
     url: `${site.url}/about`,
@@ -305,6 +305,8 @@ function personNode(): Json | undefined {
       name,
     })),
     knowsAbout: [...person.modalities, ...clinicalTopics],
+    knowsLanguage: site.languages,
+    memberOf: person.memberships.map((name) => ({ "@type": "Organization", name })),
     hasCredential: [
       ...(person.registration
         ? [
@@ -550,9 +552,15 @@ function keywordsFor(post: PublicPost): string[] {
   return [...new Set([post.category, ...matched])];
 }
 
-/** BlogPosting schema for a single post. */
-export function blogPostingJsonLd(post: PublicPost): Json {
+/**
+ * BlogPosting schema for a single post. With its journal entry, it also
+ * carries the sources it cites, the pillar page it belongs to, and the date
+ * the copy was last reviewed.
+ */
+export function blogPostingJsonLd(post: PublicPost, entry?: JournalEntry): Json {
   const url = `${site.url}/blog/${post.slug}`;
+  const modified =
+    entry?.reviewed && entry.reviewed > post.updatedAt ? entry.reviewed : post.updatedAt;
   return compact({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -561,8 +569,15 @@ export function blogPostingJsonLd(post: PublicPost): Json {
     description: post.seoDescription || post.excerpt,
     image: [post.coverImage],
     datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
+    dateModified: modified,
     articleSection: post.category,
+    abstract: entry?.answer,
+    citation: entry?.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.title,
+      url: source.url,
+      publisher: { "@type": "Organization", name: source.publisher },
+    })),
     wordCount: post.wordCount,
     timeRequired: `PT${post.readingMinutes}M`,
     keywords: keywordsFor(post),
@@ -574,9 +589,11 @@ export function blogPostingJsonLd(post: PublicPost): Json {
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
+      // The cluster's pillar page, which every article links up to.
+      ...(entry ? { relatedLink: [`${site.url}${entry.pillar}`] } : {}),
       // Only claimed when it's true — see `editorial` in src/lib/site.ts.
       ...(site.practitioner && site.editorial.practitionerReviewsArticles
-        ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: post.updatedAt }
+        ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: modified }
         : {}),
     },
   });
@@ -597,6 +614,7 @@ export function blogJsonLd(posts: PublicPost[]): Json {
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",
       "@id": `${site.url}/blog/${post.slug}#article`,
+      publisher: { "@id": ORG_ID },
       headline: post.title,
       description: post.excerpt,
       image: post.coverImage,
@@ -719,6 +737,36 @@ export function glossaryJsonLd(
       description: entry.short,
       inDefinedTermSet: { "@id": `${site.url}/resources#glossary` },
       url: `${site.url}/resources#${entry.slug}`,
+    })),
+  };
+}
+
+/**
+ * A location landing page (/counselling-zirakpur, /psychologist-chandigarh-
+ * tricity). The business is NOT re-declared here: one practice, one entity.
+ * The page points at the sitewide MedicalBusiness (a LocalBusiness subtype)
+ * as its `about` and `mainEntity`, and names the places it speaks to.
+ */
+export function locationPageJsonLd(page: LocationPage): Json {
+  const url = `${site.url}${locationPath(page.slug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: page.h1,
+    description: page.metaDescription,
+    inLanguage: "en",
+    isPartOf: { "@id": SITE_ID },
+    publisher: { "@id": ORG_ID },
+    about: { "@id": ORG_ID },
+    mainEntity: { "@id": ORG_ID },
+    dateModified: page.reviewed,
+    spatialCoverage: areaServed,
+    citation: page.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.title,
+      url: source.url,
     })),
   };
 }

@@ -7,7 +7,6 @@ import {
   getAllPublishedSlugs,
   getPublishedPosts,
 } from "@/lib/queries";
-import { formatDate } from "@/lib/utils";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Photo } from "@/components/ui/Photo";
@@ -20,7 +19,10 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AuthorBox } from "@/components/sections/AuthorBox";
 import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { blogPostingJsonLd } from "@/lib/structured-data";
+import { blogPostingJsonLd, faqJsonLd } from "@/lib/structured-data";
+import { getJournalEntry } from "@/lib/content/journal";
+import { Byline } from "@/components/sections/Byline";
+import { GuideFaqs, GuideSources } from "@/components/sections/GuideBlocks";
 import {
   glossaryMentionedIn,
   rankRelatedPosts,
@@ -70,17 +72,15 @@ export default async function PostPage({ params }: Params) {
   const { posts: recent } = await getPublishedPosts({ pageSize: 12 });
   const more = rankRelatedPosts(post, recent, 3);
   const relatedServices = [...servicesForPost(post), ...topicsForPost(post)];
-  // Only worth saying when the piece changed after the day it went out.
-  const wasUpdated =
-    new Date(post.updatedAt).getTime() - new Date(post.publishedAt).getTime() >
-    24 * 3_600_000;
+  const journal = getJournalEntry(post.slug);
   const mentionedTerms = glossaryMentionedIn(
     `${post.title} ${post.excerpt} ${post.content}`,
   );
 
   return (
     <article className="pt-8 sm:pt-12">
-      <JsonLd data={blogPostingJsonLd(post)} />
+      <JsonLd data={blogPostingJsonLd(post, journal)} />
+      {journal && <JsonLd data={faqJsonLd(journal.faqs, `/blog/${post.slug}`)} />}
 
       {/* Article opener — set like the title page of a small magazine. Above
           the fold, so its entrance is CSS (.rise-in), never a JS reveal. */}
@@ -110,30 +110,12 @@ export default async function PostPage({ params }: Params) {
             )}
 
             {/* A named, credentialed author is the single strongest trust signal
-                on a health article — shown only once the real name is configured,
-                so the byline and the BlogPosting author never disagree. */}
-            {site.practitioner && (
-              <p className="mt-8 text-[0.98rem] text-muted">
-                {site.editorial.practitionerReviewsArticles
-                  ? "Written and clinically reviewed by "
-                  : "Written by "}
-                <Link
-                  href="/about#practitioner"
-                  className="font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] hover:decoration-ember"
-                >
-                  {site.practitioner.displayName}
-                </Link>
-                {`, ${site.practitioner.jobTitle}`}
-                {site.practitioner.registration && " (RCI-registered)"}
-                {wasUpdated && (
-                  <>
-                    {" · "}
-                    Last updated{" "}
-                    <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
-                  </>
-                )}
-              </p>
-            )}
+                on a health article. Same person as the BlogPosting author. */}
+            <Byline
+              updated={journal?.reviewed && journal.reviewed > post.updatedAt ? journal.reviewed : post.updatedAt}
+              align="center"
+              className="mt-8"
+            />
           </div>
         </Container>
 
@@ -160,7 +142,27 @@ export default async function PostPage({ params }: Params) {
           className="absolute right-[6%] top-[45%] hidden h-10 w-auto text-sage-deep/45 xl:block"
         />
         <div className="mx-auto max-w-[41rem] px-5 pt-14 sm:box-content sm:pt-20">
+          {/* The direct answer, first: what answer engines quote, and what a
+              reader in a hurry needs. Lives in code (src/lib/content/journal),
+              so it can't drift from the FAQ schema below. */}
+          {journal?.answer && (
+            <aside
+              aria-labelledby="short-answer"
+              className="mb-12 rounded-[0.5rem] border-l-4 border-ember bg-linen px-6 py-6 sm:px-8"
+            >
+              <h2 id="short-answer" className="text-[0.95rem] font-semibold text-mint-deep">
+                The short answer
+              </h2>
+              <p className="mt-2 font-display text-[1.28rem] leading-[1.5] text-forest [text-wrap:pretty]">
+                {journal.answer}
+              </p>
+            </aside>
+          )}
+
           <ArticleBody html={post.content} />
+
+          {journal && <GuideFaqs faqs={journal.faqs} className="mt-16" />}
+          {journal && <GuideSources sources={journal.sources} className="mt-12" />}
 
           {/* End mark: three small stones, the piece is done. */}
           <Botanical name="pebbles" className="mx-auto mt-14 block h-6 w-auto text-ember/60" />

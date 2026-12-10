@@ -20,6 +20,8 @@ import {
   REFLECTIVE_PATH,
 } from "@/lib/content/services";
 import { glossary } from "@/lib/content/resources";
+import { journal } from "@/lib/content/journal";
+import { locationPages, locationPath, locationSlugs } from "@/lib/content/locations";
 import type { PublicFaqGroup, PublicPost } from "@/lib/queries";
 
 /**
@@ -80,10 +82,8 @@ function locationLine() {
       ? `Sessions are available online and in person. Area served: ${site.serviceArea}.`
       : "Sessions are available online and in person.";
   }
-  const parts = [loc.street, loc.locality, loc.region, loc.postalCode].filter(
-    Boolean,
-  );
-  return `Address: ${parts.join(", ")}. Sessions are available online and in person.`;
+  const areas = site.areasServed.filter((area) => area.type === "City").map((area) => area.name);
+  return `Address: ${site.addressLine}. Phone: ${site.phone.display}. Sessions are in person at this address and online by video or phone. Clients come from ${areas.slice(0, -1).join(", ")} and ${areas[areas.length - 1]} (the Chandigarh tricity), and online from anywhere in India.`;
 }
 
 /** Session formats from the seed offerings — names, lengths and modes; fees only if set. */
@@ -122,6 +122,37 @@ const faqText = (faqs: QA[]) =>
 
 const sourcesText = (sources: Source[]) =>
   sources.map((source) => `- ${source.title} — ${source.publisher}: ${source.url}`).join("\n");
+
+/** Facts about the practice, one per line; placeholders are simply left out. */
+function practiceFactsText() {
+  const person = site.practitioner;
+  const cities = site.areasServed.filter((area) => area.type === "City").map((area) => area.name);
+  const lines = [
+    `- Name: ${site.name}`,
+    site.addressLine && `- Address: ${site.addressLine}`,
+    `- Phone / WhatsApp: ${site.phone.display}`,
+    `- Email: ${site.email}`,
+    `- Areas served in person: ${cities.join(", ")} (the Chandigarh tricity), from the practice in Dhakoli, Zirakpur`,
+    "- Online: video and phone sessions anywhere in India",
+    site.openingHours.length > 0 && `- Hours: ${site.openingHours.join(", ")}`,
+    site.languages.length > 0 && `- Languages: ${site.languages.join(", ")}`,
+    site.priceRange && `- Price range: ${site.priceRange}`,
+    person && `- Practitioner: ${person.displayName}${person.familyName ? ` (${person.fullName})` : ""}, ${person.jobTitle}, founder`,
+    person?.registration &&
+      `- Registration: Rehabilitation Council of India, CRR No. ${person.registration} (verify at https://rehabcouncil.nic.in/)`,
+    person && person.credentials.length > 0 && `- Qualifications: ${person.credentials.join(", ")}`,
+    person?.yearsOfExperience && `- Experience: ${person.yearsOfExperience} years`,
+    person && person.modalities.length > 0 && `- Approaches: ${person.modalities.join(", ")}`,
+    "- First step: a free 15-minute intro call; every booking request is confirmed personally",
+    site.socials.googleBusinessProfile && `- Google Business Profile: ${site.socials.googleBusinessProfile}`,
+    site.socials.instagram && `- Instagram: ${site.socials.instagram}`,
+    site.socials.facebook && `- Facebook: ${site.socials.facebook}`,
+    site.socials.linkedin && `- LinkedIn: ${site.socials.linkedin}`,
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+const publishedJournal = journal.filter((entry) => entry.status === "PUBLISHED");
 
 /* ── /llms.txt — the curated index ────────────────────────────────── */
 
@@ -180,11 +211,30 @@ Framed as "${reflectiveIntro.heading}". Full page: ${site.url}${REFLECTIVE_PATH}
 
 ${FRAMING_NOTE}
 
+## Practice facts
+
+${practiceFactsText()}
+
+## Locations
+
+${locationSlugs
+  .map((slug) => {
+    const page = locationPages[slug];
+    return `- [${page.h1}](${site.url}${locationPath(slug)}): ${page.summary}`;
+  })
+  .join("\n")}
+
 ## Counselling guides
 
 Answer-first guides to specific concerns, each with sources, FAQs and when to reach out. Hub: ${site.url}${TOPICS_PATH}
 
 ${topics.map((topic) => `- [${topic.h1}](${site.url}${topicPath(topic.slug)}): ${topic.summary}`).join("\n")}
+
+## Journal articles
+
+${publishedJournal
+  .map((entry) => `- [${entry.title}](${site.url}/blog/${entry.slug}): ${entry.answer}`)
+  .join("\n")}
 
 ## Key pages
 
@@ -410,6 +460,57 @@ ${posts
   )
   .join("\n")}`);
   }
+
+  /* Article answers and FAQs, for the posts that are live */
+  const live = new Set(posts.map((post) => post.slug));
+  const answered = publishedJournal.filter((entry) => live.has(entry.slug));
+  if (answered.length) {
+    sections.push(`---
+
+# Journal: short answers and FAQs
+
+${answered
+  .map(
+    (entry) => `## ${entry.title}
+
+Page: ${site.url}/blog/${entry.slug} · Last reviewed ${entry.reviewed}
+
+${entry.answer}
+
+### Frequently asked questions
+
+${faqText(entry.faqs)}
+
+### Sources
+
+${sourcesText(entry.sources)}`,
+  )
+  .join("\n\n")}`);
+  }
+
+  /* Locations */
+  sections.push(`---
+
+# Locations
+
+${practiceFactsText()}
+
+${locationSlugs
+  .map((slug) => {
+    const page = locationPages[slug];
+    return `## ${page.h1}
+
+Page: ${site.url}${locationPath(slug)} · Last updated ${page.reviewed}
+
+${page.summary}
+
+${page.sections.map(guideSectionText).join("\n\n")}
+
+### Frequently asked questions
+
+${faqText(page.faqs)}`;
+  })
+  .join("\n\n")}`);
 
   /* Session formats */
   sections.push(`---

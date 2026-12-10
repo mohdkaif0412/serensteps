@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { formatDuration } from "@/components/booking/shared";
 import { bookingScript } from "@/lib/content/booking";
 import type { PublicSessionType } from "@/lib/queries";
@@ -23,6 +25,11 @@ import type { PublicSessionType } from "@/lib/queries";
  * The mint halo breathes three times on arrival and then rests — an invitation,
  * not a permanent flicker beside someone's reading. The global reduced-motion
  * floor in globals.css collapses it to nothing.
+ *
+ * · **It steps aside for the footer.** Once the footer scrolls into view the
+ *   button slides away (transform and opacity only, so nothing reflows), so it
+ *   can never sit over the crisis helplines or the footer links on a phone.
+ *   The footer has its own ways to book.
  */
 export function ChatLauncher({
   sessionTypes,
@@ -33,6 +40,7 @@ export function ChatLauncher({
   onOpen: () => void;
   buttonRef: React.Ref<HTMLButtonElement>;
 }) {
+  const footerInView = useFooterInView();
   const free = sessionTypes.find((type) => /free/i.test(type.price));
   const subtitle = free
     ? `${free.name} · ${formatDuration(free.durationMin)}`
@@ -41,7 +49,13 @@ export function ChatLauncher({
   return (
     // `on-forest` flips the focus ring to pure mint — mint-deep would sit at
     // 1.4:1 against this fill.
-    <div className="on-forest fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+    <div
+      inert={footerInView}
+      className={cn(
+        "on-forest fixed bottom-4 right-4 z-40 transition-[opacity,transform] duration-500 ease-soft sm:bottom-6 sm:right-6",
+        footerInView && "pointer-events-none translate-y-6 opacity-0",
+      )}
+    >
       <span
         aria-hidden="true"
         className="launcher-halo pointer-events-none absolute inset-0 rounded-full bg-mint/40"
@@ -79,6 +93,21 @@ export function ChatLauncher({
       </button>
     </div>
   );
+}
+
+/** True while any part of the site footer is on screen. */
+function useFooterInView() {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: "0px 0px -40px 0px",
+    });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+  return inView;
 }
 
 /**

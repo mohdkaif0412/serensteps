@@ -100,7 +100,7 @@ export async function SessionFormats({
                     <p className="mt-3 text-[1.02rem] leading-[1.7] text-muted">{intro.blurb}</p>
                   )}
                   <Facts type={intro} className="mt-5 border-t border-forest/10 pt-4" />
-                  <Button href="/book" variant="ember" className="mt-6">
+                  <Button href="/book" variant="cta" className="mt-6">
                     {feesCopy.introCta}
                     <ArrowRight
                       className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
@@ -151,7 +151,7 @@ export async function SessionFormats({
                 {feesCopy.paymentNote}
               </p>
               {!intro && (
-                <Button href="/book" variant="ember" className="self-start">
+                <Button href="/book" variant="cta" className="self-start">
                   {feesCopy.cta}
                 </Button>
               )}

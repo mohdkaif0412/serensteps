@@ -13,12 +13,12 @@ import { firstSession } from "@/lib/content/home";
  */
 export function FirstSessionNote() {
   return (
-    <section className="relative overflow-hidden bg-linen py-24 sm:py-32">
+    <section className="on-forest relative overflow-hidden bg-forest py-24 sm:py-32">
       <Container size="wide">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-6">
-            <h2 className="text-[1rem] font-semibold text-mint-deep">{firstSession.heading}</h2>
-            <p className="mt-5 font-display text-[clamp(2rem,3.8vw,3.4rem)] leading-[1.1] tracking-[-0.025em] text-forest">
+            <h2 className="text-[1rem] font-semibold text-mint">{firstSession.heading}</h2>
+            <p className="mt-5 font-display text-[clamp(2rem,3.8vw,3.4rem)] leading-[1.1] tracking-[-0.025em] text-paper">
               “{firstSession.question}”
             </p>
           </Reveal>
@@ -27,7 +27,7 @@ export function FirstSessionNote() {
             {/* Two sheets beneath — the stack */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 translate-x-3 translate-y-3 rotate-[2.5deg] rounded-[0.35rem] bg-dawn/80 shadow-paper"
+              className="absolute inset-0 translate-x-3 translate-y-3 rotate-[2.5deg] rounded-[0.35rem] bg-sunlight/70 shadow-paper"
             />
             <div
               aria-hidden="true"

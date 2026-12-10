@@ -2,7 +2,15 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "ember" | "sun" | "accent" | "outline" | "outline-light" | "ghost";
+type Variant =
+  | "cta"
+  | "primary"
+  | "ember"
+  | "sun"
+  | "accent"
+  | "outline"
+  | "outline-light"
+  | "ghost";
 type Size = "sm" | "md" | "lg";
 
 // A gentle hover-lift and a soft press. No bounce: this is a calm site.
@@ -11,19 +19,24 @@ type Size = "sm" | "md" | "lg";
 const base =
   "group inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-300 ease-soft disabled:opacity-60 disabled:pointer-events-none cursor-pointer active:translate-y-0 active:scale-[0.985] active:shadow-soft";
 
+/**
+ * The one call to action, site-wide: terracotta (ember) with paper text,
+ * 5.8:1. On deep-green bands (`.on-forest`) it gains a thin sunlight ring so
+ * its edge still reads against the dark. Every "Book" button uses this.
+ */
+const CTA =
+  "bg-ember text-paper shadow-paper hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift [.on-forest_&]:shadow-glow [.on-forest_&]:ring-1 [.on-forest_&]:ring-sunlight/60";
+
 const variants: Record<Variant, string> = {
-  // Deep, grounding green — the workhorse dark CTA
+  cta: CTA,
+  // Deep, grounding green — a secondary dark button, never the main CTA.
   primary:
     "bg-forest text-paper shadow-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift",
-  // The light, on light surfaces: ember with paper text (5.8:1). The primary
-  // call to action everywhere that isn't a deep-green band.
-  ember:
-    "bg-ember text-paper shadow-paper hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift",
-  // The light, on dark surfaces: sunlight with forest text (6.8:1).
-  sun: "bg-sunlight text-forest-deep shadow-glow hover:-translate-y-0.5 hover:brightness-[1.04]",
-  // Kept for existing call sites — the old mint CTA now carries the light.
-  accent:
-    "bg-ember text-paper shadow-paper hover:-translate-y-0.5 hover:bg-ember-hover hover:shadow-lift",
+  // Older names for the call to action. They all resolve to the one style, so
+  // the site can't drift back to two competing primary buttons.
+  ember: CTA,
+  sun: CTA,
+  accent: CTA,
   outline:
     "border border-field/70 text-forest hover:-translate-y-0.5 hover:border-forest hover:bg-linen",
   "outline-light":

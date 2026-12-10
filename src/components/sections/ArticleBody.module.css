@@ -202,3 +202,37 @@
     transition: none;
   }
 }
+
+/* Tables: a ruled register, not a spreadsheet. On narrow screens the table
+   scrolls inside its own box rather than widening the page. */
+.body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  line-height: 1.55;
+  margin-top: 1.8em;
+  margin-bottom: 0.4em;
+}
+.body thead th {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.05em;
+  text-align: left;
+  color: var(--color-forest);
+  border-bottom: 2px solid var(--color-ember);
+  padding: 0 1.1em 0.6em 0;
+  min-width: 9rem;
+}
+.body td {
+  vertical-align: top;
+  padding: 0.75em 1.1em 0.75em 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest) 14%, transparent);
+  color: color-mix(in srgb, var(--color-forest) 88%, var(--color-muted));
+}
+.body tbody tr td:first-child {
+  font-weight: 600;
+  color: var(--color-forest);
+}

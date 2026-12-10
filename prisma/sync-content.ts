@@ -16,10 +16,11 @@ import { faqs } from "@/lib/content/faqs";
  *
  * Without `--apply` it's a dry run that prints what would change.
  *
- * --posts  Overwrites title, excerpt, content and SEO description of the named
- *          posts with the version in posts.ts. Any edits made in /admin to
- *          those posts are replaced — check them first. Cover, category, status
- *          and publish date are left alone.
+ * --posts  Overwrites title, excerpt, content, category, SEO title and SEO
+ *          description of the named posts with the version in
+ *          src/lib/content/journal/. Any edits made in /admin to those posts
+ *          are replaced — check them first. Cover, status and publish date are
+ *          left alone. `--posts all` means every post already in the database.
  * --faqs   Adds FAQs whose question isn't in the database yet (same rule as the
  *          seed). Never edits or removes existing ones.
  */
@@ -27,8 +28,11 @@ import { faqs } from "@/lib/content/faqs";
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const postsIndex = args.indexOf("--posts");
+const postsArg = postsIndex >= 0 ? (args[postsIndex + 1] ?? "") : "";
 const postSlugs =
-  postsIndex >= 0 ? (args[postsIndex + 1] ?? "").split(",").map((s) => s.trim()).filter(Boolean) : [];
+  postsArg === "all"
+    ? posts.map((post) => post.slug)
+    : postsArg.split(",").map((s) => s.trim()).filter(Boolean);
 const syncFaqs = args.includes("--faqs");
 
 const words = (html: string) =>
@@ -63,7 +67,8 @@ async function main() {
           title: source.title,
           excerpt: source.excerpt,
           content: source.content,
-          seoTitle: source.title,
+          category: source.category,
+          seoTitle: source.seoTitle,
           seoDescription: source.excerpt,
         },
       });

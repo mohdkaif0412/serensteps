@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { Byline } from "@/components/sections/Byline";
+import { AuthorBox } from "@/components/sections/AuthorBox";
 import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { SessionFormats } from "@/components/sections/SessionFormats";
 import {
@@ -29,7 +31,6 @@ import {
 import { services, servicePath } from "@/lib/content/services";
 import { getPublishedPosts } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
-import { site } from "@/lib/site";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -69,12 +70,6 @@ function sessionTypesFor(topic: Topic): string[] {
   return ["intro-call", ...new Set(work)];
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export default async function TopicPage({ params }: Params) {
   const { slug } = await params;
@@ -102,9 +97,6 @@ export default async function TopicPage({ params }: Params) {
     ...(topic.faqs.length ? [{ id: "faq", label: "Common questions" }] : []),
   ];
 
-  const person = site.practitioner;
-  const reviewed = Boolean(person && site.editorial.practitionerReviewsArticles);
-
   return (
     <>
       <JsonLd data={topicPageJsonLd(topic)} />
@@ -122,29 +114,10 @@ export default async function TopicPage({ params }: Params) {
         intro={topic.summary}
       />
 
-      {/* Who stands behind the page, and how fresh it is. "Reviewed by" is only
-          claimed when it's true — see `editorial` in src/lib/site.ts. */}
+      {/* Who stands behind the page, and how fresh it is. */}
       <Container>
-        <p className="max-w-3xl text-[0.98rem] leading-relaxed text-muted">
-          {person ? (
-            <>
-              {reviewed ? "Clinically reviewed by " : `Published by ${site.name}, the practice of `}
-              <Link
-                href="/about#practitioner"
-                className="font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] hover:decoration-ember"
-              >
-                {person.displayName}
-              </Link>
-              , {person.jobTitle.toLowerCase()} (RCI-registered)
-            </>
-          ) : (
-            site.name
-          )}
-          {" · "}
-          Last updated <time dateTime={topic.reviewed}>{dateFormat.format(new Date(topic.reviewed))}</time>
-          {" · "}
-          General information, not a diagnosis.
-        </p>
+        <Byline updated={topic.reviewed} role="publisher" />
+        <p className="mt-3 text-[0.95rem] text-muted">General information, not a diagnosis.</p>
       </Container>
 
       {/* The guide, read like a long article: contents in a sticky margin on
@@ -197,6 +170,7 @@ export default async function TopicPage({ params }: Params) {
 
               <GuideFaqs faqs={topic.faqs} className="mt-20" />
               <GuideSources sources={topic.sources} className="mt-14" />
+              <AuthorBox />
             </div>
           </div>
         </Container>

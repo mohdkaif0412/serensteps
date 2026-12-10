@@ -72,7 +72,7 @@ export default function AboutPage() {
                 <p className="mt-3 text-[1.05rem] leading-relaxed text-muted">
                   {aboutPage.invitation.text}
                 </p>
-                <Button href={bookingCta.href} variant="ember" className="mt-6">
+                <Button href={bookingCta.href} variant="cta" className="mt-6">
                   {aboutPage.invitation.cta}
                   <ArrowRight
                     className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"

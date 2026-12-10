@@ -1,6 +1,8 @@
 import { prisma, withDbFallback } from "@/lib/db";
-import { postCover } from "@/lib/images";
-import { readingMinutes } from "@/lib/utils";
+import { isLegacyStockCover, postCover, postCoverAlt } from "@/lib/images";
+import { clusterOf } from "@/lib/content/journal";
+import { countWords, readingMinutes } from "@/lib/utils";
+import { isRetiredSampleQuote } from "@/lib/content/testimonials";
 import { bookingConfig } from "@/lib/booking/config";
 import { ACTIVE_STATUSES, type SessionMode } from "@/lib/booking/constants";
 import {
@@ -64,26 +66,23 @@ export type PostSitemapEntry = {
   title: string;
 };
 
-function wordsIn(html: string) {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-}
-
 function toPublicPost(post: DbPost): PublicPost {
   return {
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt ?? "",
     category: post.category ?? "Journal",
-    coverImage: post.coverImage || postCover(post.slug),
-    coverAlt: `Cover image for “${post.title}”`,
+    coverImage: isLegacyStockCover(post.coverImage)
+      ? postCover(clusterOf(post.slug, post.category))
+      : post.coverImage!,
+    // An uploaded cover has no stored alt, so it's described by the title.
+    coverAlt: isLegacyStockCover(post.coverImage)
+      ? postCoverAlt(clusterOf(post.slug, post.category))
+      : `Cover image for “${post.title}”`,
     publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
     updatedAt: post.updatedAt.toISOString(),
     readingMinutes: readingMinutes(post.content),
-    wordCount: wordsIn(post.content),
+    wordCount: countWords(post.content),
     content: post.content,
     seoTitle: post.seoTitle,
     seoDescription: post.seoDescription,
@@ -99,13 +98,15 @@ export const BLOG_PAGE_SIZE = 9;
 export async function getPublishedPosts({
   page = 1,
   pageSize = BLOG_PAGE_SIZE,
-}: { page?: number; pageSize?: number } = {}) {
+  category,
+}: { page?: number; pageSize?: number; category?: string } = {}) {
+  const where = category ? { ...PUBLISHED, category } : PUBLISHED;
   return withDbFallback(
     async () => {
       const [total, posts] = await Promise.all([
-        prisma.post.count({ where: PUBLISHED }),
+        prisma.post.count({ where }),
         prisma.post.findMany({
-          where: PUBLISHED,
+          where,
           orderBy: { publishedAt: "desc" },
           skip: (page - 1) * pageSize,
           take: pageSize,
@@ -164,8 +165,23 @@ export async function getPostSitemapEntries(): Promise<PostSitemapEntry[]> {
       slug: p.slug,
       title: p.title,
       updatedAt: p.updatedAt,
-      coverImage: p.coverImage || postCover(p.slug),
+      coverImage: isLegacyStockCover(p.coverImage) ? postCover(clusterOf(p.slug)) : p.coverImage!,
     }));
+  }, []);
+}
+
+/** Categories that have at least one published post, most posts first. */
+export async function getPublishedCategories(): Promise<{ category: string; count: number }[]> {
+  return withDbFallback(async () => {
+    const rows = await prisma.post.groupBy({
+      by: ["category"],
+      where: PUBLISHED,
+      _count: { _all: true },
+    });
+    return rows
+      .filter((row): row is typeof row & { category: string } => Boolean(row.category))
+      .map((row) => ({ category: row.category, count: row._count._all }))
+      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
   }, []);
 }
 
@@ -199,11 +215,11 @@ export async function getPublishedTestimonials(): Promise<PublicTestimonial[]> {
       where: { published: true },
       orderBy: { order: "asc" },
     });
-    return testimonials.map((t) => ({
-      name: t.name,
-      role: t.role,
-      quote: t.quote,
-    }));
+    // Never show the invented quotes an old seed left behind — see
+    // RETIRED_SAMPLE_QUOTES in src/lib/content/testimonials.ts.
+    return testimonials
+      .filter((t) => !isRetiredSampleQuote(t.quote))
+      .map((t) => ({ name: t.name, role: t.role, quote: t.quote }));
   }, []);
 }
 

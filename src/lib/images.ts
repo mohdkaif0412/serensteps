@@ -2,9 +2,8 @@
  * Central image registry.
  *
  * These point at the photos in `/public/images/`. Alt text describes what is
- * actually in each picture — keep it that way when a file is swapped. (Not all
- * of these are documented stock: `service-individual.jpg` is an AI-generated
- * composite and shouldn't be used prominently.) To change a photo, drop a new file in `/public/images/` with the
+ * actually in each picture — keep it that way when a file is swapped. Licensed
+ * stock is listed in public/images/CREDITS.md. To change a photo, drop a new file in `/public/images/` with the
  * same name — no code change needed.
  */
 
@@ -24,16 +23,16 @@ export const img = {
     alt: "An illustration of two people talking on a sofa",
   },
   welcome: {
-    src: "/images/welcome-window.jpg",
-    alt: "An empty wooden bench on a quiet jetty beside still water — a place to pause",
+    src: "/images/hero-morning-path.jpg",
+    alt: "A narrow footpath through autumn trees leading toward the low morning sun",
   },
   teens: {
     src: "/images/service-teens.jpg",
     alt: "A mother kneeling to hold her son's hands and listen to him",
   },
   individual: {
-    src: "/images/service-individual.jpg",
-    alt: "A woman juggling a laptop, phone, baby, coffee and laundry all at once",
+    src: "/images/individual-journaling.jpg",
+    alt: "A woman in a knitted jumper writing in a notebook in an armchair by the window, a cup of coffee beside her",
   },
   couples: {
     src: "/images/service-couples.jpg",
@@ -46,24 +45,53 @@ export const img = {
     src: "/images/approach-hands.jpg",
     alt: "Many hands stacked gently on top of one another",
   },
+  /** Assessments (Unsplash, see CREDITS). */
+  assessments: {
+    src: "/images/service-assessments.jpg",
+    alt: "A hand filling in the answer bubbles of a printed test sheet with a pencil",
+  },
+  /** Full-bleed room on the homepage's editorial band (Unsplash, see CREDITS). */
+  room: {
+    src: "/images/editorial-room.jpg",
+    alt: "Two armchairs and a low table beside a large window, soft daylight on a quiet morning",
+  },
   about: {
     src: "/images/about-portrait.jpg",
     alt: "A counsellor listening closely to a client in a calm, plant-filled room",
   },
 } satisfies Record<string, SiteImage>;
 
-// Calm cover images for the seeded blog posts (stable, license-clean Unsplash
-// photos via Picsum's /id/ endpoint). Admin-uploaded covers override these.
-const BLOG_COVERS: Record<string, string> = {
-  "psychology-astrology-tarot-self-reflection": "1039",
-  "the-first-step-into-therapy": "13",
-  "anxiety-and-overthinking": "306",
-  "boundaries-without-guilt": "29",
-  "supporting-a-teen-who-shuts-down": "235",
+/**
+ * Journal covers: one photograph per topic cluster at
+ * /public/images/covers/<cluster>.jpg (Unsplash License, see
+ * public/images/CREDITS.md). A cover uploaded in the admin always wins.
+ */
+export const postCover = (cluster: string | undefined) =>
+  `/images/covers/${cluster ?? "getting-started"}.jpg`;
+
+/** What each cover photograph shows, for its alt text. */
+const COVER_ALT: Record<string, string> = {
+  anxiety: "Someone wrapped in a blanket holding a warm mug beside a rain-streaked window",
+  relationships: "Two hands holding each other in warm evening light, green leaves behind",
+  "parenting-teens": "A mother sitting on the sofa listening as her daughter talks to her",
+  "students-exams": "A student bent over her notes at a desk, studying",
+  career: "A wooden walkway through the trees that branches off in two directions",
+  grief: "An empty bench under an autumn tree beside a misty lake at dawn",
+  "workplace-burnout": "A man resting his head on his arms on a laptop at his desk, exhausted",
+  "getting-started": "Morning sun pouring through a window onto a houseplant",
+  reflection: "Tarot cards spread on a wooden table beside a lit candle",
 };
 
-export const postCover = (slug: string, w = 1200, h = 800) =>
-  `https://picsum.photos/id/${BLOG_COVERS[slug] ?? "1015"}/${w}/${h}`;
+export const postCoverAlt = (cluster: string | undefined) =>
+  COVER_ALT[cluster ?? ""] ?? COVER_ALT["getting-started"];
+
+/**
+ * The old seed stored Picsum stock photos as covers. Those rows are treated as
+ * "no cover chosen", so they get the cluster's cover photo instead, without a
+ * database write.
+ */
+export const isLegacyStockCover = (url: string | null | undefined) =>
+  !url || url.includes("picsum.photos");
 
 /**
  * Shared blur-up placeholder: a tiny sage-to-paper gradient SVG so every photo

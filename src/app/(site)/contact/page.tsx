@@ -1,7 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/sections/PageHeader";
+import Link from "next/link";
 import { ContactDetails } from "@/components/sections/ContactDetails";
+import { MapEmbed } from "@/components/ui/MapEmbed";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Stone } from "@/components/ui/Stone";
@@ -61,6 +63,19 @@ export default async function ContactPage() {
               <Reveal>
                 <ContactDetails />
               </Reveal>
+              <MapEmbed
+                embedUrl={site.mapEmbedUrl}
+                linkUrl={site.mapLinkUrl}
+                title={`Map: ${site.name}, ${site.addressLine}`}
+                className="mt-8"
+              />
+              <p className="mt-4 text-[0.98rem] leading-relaxed text-muted">
+                Coming from elsewhere in the tricity?{" "}
+                <Link href="/psychologist-chandigarh-tricity" className="link-underline font-semibold text-forest">
+                  In person or online from Chandigarh, Mohali and Panchkula
+                </Link>
+                .
+              </p>
 
               {/* What happens after you write — three stones down a short path */}
               <Reveal delay={0.08} className="mt-14">
@@ -129,7 +144,7 @@ export default async function ContactPage() {
                 delay={0.1}
                 className="flex flex-col items-start gap-4 lg:col-span-4 lg:items-end"
               >
-                <Button href={bookingCta.href} variant="sun" size="lg">
+                <Button href={bookingCta.href} variant="cta" size="lg">
                   {bookingCta.label}
                   <ArrowRight
                     className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * The clinical services on /services, as four "chapters" rather than a row of
  * matching cards. Each one is composed differently — a large photo beside the
  * words, words beside a pebble-framed photo with a pinned note, a tilted
- * postcard with the note laid over it, and a drawn notebook for assessments —
+ * postcard with the note laid over it, and a pebble-framed photo for assessments —
  * so the eye moves down the page like a walk, not across a grid.
  *
  * The copy is the homepage's audience list (content/home.ts), itself derived
@@ -58,7 +58,7 @@ function Chapter({
         <Reveal motion="fade" className="lg:col-span-7">
           {audience.image && (
             <Photo
-              image={{ ...audience.image, alt: "" }}
+              image={audience.image}
               mask="window"
               position={audience.position}
               sizes="(max-width: 1024px) 92vw, 52vw"
@@ -78,7 +78,7 @@ function Chapter({
         <Reveal motion="fade" className="relative mx-auto w-full max-w-md lg:col-span-5 lg:col-start-8 lg:max-w-none">
           {audience.image && (
             <Photo
-              image={{ ...audience.image, alt: "" }}
+              image={audience.image}
               mask="pebble"
               position={audience.position}
               sizes="(max-width: 1024px) 80vw, 38vw"
@@ -100,7 +100,7 @@ function Chapter({
         <Reveal motion="fade" className="lg:col-span-8 lg:col-start-1 lg:row-start-1">
           {audience.image && (
             <Photo
-              image={{ ...audience.image, alt: "" }}
+              image={audience.image}
               mask="postcard"
               position={audience.position}
               sizes="(max-width: 1024px) 92vw, 62vw"
@@ -119,7 +119,8 @@ function Chapter({
     );
   }
 
-  // drawn — assessments have no photograph
+  // assessments: a softer, linen-backed chapter with a pebble-framed photo
+  // (the hand-drawn notebook remains the fallback if the photo is removed)
   return (
     <div className="relative overflow-hidden rounded-[0.75rem] rounded-tl-[6rem] bg-linen px-6 py-12 sm:rounded-tl-[10rem] sm:px-12 sm:py-16 lg:px-16">
       <div
@@ -128,7 +129,17 @@ function Chapter({
       />
       <div className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <Reveal motion="fade" className="mx-auto w-full max-w-[16rem] lg:col-span-4 lg:max-w-none">
-          <NotebookDrawing className="h-auto w-full" />
+          {audience.image ? (
+            <Photo
+              image={audience.image}
+              mask="pebble"
+              position={audience.position}
+              sizes="(max-width: 1024px) 16rem, 30vw"
+              className="aspect-square w-full shadow-lift"
+            />
+          ) : (
+            <NotebookDrawing className="h-auto w-full" />
+          )}
         </Reveal>
         <div className="lg:col-span-7 lg:col-start-6">{words}</div>
       </div>

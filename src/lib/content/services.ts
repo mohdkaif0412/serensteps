@@ -52,10 +52,10 @@ export const services: Service[] = [
     slug: "children-teens",
     title: "Children & Teens",
     breadcrumb: "Child & teen counselling",
-    heading: { lead: "Counselling & assessment", accent: "for children and teens" },
-    metaTitle: "Child & Teen Counselling and Assessment",
+    heading: { lead: "Child psychologist & teen counselling", accent: "in Zirakpur and online" },
+    metaTitle: "Child Psychologist in Zirakpur & Online",
     metaDescription:
-      "Counselling, developmental assessment and psychometric career testing for children and teens, helping them build resilience, confidence and coping skills.",
+      "Child and teen counselling, developmental assessment and career testing with an RCI-registered psychologist in Dhakoli, Zirakpur, or online across India.",
     audience: "Children & Teens",
     intro:
       "We support children and adolescents in building emotional resilience, confidence, and healthy relationships, while helping them navigate the challenges of growing up. We provide a safe, compassionate, and non-judgmental space where young people can express themselves, understand their emotions, and develop practical coping skills.",
@@ -150,10 +150,10 @@ export const services: Service[] = [
     slug: "couples-families",
     title: "Couples & Family",
     breadcrumb: "Couples & family counselling",
-    heading: { lead: "Couples &", accent: "family counselling" },
-    metaTitle: "Couples & Family Relationship Counselling",
+    heading: { lead: "Couples & family counselling", accent: "in Zirakpur and online" },
+    metaTitle: "Couples Counselling in Zirakpur & Online",
     metaDescription:
-      "Couples and family counselling for communication breakdowns, recurring conflict, trust issues, parenting stress and life transitions, to help you reconnect.",
+      "Couples and family counselling in Dhakoli, Zirakpur, or online: for conflict, communication, trust, in-law tension and parenting stress. Free intro call.",
     audience: "Couples & Families",
     intro:
       "Strong relationships are built on trust, understanding, and meaningful communication — but every family and couple experiences challenges along the way. We provide a safe, compassionate, and non-judgmental space where couples and families can work through conflicts, strengthen emotional connections, and build healthier relationships. Whether you're facing communication difficulties, recurring conflicts, parenting challenges, major life transitions, or the impact of past emotional wounds, our goal is to help every family member feel heard, respected, and supported.",

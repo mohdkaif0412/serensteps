@@ -101,6 +101,8 @@ export const audiences: Audience[] = [
   {
     key: "assessments",
     label: "Assessments",
+    image: img.assessments,
+    position: "36% 50%",
     summary:
       "Psychological assessment for children and adults — developmental screening for young children, and psychometric career testing with a written report you talk through one-to-one.",
     glimpses: [
@@ -181,4 +183,29 @@ export const closing = {
     cues: { in: "Breathe in…", hold: "Hold…", out: "And out…" },
     note: "In for four, hold for four, out for six. Stop whenever you like.",
   },
+} as const;
+
+/* ── Full-bleed editorial band ──────────────────────────────────── */
+
+/**
+ * The one full-bleed moment on the page: the room, drawn edge to edge, under a
+ * single sentence. No session length or room details here: those are facts
+ * for site.ts and the fees block.
+ */
+export const editorialBand = {
+  eyebrow: "The room",
+  heading: "Time and space that belong to you.",
+  text: "Counselling is a conversation with room to think: unhurried, confidential and paced by you. Sit with us in Dhakoli, or join from somewhere that feels like your own. Either way, the time is yours.",
+  link: { label: "What a first session is like", href: "/counselling-zirakpur" },
+} as const;
+
+/* ── Meet Ms. Isha video ────────────────────────────────────────── */
+
+export const introVideoCopy = {
+  label: `A short hello from ${site.practitioner?.displayName ?? site.name}`,
+  play: "Play the video",
+  captionsNote: "Captions are on by default.",
+  /** The brief, shown in development until the video exists. */
+  brief:
+    "60–90 s, landscape 16:9, 1080p. Ms. Isha seated in the counselling room in window light, speaking to camera: who she is, who she works with, what a first session is like. Natural sound, no music bed. Deliver as H.264 MP4 under 8 MB plus an English WebVTT caption file; a Hindi caption file is a bonus.",
 } as const;

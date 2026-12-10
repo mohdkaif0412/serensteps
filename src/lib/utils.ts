@@ -41,14 +41,22 @@ export function formatDate(date: Date | string | number) {
   }).format(new Date(date));
 }
 
-/** Estimate reading time (minutes) from HTML content. */
-export function readingMinutes(html: string) {
-  const words = html
+/** Words in an HTML string: tags and entities stripped, punctuation-only tokens ignored. */
+export function countWords(html: string) {
+  return html
     .replace(/<[^>]*>/g, " ")
-    .trim()
+    .replace(/&[a-z#0-9]+;/gi, " ")
     .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
+    .filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
+}
+
+/**
+ * Reading time in whole minutes, rounded up: 210 words a minute, a typical
+ * rate for careful reading of non-fiction on screen. A 290-word piece is
+ * "2 min", not "1 min". Always computed from the live body, never stored.
+ */
+export function readingMinutes(html: string) {
+  return Math.max(1, Math.ceil(countWords(html) / 210));
 }
 
 /** Format a date as YYYY-MM-DD for <input type="date">. */

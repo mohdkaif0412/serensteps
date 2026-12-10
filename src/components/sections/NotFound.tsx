@@ -124,7 +124,7 @@ export function NotFound() {
             </div>
 
             <div className="rise-in rise-delay-3 mt-9 flex flex-wrap items-center gap-3">
-              <Button href={copy.primary.href} variant="ember" size="lg">
+              <Button href={copy.primary.href} variant="cta" size="lg">
                 <House className="size-4" aria-hidden="true" />
                 {copy.primary.label}
               </Button>

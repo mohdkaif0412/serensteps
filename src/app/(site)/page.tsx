@@ -7,6 +7,10 @@ import { FirstSessionNote } from "@/components/sections/FirstSessionNote";
 import { LatestPosts } from "@/components/sections/LatestPosts";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { PathDivider } from "@/components/ui/PathDivider";
+import { CredentialsStrip } from "@/components/sections/CredentialsStrip";
+import { EditorialBand } from "@/components/sections/EditorialBand";
+import { SessionFormats } from "@/components/sections/SessionFormats";
+import { GoogleReviews } from "@/components/sections/GoogleReviews";
 import { approach, audiences, whoWeHelp } from "@/lib/content/home";
 import { servicesIndexCopy, REFLECTIVE_PATH } from "@/lib/content/services";
 import { getLatestPosts, getPublishedTestimonials } from "@/lib/queries";
@@ -39,12 +43,17 @@ export default async function Home() {
     getPublishedTestimonials(),
   ]);
 
-  // The page is one walk, getting lighter as it goes: forest-night hero →
-  // paper → linen → paper → linen → paper → dawn. The path dividers carry
-  // the line across the joins.
+  // The page is one walk toward the light, and no two neighbouring sections
+  // share a surface or a layout:
+  //   forest hero (window scene)          → paper credentials strip
+  //   paper "who we walk alongside" tabs  → forest-deep full-bleed room
+  //   linen approach path (sticky steps)  → paper counsellor + video
+  //   linen fees menu                     → forest first-session question
+  //   paper Google reviews (once linked)  → paper journal → dawn CTA
   return (
     <>
       <Hero />
+      <CredentialsStrip />
       <WhoWeHelp
         audiences={audiences}
         heading={whoWeHelp.heading}
@@ -55,19 +64,22 @@ export default async function Home() {
           href: REFLECTIVE_PATH,
         }}
       />
-      <PathDivider side="right" />
+      <EditorialBand />
       <ApproachPath
         heading={approach.heading}
         intro={approach.intro}
         steps={approach.steps}
         link={approach.link}
       />
+      <PathDivider side="right" />
       <MeetCounsellor />
+      <SessionFormats surface="linen" />
       {testimonials.length > 0 ? (
         <TestimonialsShowcase items={testimonials} />
       ) : (
         <FirstSessionNote />
       )}
+      <GoogleReviews />
       <LatestPosts posts={latest} />
       <FinalCta />
     </>

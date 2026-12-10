@@ -18,3 +18,25 @@ export type Testimonial = {
  * is intentionally no Review/AggregateRating markup for them either.
  */
 export const testimonials: Testimonial[] = [];
+
+/**
+ * The opening words of the four invented "sample" quotes the old seed
+ * published. They may still be rows in a database seeded before the fix, so
+ * the public queries drop any testimonial that starts with one of these, and
+ * `npm run testimonials:purge` deletes them for good. Matching on the opening
+ * words survives small edits made in the admin.
+ */
+export const RETIRED_SAMPLE_QUOTES = [
+  "I arrived feeling completely stuck",
+  "We'd stopped really hearing each other",
+  "My daughter finally had somewhere that felt like hers",
+  "Warm, patient, and never rushed",
+] as const;
+
+/** True for one of the invented sample quotes, however it's punctuated. */
+export function isRetiredSampleQuote(quote: string) {
+  const normalise = (text: string) =>
+    text.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+  const q = normalise(quote);
+  return RETIRED_SAMPLE_QUOTES.some((opening) => q.startsWith(normalise(opening)));
+}

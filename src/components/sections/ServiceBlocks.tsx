@@ -101,7 +101,7 @@ export function ServiceHero({
               {service.intro}
             </RiseIn>
             <RiseIn delay={4} className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
-              <Button href={bookingCta.href} variant="ember" size="lg">
+              <Button href={bookingCta.href} variant="cta" size="lg">
                 {homeHero.cta}
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"

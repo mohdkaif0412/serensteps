@@ -26,6 +26,8 @@ const PRACTICE_FACTS = {
   practitioner: {
     /** As the owner gave it. Add the surname here once confirmed. */
     name: "Isha",
+    /** Her surname, as on the RCI register. Shown in Person schema as familyName. */
+    familyName: PLACEHOLDER,
     honorificPrefix: "Ms.",
     jobTitle: "Psychologist & Counsellor",
     /** Comma-separated degrees, e.g. "M.A. Psychology, PG Diploma in Counselling". */
@@ -46,6 +48,11 @@ const PRACTICE_FACTS = {
     alumniOf: PLACEHOLDER,
     /** Approaches she actually uses, comma-separated, e.g. "CBT, Person-centred therapy". */
     modalities: PLACEHOLDER,
+    /**
+     * Professional bodies she belongs to, comma-separated, e.g. "Indian
+     * Association of Clinical Psychologists". Becomes `memberOf`.
+     */
+    memberships: PLACEHOLDER,
     /** Path under /public, e.g. "/images/isha.jpg". */
     photo: "/images/isha-portrait.jpg",
   },
@@ -61,6 +68,31 @@ const PRACTICE_FACTS = {
     /** The "Share → link" URL of the Google Business Profile / Maps pin. */
     mapUrl: PLACEHOLDER,
   },
+  /**
+   * How to find the room, for the location pages. Only what the owner has
+   * checked on the ground: each line is shown as written, and a blank one is
+   * left out (the page then says the directions are shared with the booking).
+   */
+  directions: {
+    /** Two or three landmarks a cab driver would know, comma-separated. */
+    landmarks: PLACEHOLDER,
+    /** e.g. "Free parking inside the society gate; ask the guard for 68 C." */
+    parking: PLACEHOLDER,
+    /** Floor, lift, steps — e.g. "Ground floor, step-free entrance." */
+    access: PLACEHOLDER,
+  },
+  /**
+   * Areas served, for schema `areaServed` and the location pages. In person
+   * at Dhakoli; the tricity is within reach; online covers the rest of India.
+   * Confirmed as the target area in the 11 Dec 2026 brief.
+   */
+  areasServed: [
+    { name: "Zirakpur", type: "City", within: "Punjab" },
+    { name: "Dhakoli", type: "Place", within: "Zirakpur" },
+    { name: "Chandigarh", type: "City", within: "Chandigarh (Union Territory)" },
+    { name: "Mohali", type: "City", within: "Punjab" },
+    { name: "Panchkula", type: "City", within: "Haryana" },
+  ],
   /** City + state used in titles and descriptions. */
   serviceArea: "Zirakpur, Punjab",
   /** "Day-Day HH:MM-HH:MM", comma-separated, e.g. "Mo-Fr 10:00-18:00, Sa 10:00-14:00". */
@@ -82,13 +114,32 @@ const PRACTICE_FACTS = {
     practitionerReviewsArticles: false,
   },
   socials: {
-    instagram: PLACEHOLDER,
+    instagram: "https://www.instagram.com/serene_5tep",
     facebook: PLACEHOLDER,
     linkedin: PLACEHOLDER,
     /** The Google Business Profile URL — the strongest `sameAs` for local search. */
     googleBusinessProfile: PLACEHOLDER,
+    /**
+     * The GBP "Ask for reviews" short link (g.page/r/…/review). Powers the
+     * "Leave a review" button. Never paste review text into the site.
+     */
+    googleReviewUrl: PLACEHOLDER,
+  },
+  /**
+   * A short "Meet Ms. Isha" video (60–90 s), self-hosted. Until `src` is set
+   * the slot shows its poster and a note, and loads nothing.
+   */
+  introVideo: {
+    /** e.g. "/videos/meet-isha.mp4" (H.264, 1080p, under 8 MB). */
+    src: PLACEHOLDER,
+    /** WebVTT captions, e.g. "/videos/meet-isha.en.vtt". Required with src. */
+    captions: PLACEHOLDER,
+    poster: "/images/isha-portrait.jpg",
   },
 } as const;
+
+/** The display name — matches the logo, domain and mailbox. */
+const BRAND = "Serene Steps";
 
 const fromEnv = (value: string | undefined) => value?.trim() ?? "";
 
@@ -129,6 +180,9 @@ const practitionerName = fact(process.env.NEXT_PUBLIC_PRACTITIONER_NAME, P.name)
 const practitioner = practitionerName
   ? {
       name: practitionerName,
+      familyName: P.familyName,
+      /** "Isha Sharma" once the surname is known, else "Isha". */
+      fullName: [practitionerName, P.familyName].filter(Boolean).join(" "),
       honorificPrefix: P.honorificPrefix,
       /** "Ms. Isha" — how the name reads in bylines and copy. */
       displayName: [P.honorificPrefix, practitionerName].filter(Boolean).join(" "),
@@ -142,6 +196,7 @@ const practitioner = practitionerName
       yearsOfExperience: P.yearsOfExperience,
       alumniOf: toList(P.alumniOf),
       modalities: toList(P.modalities),
+      memberships: toList(P.memberships),
       photo: P.photo,
     }
   : null;
@@ -167,6 +222,13 @@ const location = addressLocality
     }
   : null;
 
+/** One line for maps and NAP blocks: "68 C, Platinum Homes, Dhakoli, Zirakpur, Punjab 140603". */
+const addressLine = location
+  ? [location.street, location.locality, [location.region, location.postalCode].filter(Boolean).join(" ")]
+      .filter(Boolean)
+      .join(", ")
+  : "";
+
 /**
  * Opening hours as `Day-Day HH:MM-HH:MM` entries, comma-separated —
  * e.g. "Mo-Fr 10:00-18:00, Sa 10:00-14:00". Omitted entirely when unset.
@@ -189,7 +251,7 @@ const baseDescription =
   "Serene Steps is a warm, human mental-wellness practice offering counselling and psychological testing for children & teens, individuals, and couples & families — plus optional reflective guidance through astrology and tarot. We walk alongside you, one gentle step at a time.";
 
 export const site = {
-  name: "Serene Steps",
+  name: BRAND,
   /**
    * The name the site was published under until November 2026. Kept as
    * `alternateName` in JSON-LD and named in llms.txt so search and answer
@@ -236,6 +298,29 @@ export const site = {
   booking: {
     path: "/book",
   },
+  /** The full postal address on one line, identical everywhere it's printed. */
+  addressLine,
+  /**
+   * A keyless Google Maps embed of the address. Used by the click-to-load map
+   * on /contact and the location pages. The GBP pin (`mapUrl`) is still the
+   * one to put in schema `hasMap`.
+   */
+  mapEmbedUrl: addressLine
+    ? `https://www.google.com/maps?q=${encodeURIComponent(`${BRAND}, ${addressLine}`)}&output=embed`
+    : "",
+  /**
+   * Where "Open in Google Maps" goes, and schema `hasMap`: the GBP pin once
+   * `mapUrl` is set, until then a Maps search for the exact address.
+   */
+  mapLinkUrl:
+    location?.mapUrl ||
+    (addressLine
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${BRAND}, ${addressLine}`)}`
+      : ""),
+  // Widened from the "" literal type, so filled-in values typecheck too.
+  directions: PRACTICE_FACTS.directions as Record<keyof typeof PRACTICE_FACTS.directions, string>,
+  areasServed: PRACTICE_FACTS.areasServed,
+  introVideo: PRACTICE_FACTS.introVideo as Record<keyof typeof PRACTICE_FACTS.introVideo, string>,
   socials: {
     // Empty string = no account yet → the icon is hidden and the URL is left
     // out of JSON-LD. Set the env var to switch it on.
@@ -245,6 +330,10 @@ export const site = {
     googleBusinessProfile: fact(
       process.env.NEXT_PUBLIC_GBP_URL,
       PRACTICE_FACTS.socials.googleBusinessProfile,
+    ),
+    googleReviewUrl: fact(
+      process.env.NEXT_PUBLIC_GBP_REVIEW_URL,
+      PRACTICE_FACTS.socials.googleReviewUrl,
     ),
   },
   /** The named expert behind the practice, or `null` until confirmed. */

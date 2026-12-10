@@ -59,20 +59,8 @@ export function ContactMark({
  * (`location` in src/lib/site.ts), so name/address/phone can never disagree.
  * Until the exact map pin is configured, the link searches the address itself.
  */
-const address = site.location
-  ? [
-      site.location.street,
-      site.location.locality,
-      `${site.location.region} ${site.location.postalCode}`.trim(),
-      "India",
-    ].filter(Boolean)
-  : null;
-const mapHref = site.location
-  ? site.location.mapUrl ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      [site.name, ...(address ?? [])].join(", "),
-    )}`
-  : null;
+const address = site.addressLine || null;
+const mapHref = site.mapLinkUrl || null;
 
 /**
  * Direct lines, set as a ruled list rather than a stack of cards: WhatsApp
@@ -116,7 +104,7 @@ export function ContactDetails() {
             icon={<ContactMark name="pin" />}
             href={mapHref}
             label={copy.address}
-            value={address.join(", ")}
+            value={address}
             note={copy.directions}
             external
           />

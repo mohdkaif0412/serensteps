@@ -12,7 +12,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "content:sync": "tsx prisma/sync-content.ts",
-    "db:reset": "prisma db push --force-reset --accept-data-loss && prisma db seed"
+    "db:reset": "prisma db push --force-reset --accept-data-loss && prisma db seed",
+    "testimonials:purge": "tsx prisma/purge-sample-testimonials.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

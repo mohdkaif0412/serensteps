@@ -51,7 +51,7 @@ async function main() {
     console.log("• ADMIN_EMAIL/ADMIN_PASSWORD unset — leaving the existing admin alone.");
   }
 
-  // ── Sample posts (upsert by slug; won't overwrite edits) ────
+  // ── Journal posts (upsert by slug; won't overwrite edits) ───
   for (const post of posts) {
     await prisma.post.upsert({
       where: { slug: post.slug },
@@ -61,10 +61,12 @@ async function main() {
         slug: post.slug,
         excerpt: post.excerpt,
         content: post.content,
-        coverImage: postCover(post.slug),
+        coverImage: postCover(post.cluster),
         category: post.category,
-        status: "PUBLISHED",
-        seoTitle: post.title,
+        // New articles arrive as drafts: Ms. Isha reviews each one and
+        // publishes it from /admin/posts. See src/lib/content/journal/types.ts.
+        status: post.status,
+        seoTitle: post.seoTitle,
         seoDescription: post.excerpt,
         publishedAt: new Date(post.publishedAt),
       },

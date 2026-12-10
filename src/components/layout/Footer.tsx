@@ -13,6 +13,7 @@ import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { site } from "@/lib/site";
 import { services, servicePath, REFLECTIVE_PATH } from "@/lib/content/services";
 import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
+import { locationPages, locationPath, locationSlugs } from "@/lib/content/locations";
 
 const explore = site.nav.filter((item) => item.href !== "/");
 
@@ -24,6 +25,10 @@ const serviceNav = [
     label: service.breadcrumb,
   })),
   { href: REFLECTIVE_PATH, label: "Astrology & tarot (non-clinical)" },
+  ...locationSlugs.map((slug) => ({
+    href: locationPath(slug),
+    label: locationPages[slug].label,
+  })),
 ];
 
 // The topic guides — the concerns people search for by name.
@@ -150,27 +155,15 @@ export function Footer() {
                           <span className="block font-medium text-paper">
                             {site.name}
                           </span>
-                          {[
-                            site.location.street,
-                            site.location.locality,
-                            site.location.region,
-                            site.location.postalCode,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}
-                          {site.location.mapUrl && (
-                            <>
-                              {" "}
-                              <a
-                                href={site.location.mapUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="link-underline whitespace-nowrap text-mint-pale"
-                              >
-                                View map
-                              </a>
-                            </>
-                          )}
+                          {site.addressLine}{" "}
+                          <a
+                            href={site.mapLinkUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-underline whitespace-nowrap text-mint-pale"
+                          >
+                            View map
+                          </a>
                         </span>
                       </address>
                     </li>

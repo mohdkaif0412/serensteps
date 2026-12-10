@@ -147,7 +147,7 @@ export function Header() {
           </nav>
 
           <div className="hidden lg:block">
-            <Button href={bookingCta.href} variant={overDark ? "sun" : "ember"} size="sm">
+            <Button href={bookingCta.href} variant="cta" size="sm">
               {bookingCta.label}
             </Button>
           </div>
@@ -209,7 +209,7 @@ export function Header() {
               </Link>
             ))}
             <div className="px-2 pb-3 pt-4">
-              <Button href={bookingCta.href} variant="ember" size="md" className="w-full">
+              <Button href={bookingCta.href} variant="cta" size="md" className="w-full">
                 {bookingCta.label}
               </Button>
             </div>

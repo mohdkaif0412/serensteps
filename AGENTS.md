@@ -22,11 +22,15 @@ the display name from `site.name` rather than hardcoding it.
   `mint-deep`, `mint-pale`, `mint-soft`, `sage-deep`, `field`, `muted`, `hint`.
   `forest` (#174238) and `mint` (#4DBB94) are sampled from the client's logo.
   Warm surfaces `linen` and `dawn`. The one warm accent, the "light", comes in
-  two forms: `sunlight` (#F2C27B, a fill or CTA on **forest**, with forest text
-  at 6.8:1) and `ember` (#9A4526, the CTA, small accent text and underline on
-  **light** surfaces, with paper text at 5.8:1). Don't put `sunlight` text on
-  paper. `ink` / `brass` / `brass-deep` belong to Astrology & Tarot **only**, so
+  two forms: `sunlight` (#F2C27B, a fill or glow on **forest**, with forest text
+  at 6.8:1) and `ember` (#9A4526, small accent text and underline on **light**
+  surfaces, with paper text at 5.8:1). Don't put `sunlight` text on paper.
+  `ink` / `brass` / `brass-deep` belong to Astrology & Tarot **only**, so
   the reflective offering never reads as a clinical one.
+- **One CTA colour.** Every primary call to action is `<Button variant="cta">`:
+  ember with paper text, on light and forest surfaces alike (on forest it gains a
+  sunlight ring and glow). `ember` / `sun` / `accent` are kept only as aliases
+  of it. Don't introduce a second filled-button colour.
 - **The mint contrast rule.** `mint` is a *large-element* colour — headings,
   fills, chips, and any accent on a forest surface. On light surfaces it only
   reaches 2.1:1, so small text, thin rules, icons and focus rings use
@@ -52,6 +56,13 @@ the display name from `site.name` rather than hardcoding it.
   client already supplied on-brand passes `toned` to skip the grade. A missing
   photo is a `Placeholder` with an exact shot brief. In production it renders a
   quiet botanical panel. See `design-audit/PLACEHOLDERS.md`. No AI-generated faces.
+- **Photography.** The site uses its original photos plus licensed Unsplash
+  photos (blog covers per cluster in `public/images/covers/<cluster>.jpg`, the
+  editorial-band room, the individual-counselling and assessments photos). Every licensed file is
+  listed in `public/images/CREDITS.md`; add new ones there. Old picsum or empty
+  DB covers fall back to the cluster cover (`isLegacyStockCover`). The drawn
+  `AudienceScene` (`src/components/illustrations/Scenes.tsx`) is only a fallback
+  for an audience with no photo.
 - Reusable primitives live in `src/components/ui`: `Button`, `Container`, `Section`,
   `Reveal` (scroll wrapper), `RevealText`/`RiseIn` (CSS entrance), `Logo`, `Tabs`,
   `StepsPath` (the wave-of-faces journey motif), `WaveEdge`, `WaveMark`,
@@ -67,6 +78,21 @@ the display name from `site.name` rather than hardcoding it.
   `Reveal`. Animate only transform and opacity. Never start an above-the-fold
   element at `opacity: 0` or behind a clipping mask: Chrome excludes those from
   LCP candidacy, which defers LCP to the end of the animation.
+- **Practice facts** live in `PRACTICE_FACTS` (`src/lib/site.ts`). An unknown
+  fact is `PLACEHOLDER` (`""`), and every consumer omits a blank one. Never fill
+  one with a guess: credentials, fees, hours, coordinates and reviews must come
+  from the practice. The NAP line is `site.addressLine`; use it, never retype it.
+  Never add Review or AggregateRating schema, and never write testimonial copy.
+  `isRetiredSampleQuote` filters the old invented ones.
+- **Journal posts are split.** The database owns the body (editable in
+  /admin). `src/lib/content/journal/<slug>.ts` owns, by slug, the short answer,
+  FAQs (FAQPage schema), sources, cluster, pillar link and reviewed date, and is
+  the seed and sync source for the body. `npm run content:sync` pushes code
+  bodies to the DB. It overwrites admin edits, so it's a dry run unless `--apply`.
+- **Location pages** (`/counselling-zirakpur`, `/psychologist-chandigarh-tricity`)
+  are driven by `src/lib/content/locations.ts` through `LocationPageView`. Keep
+  their copy distinct from each other and from the service pages, to avoid
+  cannibalisation.
 - Content copy lives in `src/lib/content/*` and is the single source for the
   pages, the JSON-LD, and the generated `llms.txt` / `llms-full.txt`. Edit copy
   there, never in a component — the plain-text documents are built from it, so

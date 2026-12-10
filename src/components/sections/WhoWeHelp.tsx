@@ -5,7 +5,8 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
-import { Stone } from "@/components/ui/Stone";
+import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { AudienceScene } from "@/components/illustrations/Scenes";
 import { HandIcon } from "@/components/ui/HandIcon";
 import { Botanical } from "@/components/ui/Botanical";
 import { Reveal } from "@/components/ui/Reveal";
@@ -13,8 +14,9 @@ import type { Audience } from "@/lib/content/home";
 import { cn } from "@/lib/utils";
 
 /**
- * Who we help — four audiences as a large typographic list. Pointing at one
- * (or focusing / tapping it) changes the picture and the note beside it.
+ * Who we help — four audiences as a large typographic list, each with its own
+ * drawn mark. Pointing at one (or focusing / tapping it) crossfades both the
+ * picture and the note beside it.
  *
  * A proper tabs pattern: arrow keys move between audiences, Home/End jump, and
  * every panel is server-rendered in the HTML (inactive ones `hidden`), so all
@@ -104,13 +106,15 @@ export function WhoWeHelp({
                         : "border-field/50 text-muted hover:text-forest",
                     )}
                   >
-                    <Stone
-                      tone={selected ? "ember" : "paper"}
-                      shape={i}
-                      className="hidden size-12 lg:inline-grid"
+                    <span
+                      className={cn(
+                        "hidden size-14 shrink-0 place-items-center rounded-[46%_54%_48%_52%/55%_45%_55%_45%] transition-colors duration-500 lg:grid",
+                        selected ? "bg-ember text-paper" : "bg-linen text-forest",
+                      )}
                     >
-                      {String(i + 1).padStart(2, "0")}
-                    </Stone>
+                      <ServiceIcon name={a.key} className="size-9" />
+                    </span>
+                    <ServiceIcon name={a.key} className="size-6 lg:hidden" />
                     <span className="font-semibold lg:font-display lg:text-[clamp(1.9rem,2.9vw,2.7rem)] lg:font-normal lg:leading-[1.05] lg:tracking-[-0.025em]">
                       {a.label}
                     </span>
@@ -149,27 +153,35 @@ export function WhoWeHelp({
                 >
                   {a.image ? (
                     <Photo
-                      image={{ ...a.image, alt: "" }}
+                      image={a.image}
                       mask="window"
                       position={a.position}
                       sizes="(max-width: 1024px) 92vw, 46vw"
                       className="h-full w-full shadow-lift"
                     />
                   ) : (
-                    <AssessmentArt />
+                    <AudienceScene audienceKey={a.key} />
                   )}
                 </div>
               ))}
             </div>
 
+            {/* The notes, stacked in one grid cell so the tallest sets the
+                height and switching crossfades instead of jumping. Inactive
+                notes are `inert` (out of the tab order and the accessibility
+                tree) but still in the HTML for crawlers. */}
+            <div className="relative z-10 mx-3 -mt-16 grid sm:mx-8 lg:absolute lg:-bottom-10 lg:-left-16 lg:mx-0 lg:mt-0 lg:w-[min(30rem,82%)]">
             {audiences.map((a, i) => (
               <div
                 key={a.key}
                 role="tabpanel"
                 id={`${base}-panel-${i}`}
                 aria-labelledby={`${base}-tab-${i}`}
-                hidden={i !== active}
-                className="paper-note relative z-10 mx-3 -mt-16 rounded-[0.35rem] p-6 sm:mx-8 sm:p-8 lg:absolute lg:-bottom-10 lg:-left-16 lg:mx-0 lg:mt-0 lg:w-[min(30rem,82%)] lg:-rotate-[1.2deg]"
+                inert={i !== active}
+                className={cn(
+                  "paper-note col-start-1 row-start-1 rounded-[0.35rem] p-6 transition-[opacity,transform] duration-500 ease-soft sm:p-8 lg:-rotate-[1.2deg]",
+                  i === active ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0",
+                )}
               >
                 <p className="text-lg leading-[1.65] text-forest">{a.summary}</p>
                 <ul className="mt-4 space-y-1.5 text-[1rem] text-muted">
@@ -192,6 +204,7 @@ export function WhoWeHelp({
                 </Link>
               </div>
             ))}
+            </div>
           </div>
         </div>
 
@@ -203,39 +216,5 @@ export function WhoWeHelp({
         </p>
       </Container>
     </section>
-  );
-}
-
-/** Assessments have no photograph: a notebook, a pencil and three stones. */
-function AssessmentArt() {
-  return (
-    <div className="relative h-full w-full overflow-hidden rounded-[0.75rem] rounded-tr-[9rem] bg-linen shadow-lift sm:rounded-tr-[14rem]">
-      <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_85%_5%,rgb(242_194_123/0.45),transparent_60%)]" />
-      <svg
-        viewBox="0 0 400 480"
-        className="absolute inset-0 h-full w-full"
-        fill="none"
-        stroke="var(--color-forest)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {/* notebook */}
-        <path d="M92 132c58-6 128-6 196 2 6 82 6 166-2 250-66 6-132 6-196-2-6-84-6-168 2-250Z" fill="var(--color-cream)" />
-        <path d="M118 128v258" stroke="var(--color-ember)" strokeOpacity="0.6" />
-        {[178, 214, 250, 286, 322].map((y) => (
-          <path key={y} d={`M140 ${y}c40-2 86 2 124-1`} strokeOpacity="0.35" />
-        ))}
-        {/* a small chart being drawn */}
-        <path d="M146 300c20-18 34-8 50-26s30-6 44-28 26-10 34-22" stroke="var(--color-mint-deep)" strokeWidth="2.6" />
-        {/* pencil */}
-        <path d="M262 96l70-46 12 16-70 48-16 4 4-22Z" fill="var(--color-sunlight)" />
-        <path d="M262 96l12 16" />
-        {/* stones */}
-        <path d="M70 420c-2-12 10-20 26-20s26 8 24 18-12 14-26 14-22-4-24-12Z" fill="var(--color-sage)" />
-        <path d="M150 432c0-9 9-14 20-14 10 0 17 6 16 13-1 8-9 10-18 10s-18-2-18-9Z" fill="var(--color-dawn)" />
-        <path d="M216 428c0-6 6-10 13-10s12 4 12 9-6 8-13 8-12-2-12-7Z" fill="var(--color-mint-pale)" />
-      </svg>
-    </div>
   );
 }

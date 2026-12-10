@@ -14,7 +14,7 @@ engines (and AI answer engines) can see how the site's topics fit together.
 - Use questions as headings (H2), and start each section with a 40–60 word
   paragraph that answers that question directly. Then add detail.
 - Keep paragraphs short. Use bullet lists and plain definitions.
-- Aim for 1,200–1,500 words.
+- Aim for 1,200–1,800 words. Add a table where a comparison helps, an FAQ block (3–5 questions, which becomes FAQPage schema), and India-specific context.
 - End with a short "Where to go from here" paragraph. The site already adds the
   related-services block, the author box and the crisis helplines under every
   article, so don't repeat them.
@@ -61,16 +61,23 @@ engines (and AI answer engines) can see how the site's topics fit together.
 
 ## Clusters and pillar pages
 
-| Cluster | Pillar page | Posts |
+The clusters match `Cluster` in `src/lib/content/journal/types.ts`. Each
+cluster's pillar is `clusterPillars` there, and the article page links up to it
+automatically, so the pillar link can't be forgotten.
+
+| Cluster (code key) | Pillar page | Posts |
 | --- | --- | --- |
-| 1. Starting counselling (decision stage, local) | `/services/individuals` (one post uses `/counselling/online-counselling`) | 5 |
-| 2. Anxiety | `/counselling/anxiety` | 3 |
-| 3. Overthinking | `/counselling/overthinking` | 3 |
-| 4. Stress & burnout | `/counselling/stress-burnout` | 3 |
-| 5. Low mood & depression | `/counselling/depression` | 2 |
-| 6. Grief & loss | `/counselling/grief` | 2 |
-| 7. Children, teens & careers | `/services/children-teens`, `/counselling/career-assessment` | 4 |
-| 8. Couples & families | `/services/couples-families` | 2 |
+| Anxiety (`anxiety`) | `/counselling/anxiety` | 6 |
+| Getting started (`getting-started`) | `/services/individuals` | 5 |
+| Relationships (`relationships`) | `/services/couples-families` | 4 |
+| Work & burnout (`workplace-burnout`) | `/counselling/stress-burnout` | 2 |
+| Parenting & teens (`parenting-teens`) | `/services/children-teens` | 2 |
+| Career (`career`) | `/counselling/career-assessment` | 2 |
+| Grief (`grief`) | `/counselling/grief` | 2 |
+| Students & exams (`students-exams`) | `/services/children-teens` | 1 |
+
+Students & exams has one post in this quarter, timed for board exams. Add
+results-season and entrance-exam posts in Q2.
 
 Existing posts to link to where they fit:
 `/blog/the-first-step-into-therapy`, `/blog/anxiety-and-overthinking`,
@@ -78,34 +85,44 @@ Existing posts to link to where they fit:
 
 ## Schedule at a glance
 
-| # | Date | Working title | Cluster |
-| --- | --- | --- | --- |
-| 1 | Tue 5 Jan | Signs of burnout at work, and how it differs from ordinary stress | 4 |
-| 2 | Fri 8 Jan | How to choose a counsellor or psychologist in Zirakpur and the tricity | 1 |
-| 3 | Tue 12 Jan | How to stop overthinking at night | 3 |
-| 4 | Fri 15 Jan | Anxiety symptoms in the body: what they feel like and what to do | 2 |
-| 5 | Tue 19 Jan | Is it sadness or depression? Signs that low mood needs attention | 5 |
-| 6 | Fri 22 Jan | How much does counselling cost in India? What to ask before you book | 1 |
-| 7 | Wed 27 Jan* | When to see a child counsellor: a guide for parents in Zirakpur | 7 |
-| 8 | Fri 29 Jan | Exam stress: a guide for students and parents during board exams | 4 |
-| 9 | Tue 2 Feb | Online counselling in India: how it works and how to keep it private | 1 |
-| 10 | Fri 5 Feb | What to do during a panic attack, and afterwards | 2 |
-| 11 | Tue 9 Feb | Couples counselling: what it is and when to try it | 8 |
-| 12 | Fri 12 Feb | Overthinking in relationships: replaying texts and reading into silences | 3 |
-| 13 | Tue 16 Feb | Grief doesn't follow a timeline: what to expect after losing someone | 6 |
-| 14 | Fri 19 Feb | Counsellor, psychologist or psychiatrist: who should I see? | 1 |
-| 15 | Tue 23 Feb | How to support someone with depression without burning out | 5 |
-| 16 | Fri 26 Feb | Living with in-laws: handling joint-family conflict as a couple | 8 |
-| 17 | Tue 2 Mar | What is a psychometric career test, and what does the report tell you? | 7 |
-| 18 | Fri 5 Mar | Social anxiety at college and work: when fear of judgement holds you back | 2 |
-| 19 | Tue 9 Mar | Your first counselling session: what to say, what to ask, what you can keep to yourself | 1 |
-| 20 | Fri 12 Mar | Caregiver stress: looking after ageing parents without losing yourself | 4 |
-| 21 | Tue 16 Mar | Career counselling after Class 10: choosing a stream with less guesswork | 7 |
-| 22 | Fri 19 Mar | Helping a child cope with the death of a grandparent | 6 |
-| 23 | Tue 23 Mar | Overthinking decisions: how to choose when every option feels risky | 3 |
-| 24 | Fri 26 Mar | Developmental screening: when to check on your child's milestones | 7 |
+**Written** means the full article is in `src/lib/content/journal/<slug>.ts`
+as a DRAFT with its publish date. It goes live only after Ms. Isha has read it
+and publishes it from /admin.
+
+| # | Date | Working title | Cluster | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Tue 5 Jan | Signs of burnout at work, and how it differs from ordinary stress | Work & burnout | **Written** (`signs-of-burnout-at-work`) |
+| 2 | Fri 8 Jan | How to choose a counsellor or psychologist in Zirakpur and the tricity | Getting started | **Written** (`choosing-a-counsellor-zirakpur-tricity`) |
+| 3 | Tue 12 Jan | How to stop overthinking at night | Anxiety | **Written** (`how-to-stop-overthinking-at-night`) |
+| 4 | Fri 15 Jan | Anxiety symptoms in the body: what they feel like and what to do | Anxiety | **Written** (`anxiety-symptoms-in-the-body`) |
+| 5 | Tue 19 Jan | Is it sadness or depression? Signs that low mood needs attention | Anxiety (also link `/counselling/depression`) | **Written** (`sadness-or-depression-signs`) |
+| 6 | Fri 22 Jan | How much does counselling cost in India? What to ask before you book | Getting started | **Written** (`counselling-cost-india`) |
+| 7 | Wed 27 Jan* | When to see a child counsellor: a guide for parents in Zirakpur | Parenting & teens | **Written** (`when-to-see-a-child-counsellor`) |
+| 8 | Fri 29 Jan | Exam stress: a guide for students and parents during board exams | Students & exams | **Written** (`exam-stress-board-exams`). Update the CBSE date-sheet link before publishing. |
+| 9 | Tue 2 Feb | Online counselling in India: how it works and how to keep it private | Getting started | To write |
+| 10 | Fri 5 Feb | What to do during a panic attack, and afterwards | Anxiety | To write |
+| 11 | Tue 9 Feb | Couples counselling: what it is and when to try it | Relationships | To write |
+| 12 | Fri 12 Feb | Overthinking in relationships: replaying texts and reading into silences | Relationships | To write |
+| 13 | Tue 16 Feb | Grief doesn't follow a timeline: what to expect after losing someone | Grief | To write |
+| 14 | Fri 19 Feb | Counsellor, psychologist or psychiatrist: who should I see? | Getting started | To write |
+| 15 | Tue 23 Feb | How to support someone with depression without burning out | Relationships | To write |
+| 16 | Fri 26 Feb | Living with in-laws: handling joint-family conflict as a couple | Relationships | To write |
+| 17 | Tue 2 Mar | What is a psychometric career test, and what does the report tell you? | Career | To write |
+| 18 | Fri 5 Mar | Social anxiety at college and work: when fear of judgement holds you back | Anxiety | To write |
+| 19 | Tue 9 Mar | Your first counselling session: what to say, what to ask, what you can keep to yourself | Getting started | To write |
+| 20 | Fri 12 Mar | Caregiver stress: looking after ageing parents without losing yourself | Work & burnout | To write |
+| 21 | Tue 16 Mar | Career counselling after Class 10: choosing a stream with less guesswork | Career | To write |
+| 22 | Fri 19 Mar | Helping a child cope with the death of a grandparent | Grief | To write |
+| 23 | Tue 23 Mar | Overthinking decisions: how to choose when every option feels risky | Anxiety | To write |
+| 24 | Fri 26 Mar | Developmental screening: when to check on your child's milestones | Parenting & teens | To write |
 
 \* Tue 26 Jan is Republic Day, so post 7 moves to Wednesday.
+
+Posts 1–8 are written. Exam stress (8) was written with the first batch because
+it has to land before board exams begin.
+
+The detailed briefs below are still grouped by the original topic sets. Where a
+brief's pillar differs from the table above, the table wins: it matches the code.
 
 Timing notes: burnout opens the year as people return to work; exam stress
 lands before board exams start in February; the couples post sits near

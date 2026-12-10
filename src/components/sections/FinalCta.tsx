@@ -46,7 +46,7 @@ export function FinalCta() {
             </h2>
             <p className="mt-6 max-w-[46ch] text-lede text-forest/85">{closing.text}</p>
             <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-              <Button href={bookingCta.href} variant="ember" size="lg">
+              <Button href={bookingCta.href} variant="cta" size="lg">
                 {homeHero.cta}
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
