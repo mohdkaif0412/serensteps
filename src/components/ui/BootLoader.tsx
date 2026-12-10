@@ -26,7 +26,7 @@ import { site } from "@/lib/site";
  *   · Under `prefers-reduced-motion` the drawing is collapsed by the global
  *     floor in globals.css and the curtain leaves immediately.
  *
- * The geometry is the same sine construction as the logo mark and StepsPath —
+ * The geometry is the same sine construction as the logo mark —
  * one period per pair of faces.
  */
 

@@ -78,8 +78,3 @@ list is in `public/images/CREDITS.md`. To swap one, drop a new file in with the
 same name and update its alt text in `src/lib/images.ts`.
 
 `individual-journaling.jpg` was an AI-generated composite and has been replaced.
-
-## 4. Files you can delete
-
-- `public/videos/*.mp4`: no longer used on `/services`.
-- `src/components/sections/ServicesPreview.tsx`: unused since before this round.

@@ -60,13 +60,11 @@ the display name from `site.name` rather than hardcoding it.
   photos (blog covers per cluster in `public/images/covers/<cluster>.jpg`, the
   editorial-band room, the individual-counselling and assessments photos). Every licensed file is
   listed in `public/images/CREDITS.md`; add new ones there. Old picsum or empty
-  DB covers fall back to the cluster cover (`isLegacyStockCover`). The drawn
-  `AudienceScene` (`src/components/illustrations/Scenes.tsx`) is only a fallback
-  for an audience with no photo.
+  DB covers fall back to the cluster cover (`isLegacyStockCover`). An audience
+  with no photo falls back to a plain linen panel.
 - Reusable primitives live in `src/components/ui`: `Button`, `Container`, `Section`,
-  `Reveal` (scroll wrapper), `RevealText`/`RiseIn` (CSS entrance), `Logo`, `Tabs`,
-  `StepsPath` (the wave-of-faces journey motif), `WaveEdge`, `WaveMark`,
-  `Magnetic`, `Accordion`, plus the handcrafted layer: `HandUnderline`, `HandIcon`,
+  `Reveal` (scroll wrapper), `RevealText`/`RiseIn` (CSS entrance), `Logo`,
+  `WaveEdge`, `WaveMark`, `Accordion`, plus the handcrafted layer: `HandUnderline`, `HandIcon`,
   `Stone` (numbered pebble), `Botanical`, `PathDivider` (scroll-drawn path),
   `BreathingSun`, `Placeholder`. `.paper-note` (tape-topped card) and
   `.link-underline` (pen-stroke underline) live in `globals.css`. Component

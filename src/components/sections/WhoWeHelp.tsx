@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
-import { AudienceScene } from "@/components/illustrations/Scenes";
 import { HandIcon } from "@/components/ui/HandIcon";
 import { Botanical } from "@/components/ui/Botanical";
 import { Reveal } from "@/components/ui/Reveal";
@@ -160,7 +159,7 @@ export function WhoWeHelp({
                       className="h-full w-full shadow-lift"
                     />
                   ) : (
-                    <AudienceScene audienceKey={a.key} />
+                    <div className="h-full w-full rounded-[0.75rem] rounded-tr-[9rem] bg-linen shadow-lift sm:rounded-tr-[14rem]" />
                   )}
                 </div>
               ))}

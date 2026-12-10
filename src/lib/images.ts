@@ -17,11 +17,6 @@ export const img = {
     src: "/images/hero-conversation.jpg",
     alt: "A young woman sitting cross-legged with her eyes closed, breathing slowly in warm lamplight",
   },
-  /** The client's line illustration — on-brand as drawn, so never re-graded. */
-  hereForYou: {
-    src: "/images/here-for-you.png",
-    alt: "An illustration of two people talking on a sofa",
-  },
   welcome: {
     src: "/images/hero-sunrise-hills.jpg",
     alt: "Layers of misty hills and trees under a soft peach sunrise",

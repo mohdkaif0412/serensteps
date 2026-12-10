@@ -204,7 +204,7 @@ src/
   actions/             Server Actions (posts, faqs, testimonials, contact, auth)
   components/
     ui/                Primitives: Button, Container, Section, Reveal, RevealText,
-                       StepsPath, WaveEdge, WaveMark, Magnetic, …
+                       WaveEdge, WaveMark, …
     sections/          Page sections (Hero, WelcomeLetter, ApproachBand, …)
     layout/            Header, Footer
     admin/             Admin UI (forms, editor, sidebar)
@@ -267,9 +267,7 @@ A JS-driven reveal can't start until the bundle has downloaded and hydrated, whi
 Below the fold, `<Reveal>` still uses a scroll observer, because it genuinely needs one.
 
 Other notes:
-- `StepsPath` derives everything from the scroll `MotionValue` with `useTransform`, so **nothing re-renders while scrolling** — values go straight to the compositor. Faces crossfade between two `currentColor` copies (sage → mint), so brightening is pure opacity and no colour is hardcoded.
 - Route transitions are one CSS class applied by [`(site)/template.tsx`](src/app/(site)/template.tsx). Fill mode is `backwards`, so no transform lingers to create a containing block, and opacity starts at 0.3 so the page is LCP-eligible on the first frame.
-- `Magnetic` measures its box once on pointer-enter (not per frame), writes only `x`/`y`, ignores coarse pointers, and disables itself under reduced motion.
 - Ambient hero drift is desktop-only (`@media (min-width: 1024px)`) to keep low-end phones cheap.
 
 ### Measured

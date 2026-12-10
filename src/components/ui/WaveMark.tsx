@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  *
  * The lockup in `public/brand/` is a raster PNG, so it can't be drawn — this is
  * the same motif reconstructed as SVG geometry (identical sine construction to
- * StepsPath, laid horizontally) purely so it can be animated. The line traces
+ * the logo mark, laid horizontally) purely so it can be animated. The line traces
  * itself left to right, then each face wakes in turn.
  *
  * Decorative: `aria-hidden`, no text alternative, never load-bearing. Under
