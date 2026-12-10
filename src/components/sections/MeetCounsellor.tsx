@@ -8,7 +8,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { counsellorNote } from "@/lib/content/home";
 import { RCI_URL } from "@/lib/content/about";
-import { IntroVideo } from "@/components/ui/IntroVideo";
+// Intro video is switched off until the "Meet Ms. Isha" video exists (brief in
+// design-audit/PLACEHOLDERS.md). To restore: uncomment this import and the
+// <IntroVideo /> below, then set introVideo.src in src/lib/site.ts.
+// import { IntroVideo } from "@/components/ui/IntroVideo";
 import { site } from "@/lib/site";
 
 /**
@@ -51,7 +54,7 @@ export function MeetCounsellor() {
             <p className="mt-5 text-[0.95rem] text-muted">
               {person.displayName} · {person.jobTitle}
             </p>
-            <IntroVideo className="mt-10" />
+            {/* <IntroVideo className="mt-10" /> */}
           </Reveal>
 
           {/* Words */}
