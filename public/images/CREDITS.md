@@ -31,7 +31,7 @@ commercial use included, no attribution required):
 
 | File | Pexels photo |
 | --- | --- |
-| `hero-morning-path.jpg` | https://www.pexels.com/photo/sunlit-forest-path-in-autumn-morning-glow-40882777/ |
+| `hero-sunrise-hills.jpg` | https://www.pexels.com/photo/fog-in-the-mountains-at-sunset-17749286/ |
 
 The other photos in this folder were already part of the site before these
 were added.

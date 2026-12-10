@@ -23,8 +23,8 @@ export const img = {
     alt: "An illustration of two people talking on a sofa",
   },
   welcome: {
-    src: "/images/hero-morning-path.jpg",
-    alt: "A narrow footpath through autumn trees leading toward the low morning sun",
+    src: "/images/hero-sunrise-hills.jpg",
+    alt: "Layers of misty hills and trees under a soft peach sunrise",
   },
   teens: {
     src: "/images/service-teens.jpg",
