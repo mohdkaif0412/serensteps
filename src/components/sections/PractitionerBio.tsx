@@ -52,6 +52,9 @@ export function PractitionerBio() {
     ...(person.modalities.length
       ? [{ term: "Approaches", detail: person.modalities.join(", ") }]
       : []),
+    ...(site.languages.length
+      ? [{ term: "Languages", detail: site.languages.join(", ") }]
+      : []),
     {
       term: "Sessions",
       detail: site.location

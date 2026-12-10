@@ -1,12 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 
 /**
  * Subtle scroll parallax — hero imagery only; the rest of the site stays
@@ -23,7 +19,7 @@ export function Parallax({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -33,7 +29,9 @@ export function Parallax({
   return (
     <motion.div
       ref={ref}
-      style={reduceMotion ? undefined : { y }}
+      // A static 0 (not `undefined`) so the drift is actively cleared when the
+      // preference is applied just after hydration.
+      style={{ y: reduceMotion ? 0 : y }}
       className={className}
     >
       {children}

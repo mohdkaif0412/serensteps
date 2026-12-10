@@ -30,7 +30,11 @@ const PRACTICE_FACTS = {
     familyName: PLACEHOLDER,
     honorificPrefix: "Ms.",
     jobTitle: "Psychologist & Counsellor",
-    /** Comma-separated degrees, e.g. "M.A. Psychology, PG Diploma in Counselling". */
+    /**
+     * Comma-separated degrees, e.g. "M.A. Psychology, PG Diploma in Counselling".
+     * Shown on the About page, under her photo on the homepage, in bylines and
+     * as Person `hasCredential`.
+     */
     credentials: PLACEHOLDER,
     /**
      * Rehabilitation Council of India, Central Rehabilitation Register number.
@@ -42,7 +46,10 @@ const PRACTICE_FACTS = {
      * Psychologist". Shown beside the CRR number once confirmed.
      */
     registrationCategory: PLACEHOLDER,
-    /** Whole years in practice, e.g. "8". */
+    /**
+     * Whole years in practice, e.g. "8". Shown on the About page and the
+     * homepage, and stated in the Person `description`.
+     */
     yearsOfExperience: PLACEHOLDER,
     /** Universities, comma-separated — becomes `alumniOf`. */
     alumniOf: PLACEHOLDER,

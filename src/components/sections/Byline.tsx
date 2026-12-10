@@ -56,7 +56,7 @@ export function Byline({
       {person?.photo && (
         <Image
           src="/images/isha-avatar.jpg"
-          alt=""
+          alt={`Portrait of ${person.displayName}`}
           width={48}
           height={48}
           className="size-12 shrink-0 rounded-full object-cover ring-2 ring-paper"

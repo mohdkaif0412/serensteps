@@ -10,7 +10,7 @@ import { PathDivider } from "@/components/ui/PathDivider";
 import { CredentialsStrip } from "@/components/sections/CredentialsStrip";
 import { EditorialBand } from "@/components/sections/EditorialBand";
 import { SessionFormats } from "@/components/sections/SessionFormats";
-import { GoogleReviews } from "@/components/sections/GoogleReviews";
+// import { GoogleReviews } from "@/components/sections/GoogleReviews";
 import { approach, audiences, whoWeHelp } from "@/lib/content/home";
 import { servicesIndexCopy, REFLECTIVE_PATH } from "@/lib/content/services";
 import { getLatestPosts, getPublishedTestimonials } from "@/lib/queries";
@@ -49,7 +49,7 @@ export default async function Home() {
   //   paper "who we walk alongside" tabs  → forest-deep full-bleed room
   //   linen approach path (sticky steps)  → paper counsellor + video
   //   linen fees menu                     → forest first-session question
-  //   paper Google reviews (once linked)  → paper journal → dawn CTA
+  //   (linen Google reviews, once live)   → paper journal → dawn CTA
   return (
     <>
       <Hero />
@@ -79,7 +79,9 @@ export default async function Home() {
       ) : (
         <FirstSessionNote />
       )}
-      <GoogleReviews />
+      {/* Reviews band is switched off until the Google profile has reviews.
+          To restore: uncomment this and the GoogleReviews import above. */}
+      {/* <GoogleReviews /> */}
       <LatestPosts posts={latest} />
       <FinalCta />
     </>

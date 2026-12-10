@@ -14,16 +14,21 @@ import { site } from "@/lib/site";
  * rich results, and a quote lifted from Google is one edit away from being
  * misleading. The reviews stay where clients wrote them.
  *
- * Renders nothing until `socials.googleBusinessProfile` (or the review link) is
- * set in src/lib/site.ts — a button to nowhere would be worse than no band.
+ * "Read reviews" goes to `socials.googleBusinessProfile` once it's set in
+ * src/lib/site.ts. Until then it falls back to the Google Maps result for the
+ * practice's exact name and address (`site.mapLinkUrl`), which opens the same
+ * listing and its reviews. That fallback is deliberately not used for schema
+ * `sameAs`, which takes only the real profile URL. "Leave a review" appears
+ * only once the GBP review short link is set: a guessed link would be worse
+ * than none.
  */
 export function GoogleReviews() {
-  const readUrl = site.socials.googleBusinessProfile;
+  const readUrl = site.socials.googleBusinessProfile || site.mapLinkUrl;
   const writeUrl = site.socials.googleReviewUrl;
   if (!readUrl && !writeUrl) return null;
 
   return (
-    <section aria-labelledby="reviews-heading" className="bg-paper py-20 sm:py-24">
+    <section aria-labelledby="reviews-heading" className="bg-linen py-20 sm:py-24">
       <Container>
         <Reveal className="mx-auto max-w-3xl text-center">
           <Eyebrow className="justify-center">{reviewsCopy.eyebrow}</Eyebrow>

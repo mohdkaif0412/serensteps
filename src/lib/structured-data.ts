@@ -297,6 +297,12 @@ function personNode(): Json | undefined {
     familyName: person.familyName,
     honorificPrefix: person.honorificPrefix,
     jobTitle: person.jobTitle,
+    // Schema.org has no "years of experience" property on Person, so it's
+    // stated in the description, the way it reads on the About page. Left out
+    // until `yearsOfExperience` is confirmed in site.ts.
+    description: person.yearsOfExperience
+      ? `${person.displayName} is a ${person.jobTitle.toLowerCase()} and the founder of ${site.name}, with ${person.yearsOfExperience} years in practice.`
+      : undefined,
     url: `${site.url}/about`,
     image: person.photo ? `${site.url}${person.photo}` : undefined,
     worksFor: { "@id": ORG_ID },

@@ -24,7 +24,32 @@ export const credentialsStrip = {
     : "Online & by phone",
 } as const;
 
-/** The Google reviews band. Renders only once a GBP link is configured. */
+/**
+ * The short line under her portrait in "Meet your counsellor" on the homepage:
+ * qualifications · years · languages. Each part appears only once its fact is
+ * set in src/lib/site.ts, and the whole line is "" until at least one is.
+ */
+export const practitionerSummary = {
+  line: [
+    person?.credentials.join(", "),
+    person?.yearsOfExperience ? `${person.yearsOfExperience}+ years in practice` : "",
+    site.languages.length ? `Sessions in ${listJoin(site.languages)}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · "),
+  registrationLabel: "Registration",
+  registration: person?.registration
+    ? `Rehabilitation Council of India, CRR No. ${person.registration}`
+    : "",
+  verify: "Verify on the RCI website",
+} as const;
+
+/**
+ * The Google reviews band. Its "Read reviews" button goes to the Google
+ * Business Profile once `socials.googleBusinessProfile` is set, and until then
+ * to the Google Maps result for the practice's exact name and address, which
+ * opens the same listing.
+ */
 export const reviewsCopy = {
   eyebrow: "Reviews",
   heading: "Read what clients say, in their own words",

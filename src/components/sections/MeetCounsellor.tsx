@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { counsellorNote } from "@/lib/content/home";
 import { RCI_URL } from "@/lib/content/about";
+import { practitionerSummary } from "@/lib/content/trust";
 // Intro video is switched off until the "Meet Ms. Isha" video exists (brief in
 // design-audit/PLACEHOLDERS.md). To restore: uncomment this import and the
 // <IntroVideo /> below, then set introVideo.src in src/lib/site.ts.
@@ -54,6 +55,33 @@ export function MeetCounsellor() {
             <p className="mt-5 text-[0.95rem] text-muted">
               {person.displayName} · {person.jobTitle}
             </p>
+            {/* Qualifications · years · languages — each part only once it's
+                confirmed in site.ts — then the registration anyone can check. */}
+            {practitionerSummary.line && (
+              <p className="mt-2 max-w-[48ch] text-[1.02rem] leading-relaxed text-forest">
+                {practitionerSummary.line}
+              </p>
+            )}
+            {practitionerSummary.registration && (
+              <div className="mt-6 max-w-[48ch] border-t border-forest/10 pt-5">
+                <p className="text-[0.9rem] font-semibold text-mint-deep">
+                  {practitionerSummary.registrationLabel}
+                </p>
+                <p className="mt-1 text-[1.02rem] leading-relaxed text-forest">
+                  {practitionerSummary.registration}
+                </p>
+                <a
+                  href={RCI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-1 flex w-fit items-center gap-1.5 text-[0.95rem] text-muted"
+                >
+                  <span className="link-underline">{practitionerSummary.verify}</span>
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
+            )}
             {/* <IntroVideo className="mt-10" /> */}
           </Reveal>
 
@@ -91,25 +119,8 @@ export function MeetCounsellor() {
             </Reveal>
 
             <Reveal delay={0.12}>
-              <dl className="mt-12 grid gap-6 border-t border-forest/10 pt-8 sm:grid-cols-2">
-                {person.registration && (
-                  <div>
-                    <dt className="text-[0.9rem] font-semibold text-mint-deep">Registration</dt>
-                    <dd className="mt-1 text-[1.02rem] leading-relaxed text-forest">
-                      Rehabilitation Council of India, CRR No. {person.registration}
-                      <a
-                        href={RCI_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group mt-1 flex w-fit items-center gap-1.5 text-[0.95rem] text-muted"
-                      >
-                        <span className="link-underline">Verify on the RCI website</span>
-                        <ExternalLink className="size-3.5" aria-hidden="true" />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
-                    </dd>
-                  </div>
-                )}
+              {/* Registration sits under the portrait, beside her other credentials. */}
+              <dl className="mt-12 border-t border-forest/10 pt-8">
                 <div>
                   <dt className="text-[0.9rem] font-semibold text-mint-deep">Sessions</dt>
                   <dd className="mt-1 text-[1.02rem] leading-relaxed text-forest">

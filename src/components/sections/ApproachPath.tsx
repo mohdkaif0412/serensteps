@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
@@ -48,7 +48,7 @@ export function ApproachPath({
   link: string;
 }) {
   const track = useRef<HTMLOListElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: track,
     offset: ["start 0.75", "end 0.55"],

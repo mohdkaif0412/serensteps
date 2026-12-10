@@ -807,4 +807,11 @@ html[data-booted] .boot {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  /* <Reveal> is server-rendered in its "hidden" pose (the server can't know
+     the preference). Show it in place from the first paint, not only once the
+     bundle hydrates. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

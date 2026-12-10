@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 
 type RevealProps = {
   children: ReactNode;
@@ -47,14 +48,17 @@ export function Reveal({
   id,
   motion: kind = "settle",
 }: RevealProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const cappedDelay = Math.min(delay, MAX_DELAY);
 
   const variants: Variants = reduceMotion
     ? {
-        // No transform, no transition — always fully visible.
-        hidden: { opacity: 1 },
-        visible: { opacity: 1, transition: { duration: 0 } },
+        // No transform, no transition — always fully visible. `y` and `rotate`
+        // are reset explicitly: the server renders the motion variant (it can't
+        // know the preference), and a variant that only names opacity would
+        // leave that offset and tilt in place after hydration.
+        hidden: { opacity: 1, y: 0, rotate: 0 },
+        visible: { opacity: 1, y: 0, rotate: 0, transition: { duration: 0 } },
       }
     : {
         // Start *nearly* opaque (0.001) rather than fully transparent so a
@@ -90,12 +94,14 @@ export function Reveal({
       variants={variants}
       initial="hidden"
       whileInView="visible"
-      // Fire early: as soon as ~10% is visible, and 10% *before* the element
-      // reaches the bottom of the viewport (negative bottom margin). Reliable
-      // for anchor jumps and fast scrolls alike. `once` keeps it from replaying;
-      // whileInView (vs. a manual observer) guarantees no permanently-hidden
-      // state — the element always resolves to `visible`.
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px -10% 0px" }}
+      // Fire early: the observed area extends 20% of a viewport *below* the
+      // screen (a positive bottom margin), and any pixel inside it counts, so
+      // an element starts settling just before it scrolls into view and is
+      // readable on arrival. (It used to be -10%, which shrinks the area
+      // instead: content stayed blank until it was well up the screen.)
+      // `once` keeps it from replaying; whileInView guarantees no
+      // permanently-hidden state — the element always resolves to `visible`.
+      viewport={{ once: true, amount: 0, margin: "0px 0px 20% 0px" }}
     >
       {children}
     </MotionTag>
