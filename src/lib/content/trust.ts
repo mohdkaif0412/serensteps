@@ -39,7 +39,9 @@ export const practitionerSummary = {
     .join(" · "),
   registrationLabel: "Registration",
   registration: person?.registration
-    ? `Rehabilitation Council of India, CRR No. ${person.registration}`
+    ? [`Rehabilitation Council of India, CRR No. ${person.registration}`, person.registrationCategory]
+        .filter(Boolean)
+        .join(" — ")
     : "",
   verify: "Verify on the RCI website",
 } as const;

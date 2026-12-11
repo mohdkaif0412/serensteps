@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
 import { Placeholder } from "@/components/ui/Placeholder";
@@ -7,8 +7,8 @@ import { Botanical } from "@/components/ui/Botanical";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { counsellorNote } from "@/lib/content/home";
-import { RCI_URL } from "@/lib/content/about";
 import { practitionerSummary } from "@/lib/content/trust";
+import { PractitionerRegistration } from "@/components/sections/PractitionerRegistration";
 // Intro video is switched off until the "Meet Ms. Isha" video exists (brief in
 // design-audit/PLACEHOLDERS.md). To restore: uncomment this import and the
 // <IntroVideo /> below, then set introVideo.src in src/lib/site.ts.
@@ -62,26 +62,7 @@ export function MeetCounsellor() {
                 {practitionerSummary.line}
               </p>
             )}
-            {practitionerSummary.registration && (
-              <div className="mt-6 max-w-[48ch] border-t border-forest/10 pt-5">
-                <p className="text-[0.9rem] font-semibold text-mint-deep">
-                  {practitionerSummary.registrationLabel}
-                </p>
-                <p className="mt-1 text-[1.02rem] leading-relaxed text-forest">
-                  {practitionerSummary.registration}
-                </p>
-                <a
-                  href={RCI_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group mt-1 flex w-fit items-center gap-1.5 text-[0.95rem] text-muted"
-                >
-                  <span className="link-underline">{practitionerSummary.verify}</span>
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </div>
-            )}
+            <PractitionerRegistration />
             {/* <IntroVideo className="mt-10" /> */}
           </Reveal>
 

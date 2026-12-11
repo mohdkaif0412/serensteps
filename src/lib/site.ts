@@ -15,7 +15,7 @@
  * ─── Practice facts: the single place to fill in real data ──────────────────
  *
  * Confirmed by the owner on 10 Dec 2026: the postal address, and that the
- * practice is run by its founder, Ms. Isha, a psychologist & counsellor.
+ * practice is run by its founder, Ms. Isha, a psychologist counsellor.
  *
  * Search the repo for `PLACEHOLDER` to find every value still needed. Keep the
  * address byte-for-byte identical to the Google Business Profile listing.
@@ -29,7 +29,7 @@ const PRACTICE_FACTS = {
     /** Her surname, as on the RCI register. Shown in Person schema as familyName. */
     familyName: PLACEHOLDER,
     honorificPrefix: "Ms.",
-    jobTitle: "Psychologist & Counsellor",
+    jobTitle: "Psychologist Counsellor",
     /**
      * Comma-separated degrees, e.g. "M.A. Psychology, PG Diploma in Counselling".
      * Shown on the About page, under her photo on the homepage, in bylines and
@@ -100,8 +100,11 @@ const PRACTICE_FACTS = {
     { name: "Mohali", type: "City", within: "Punjab" },
     { name: "Panchkula", type: "City", within: "Haryana" },
   ],
-  /** City + state used in titles and descriptions. */
-  serviceArea: "Zirakpur, Punjab",
+  /**
+   * The area named in titles and descriptions. The practice is in Zirakpur
+   * (see `address`), but the site presents it as serving the whole tricity.
+   */
+  serviceArea: "the Chandigarh tricity",
   /** "Day-Day HH:MM-HH:MM", comma-separated, e.g. "Mo-Fr 10:00-18:00, Sa 10:00-14:00". */
   openingHours: PLACEHOLDER,
   /** Schema.org priceRange, e.g. "₹1000-₹2500". */
@@ -349,6 +352,11 @@ export const site = {
   location,
   openingHours,
   serviceArea,
+  /**
+   * How copy names where in-person sessions happen ("in person in the
+   * tricity"). The postal address, map and NAP keep the real locality.
+   */
+  areaLabel: "the tricity",
   /** Schema.org priceRange, e.g. "₹₹". Omitted from JSON-LD when blank. */
   priceRange: fact(process.env.NEXT_PUBLIC_PRICE_RANGE, PRACTICE_FACTS.priceRange),
   editorial: PRACTICE_FACTS.editorial,

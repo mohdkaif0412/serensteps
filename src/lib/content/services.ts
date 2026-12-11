@@ -52,10 +52,10 @@ export const services: Service[] = [
     slug: "children-teens",
     title: "Children & Teens",
     breadcrumb: "Child & teen counselling",
-    heading: { lead: "Child psychologist & teen counselling", accent: "in Zirakpur and online" },
-    metaTitle: "Child Psychologist in Zirakpur & Online",
+    heading: { lead: "Child psychologist & teen counselling", accent: "in the tricity and online" },
+    metaTitle: "Child Psychologist in the Tricity & Online",
     metaDescription:
-      "Child and teen counselling, developmental assessment and career testing with an RCI-registered psychologist in Dhakoli, Zirakpur, or online across India.",
+      "Child and teen counselling, developmental assessment and career testing with an RCI-registered psychologist in the Chandigarh tricity, or online across India.",
     audience: "Children & Teens",
     intro:
       "We support children and adolescents in building emotional resilience, confidence, and healthy relationships, while helping them navigate the challenges of growing up. We provide a safe, compassionate, and non-judgmental space where young people can express themselves, understand their emotions, and develop practical coping skills.",
@@ -150,10 +150,10 @@ export const services: Service[] = [
     slug: "couples-families",
     title: "Couples & Family",
     breadcrumb: "Couples & family counselling",
-    heading: { lead: "Couples & family counselling", accent: "in Zirakpur and online" },
-    metaTitle: "Couples Counselling in Zirakpur & Online",
+    heading: { lead: "Couples & family counselling", accent: "in the tricity and online" },
+    metaTitle: "Couples Counselling in the Tricity & Online",
     metaDescription:
-      "Couples and family counselling in Dhakoli, Zirakpur, or online: for conflict, communication, trust, in-law tension and parenting stress. Free intro call.",
+      "Couples and family counselling in the Chandigarh tricity, or online: for conflict, communication, trust, in-law tension and parenting stress. Free intro call.",
     audience: "Couples & Families",
     intro:
       "Strong relationships are built on trust, understanding, and meaningful communication — but every family and couple experiences challenges along the way. We provide a safe, compassionate, and non-judgmental space where couples and families can work through conflicts, strengthen emotional connections, and build healthier relationships. Whether you're facing communication difficulties, recurring conflicts, parenting challenges, major life transitions, or the impact of past emotional wounds, our goal is to help every family member feel heard, respected, and supported.",
@@ -238,12 +238,12 @@ export const serviceJourney: JourneyStep[] = [
  * section below them — never presented as a kind of therapy.
  */
 export const servicesIndexCopy = {
-  metaTitle: "Counselling & Assessment Services in Zirakpur",
+  metaTitle: "Counselling & Assessment Services in the Tricity",
   metaDescription:
-    "Counselling and psychological assessment for children, teens, adults, couples and families, online and in Zirakpur, Punjab. Fees, formats and how to begin.",
+    "Counselling and psychological assessment for children, teens, adults, couples and families, online and in the Chandigarh tricity. Fees, formats and how to begin.",
   eyebrow: "Counselling & assessment services",
   intro:
-    "Counselling and psychological assessment for children and teens, individuals, and couples and families — online, by phone, or in person in Zirakpur. Choose the page that fits who the support is for.",
+    "Counselling and psychological assessment for children and teens, individuals, and couples and families — online, by phone, or in person in the tricity. Choose the page that fits who the support is for.",
   clinical: {
     eyebrow: "Counselling & psychological assessment",
     lede: "Evidence-based counselling and testing, shaped around who is in the room. Each page explains what we work on, how sessions run, and common questions.",

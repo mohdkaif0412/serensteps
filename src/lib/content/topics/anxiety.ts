@@ -2,13 +2,13 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "anxiety",
-  metaTitle: "Anxiety Counselling in Zirakpur & Online",
+  metaTitle: "Anxiety Counselling in the Tricity & Online",
   metaDescription:
-    "Counselling for anxiety, constant worry and panic in Zirakpur, or online and by phone across India. Understand what drives it and learn to feel steadier.",
+    "Counselling for anxiety, constant worry and panic in the tricity, or online and by phone across India. Understand what drives it and learn to feel steadier.",
   eyebrow: "Anxiety counselling",
-  h1: "Anxiety counselling in Zirakpur and online",
+  h1: "Anxiety counselling in the tricity and online",
   summary:
-    "Anxiety is your mind and body bracing for a threat, even when none is in front of you. Counselling at Serene Steps gives you a calm, confidential space to understand what keeps the alarm going and to build ways of coping, in person in Zirakpur or online by video or phone.",
+    "Anxiety is your mind and body bracing for a threat, even when none is in front of you. Counselling at Serene Steps gives you a calm, confidential space to understand what keeps the alarm going and to build ways of coping, in person in the tricity or online by video or phone.",
   label: "Anxiety",
   sections: [
     {
@@ -105,7 +105,7 @@ export const topic: Topic = {
     {
       question: "Does online counselling work for anxiety?",
       answer:
-        "The WHO notes that psychological treatments for anxiety can be provided in person or online. Many people find it easier to start from home, especially when anxiety makes travelling hard. Serene Steps offers sessions in Zirakpur, by video call, and by phone or WhatsApp call, so you can choose what feels manageable.",
+        "The WHO notes that psychological treatments for anxiety can be provided in person or online. Many people find it easier to start from home, especially when anxiety makes travelling hard. Serene Steps offers sessions in the tricity, by video call, and by phone or WhatsApp call, so you can choose what feels manageable.",
     },
     {
       question: "How many sessions will I need for anxiety?",

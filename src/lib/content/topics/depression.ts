@@ -2,14 +2,14 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "depression",
-  metaTitle: "Depression Counselling in Zirakpur & Online",
+  metaTitle: "Depression Counselling in the Tricity & Online",
   metaDescription:
-    "Confidential counselling for depression and low mood, in person in Zirakpur or online across India. Learn the signs, how it's treated and when to get help.",
+    "Confidential counselling for depression and low mood, in person in the tricity or online across India. Learn the signs, how it's treated and when to get help.",
   eyebrow: "Depression counselling",
-  h1: "Depression counselling in Zirakpur and online",
+  h1: "Depression counselling in the tricity and online",
   label: "Depression",
   summary:
-    "Depression is more than a bad week: a low, empty or irritable mood, or a loss of interest in things, that lasts most of the day, nearly every day, for two weeks or more. It is common and treatable. At Serene Steps you can talk it through in person in Zirakpur, by video or by phone.",
+    "Depression is more than a bad week: a low, empty or irritable mood, or a loss of interest in things, that lasts most of the day, nearly every day, for two weeks or more. It is common and treatable. At Serene Steps you can talk it through in person in the tricity, by video or by phone.",
   sections: [
     {
       heading: "What is depression?",
@@ -76,7 +76,7 @@ export const topic: Topic = {
     {
       heading: "How does counselling at Serene Steps help with depression?",
       answer:
-        "Counselling gives you a steady, confidential space to understand what keeps the low mood going and to rebuild, one small step at a time. At Serene Steps you work with an RCI-registered psychologist, in person in Zirakpur, by video call or by phone, and you review progress together as you go.",
+        "Counselling gives you a steady, confidential space to understand what keeps the low mood going and to rebuild, one small step at a time. At Serene Steps you work with an RCI-registered psychologist, in person in the tricity, by video call or by phone, and you review progress together as you go.",
       bullets: [
         "A first session to understand what has been happening, sharing only what you're ready to",
         "Talking through which evidence-based approach suits you",
@@ -122,7 +122,7 @@ export const topic: Topic = {
     {
       question: "Does online counselling work for depression?",
       answer:
-        "Research suggests it can. A 2024 review in the Canadian Medical Association Journal pooled 54 randomised trials, 14 of them on depressive symptoms, and found little to no difference between therapist-guided remote and in-person CBT. What matters most is having a private space and feeling comfortable. If online doesn't suit you, sessions are also available in person in Zirakpur.",
+        "Research suggests it can. A 2024 review in the Canadian Medical Association Journal pooled 54 randomised trials, 14 of them on depressive symptoms, and found little to no difference between therapist-guided remote and in-person CBT. What matters most is having a private space and feeling comfortable. If online doesn't suit you, sessions are also available in person in the tricity.",
     },
     {
       question: "How many counselling sessions will I need for depression?",

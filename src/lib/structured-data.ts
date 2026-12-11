@@ -165,7 +165,7 @@ function serviceChannels(): Json[] {
       ? [
           compact({
             "@type": "ServiceChannel",
-            name: `${MODE_LABELS.IN_PERSON}, ${site.location.locality}`,
+            name: `${MODE_LABELS.IN_PERSON}, Chandigarh tricity`,
             serviceLocation: compact({
               "@type": "Place",
               name: site.name,

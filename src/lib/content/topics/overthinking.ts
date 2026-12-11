@@ -2,13 +2,13 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "overthinking",
-  metaTitle: "Overthinking Counselling in Zirakpur & Online",
+  metaTitle: "Overthinking Counselling in the Tricity & Online",
   metaDescription:
-    "Counselling for overthinking and constant worry in Zirakpur, or online across India. Learn why your mind loops, and practical ways to step out of it.",
+    "Counselling for overthinking and constant worry in the tricity, or online across India. Learn why your mind loops, and practical ways to step out of it.",
   eyebrow: "Overthinking counselling",
-  h1: "Counselling for overthinking in Zirakpur and online",
+  h1: "Counselling for overthinking in the tricity and online",
   summary:
-    "Overthinking is going over the same thoughts again and again without reaching a decision or feeling better. Counselling at Serene Steps helps you notice the loop sooner, understand what it's trying to protect you from, and find your way out of it, in person in Zirakpur or online across India.",
+    "Overthinking is going over the same thoughts again and again without reaching a decision or feeling better. Counselling at Serene Steps helps you notice the loop sooner, understand what it's trying to protect you from, and find your way out of it, in person in the tricity or online across India.",
   label: "Overthinking",
   sections: [
     {
@@ -120,7 +120,7 @@ export const topic: Topic = {
     {
       question: "Can I have counselling for overthinking online?",
       answer:
-        "Yes. Sessions are available by video call or by phone or WhatsApp call, so you can attend from anywhere in India, or in person at our practice in Zirakpur. You can start with a free 15-minute intro call to see whether it feels right, then send a booking request when you're ready.",
+        "Yes. Sessions are available by video call or by phone or WhatsApp call, so you can attend from anywhere in India, or in person at our practice in the tricity. You can start with a free 15-minute intro call to see whether it feels right, then send a booking request when you're ready.",
     },
   ],
   sources: [

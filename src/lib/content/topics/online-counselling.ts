@@ -17,7 +17,7 @@ export const topic: Topic = {
         "Online counselling is the same confidential, one-to-one counselling you would have in a room, held over a live video call or a phone call instead. You talk with your counsellor in real time, at a booked time, from a private place of your choosing. It isn't a chatbot, an app or a recorded course.",
       body: [
         "At Serene Steps, a private video link is sent to you before an online session. Phone sessions are a call to the number you give us, at your chosen time, by regular phone or WhatsApp.",
-        "It helps if you live outside Zirakpur, travel for work or simply open up more easily at home. Access matters: India's National Mental Health Survey, run by NIMHANS for the Health Ministry, estimated that nearly 150 million Indians need mental health care, while fewer than 30 million are seeking it.",
+        "It helps if you live outside the tricity, travel for work or simply open up more easily at home. Access matters: India's National Mental Health Survey, run by NIMHANS for the Health Ministry, estimated that nearly 150 million Indians need mental health care, while fewer than 30 million are seeking it.",
       ],
     },
     {
@@ -32,7 +32,7 @@ export const topic: Topic = {
     {
       heading: "Online, phone or in person: which should I choose?",
       answer:
-        "Choose the format you'll find easiest to keep up and most comfortable to speak openly in. Video keeps the face-to-face connection without travel. Phone suits a weak connection, or days when being on camera feels hard. In person in Zirakpur suits anyone who wants a separate space away from home. You can change later.",
+        "Choose the format you'll find easiest to keep up and most comfortable to speak openly in. Video keeps the face-to-face connection without travel. Phone suits a weak connection, or days when being on camera feels hard. In person in the tricity suits anyone who wants a separate space away from home. You can change later.",
       table: {
         caption: "Session formats at Serene Steps",
         columns: ["", "Video call", "Phone or WhatsApp call", "In person"],
@@ -110,7 +110,7 @@ export const topic: Topic = {
     {
       question: "Can I have online counselling from anywhere in India?",
       answer:
-        "Yes. Video and phone sessions mean you can attend from anywhere in India, as long as you have a private space and a reliable connection. It's a practical option if there's no counsellor nearby or you travel for work. If you're ever near Zirakpur, you can also switch to in-person sessions.",
+        "Yes. Video and phone sessions mean you can attend from anywhere in India, as long as you have a private space and a reliable connection. It's a practical option if there's no counsellor nearby or you travel for work. If you're ever in the tricity, you can also switch to in-person sessions.",
     },
     {
       question: "Is online counselling suitable for children and teenagers?",

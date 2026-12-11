@@ -1,12 +1,11 @@
-import { ExternalLink } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Photo } from "@/components/ui/Photo";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { Botanical } from "@/components/ui/Botanical";
-import { HandIcon } from "@/components/ui/HandIcon";
-import { practitionerBio, RCI_URL } from "@/lib/content/about";
+import { practitionerBio } from "@/lib/content/about";
+import { PractitionerRegistration } from "@/components/sections/PractitionerRegistration";
 import { site } from "@/lib/site";
 
 /**
@@ -26,20 +25,8 @@ export function PractitionerBio() {
   const person = site.practitioner;
   if (!person) return null;
 
+  // Registration isn't a row here: it sits under the portrait, as on the homepage.
   const facts: { term: string; detail: string }[] = [
-    ...(person.registration
-      ? [
-          {
-            term: "Registration",
-            detail: [
-              `Rehabilitation Council of India (RCI), CRR No. ${person.registration}`,
-              person.registrationCategory,
-            ]
-              .filter(Boolean)
-              .join(" — "),
-          },
-        ]
-      : []),
     ...(person.credentials.length
       ? [{ term: "Qualifications", detail: person.credentials.join(", ") }]
       : []),
@@ -93,6 +80,7 @@ export function PractitionerBio() {
             <p className="mt-5 text-[0.95rem] text-muted">
               {person.displayName} · {person.jobTitle}
             </p>
+            <PractitionerRegistration />
           </Reveal>
 
           <div className="lg:col-span-6 lg:col-start-7 lg:pt-8">
@@ -132,26 +120,6 @@ export function PractitionerBio() {
               </dl>
             </Reveal>
 
-            {person.registration && (
-              <Reveal motion="unfold" delay={0.12} className="mt-10">
-                <div className="paper-note max-w-md -rotate-[1deg] rounded-[0.35rem] px-6 pb-6 pt-8">
-                  <p className="flex items-start gap-3 text-[1.02rem] leading-relaxed text-forest">
-                    <HandIcon name="check" className="mt-0.5 size-5 text-ember" />
-                    <span>{practitionerBio.verifyNote}</span>
-                  </p>
-                  <a
-                    href={RCI_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group mt-3 ml-8 inline-flex min-h-11 items-center gap-1.5 font-semibold text-ember"
-                  >
-                    <span className="link-underline">rehabcouncil.nic.in</span>
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </div>
-              </Reveal>
-            )}
           </div>
         </div>
       </Container>

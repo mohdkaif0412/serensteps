@@ -2,14 +2,14 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "grief",
-  metaTitle: "Grief Counselling in Zirakpur & Online",
+  metaTitle: "Grief Counselling in the Tricity & Online",
   metaDescription:
-    "Compassionate grief and bereavement counselling in Zirakpur and online across India. Understand grief, when it may need support, and how counselling helps.",
+    "Compassionate grief and bereavement counselling in the tricity and online across India. Understand grief, when it may need support, and how counselling helps.",
   eyebrow: "Grief counselling",
-  h1: "Grief counselling in Zirakpur and online",
+  h1: "Grief counselling in the tricity and online",
   label: "Grief",
   summary:
-    "Grief is the natural response to losing someone or something that mattered, and there's no right way or timetable for it. Grief counselling gives you a calm, confidential space to talk about the loss, make sense of what you're feeling and find ways to carry it, in person in Zirakpur, by video or by phone.",
+    "Grief is the natural response to losing someone or something that mattered, and there's no right way or timetable for it. Grief counselling gives you a calm, confidential space to talk about the loss, make sense of what you're feeling and find ways to carry it, in person in the tricity, by video or by phone.",
   sections: [
     {
       heading: "What is grief?",
@@ -52,7 +52,7 @@ export const topic: Topic = {
     {
       heading: "How does grief counselling at Serene Steps help?",
       answer:
-        "Grief counselling won't rush you or try to make the loss smaller. It gives you a regular, confidential place to talk about the person or what you've lost, say what feels hard to say at home, and find steadier ways to carry it. Sessions are with an RCI-registered psychologist, in person in Zirakpur, by video or by phone.",
+        "Grief counselling won't rush you or try to make the loss smaller. It gives you a regular, confidential place to talk about the person or what you've lost, say what feels hard to say at home, and find steadier ways to carry it. Sessions are with an RCI-registered psychologist, in person in the tricity, by video or by phone.",
       bullets: [
         "Space to talk about the person and the loss, as much or as little as you want",
         "Making sense of feelings that seem to clash, such as anger, guilt and numbness",
@@ -107,7 +107,7 @@ export const topic: Topic = {
     {
       question: "Does online grief counselling help?",
       answer:
-        "For many people, yes. Talking from home can make it easier to start, especially when you're exhausted or don't feel ready to go out. You'll need a quiet, private space where you won't be overheard. If you'd rather be in the same room as someone, sessions are also available in person in Zirakpur, and you can switch between the two.",
+        "For many people, yes. Talking from home can make it easier to start, especially when you're exhausted or don't feel ready to go out. You'll need a quiet, private space where you won't be overheard. If you'd rather be in the same room as someone, sessions are also available in person in the tricity, and you can switch between the two.",
     },
   ],
   sources: [

@@ -2,8 +2,8 @@ import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
   slug: "when-to-see-a-child-counsellor",
-  title: "When to see a child counsellor: a guide for parents in Zirakpur",
-  seoTitle: "When to See a Child Counsellor in Zirakpur",
+  title: "When to see a child counsellor: a guide for parents in the tricity",
+  seoTitle: "When to See a Child Counsellor in the Tricity",
   excerpt:
     "Signs worth attention at each age, what a first session with a child looks like, what stays private, and how to tell your child they're seeing someone.",
   cluster: "parenting-teens",
@@ -76,7 +76,7 @@ export const entry: JournalEntry = {
 <li><strong>Joint families:</strong> grandparents, uncles and aunts often have strong views on discipline and on "outsiders" helping. A counsellor's work is with your child and you; who else is told is your choice.</li>
 <li><strong>Screens:</strong> phones and gaming can be a symptom as well as a cause. A child who escapes into a screen may be avoiding something harder. Fights over screen time are worth looking beneath.</li>
 </ul>
-<p>Our page on <a href="/services/children-teens">child and teen counselling in Zirakpur and online</a> describes the counselling and developmental screening offered at Serene Steps.</p>
+<p>Our page on <a href="/services/children-teens">child and teen counselling in the tricity and online</a> describes the counselling and developmental screening offered at Serene Steps.</p>
 <h2>Where to go from here</h2>
 <p>If something about your child has been worrying you for a while, trust that instinct enough to ask. Serene Steps offers a free 15-minute intro call where you can describe what you're seeing and ask questions. Requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha, and nothing is set until she confirms it with you.</p>
 `,

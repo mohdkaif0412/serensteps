@@ -13,7 +13,7 @@ import { homeHero } from "@/lib/content/home";
 import { bookingCta, site } from "@/lib/site";
 
 const heroHeading = site.location
-  ? `Counselling & therapy in ${site.location.locality} and online`
+  ? `Counselling & therapy in ${site.areaLabel} and online`
   : "Counselling & therapy, in person and online";
 
 /** The path, in the hero's 1440×900 space: from the lower left, past the copy,

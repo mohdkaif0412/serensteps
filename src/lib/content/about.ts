@@ -86,7 +86,6 @@ export const practitionerBio = {
         "Sessions are confidential and unhurried. You set the pace, and the work follows the six values further down this page — beginning with safety, and ending with a proper close.",
       ]
     : [],
-  verifyNote: "Anyone can check an RCI registration on the Council's website:",
 } as const;
 
 /* ── Page furniture for /about ─────────────────────────────────────── */

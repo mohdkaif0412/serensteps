@@ -13,12 +13,12 @@ export const topic: Topic = {
   slug: "career-assessment",
   metaTitle: "Career Counselling & Psychometric Assessment",
   metaDescription:
-    "Career counselling with psychometric tests for students and adults: aptitude, interests, personality, a written report and 1:1 session. Zirakpur or online.",
+    "Career counselling with psychometric tests for students and adults: aptitude, interests, personality, a written report and 1:1 session. In the tricity or online.",
   eyebrow: "Career counselling & assessment",
-  h1: "Career counselling & psychometric assessment in Zirakpur and online",
+  h1: "Career counselling & psychometric assessment in the tricity and online",
   label: "Career assessment",
   summary:
-    "Career counselling with psychometric assessment helps a student or adult understand their aptitudes, interests and personality, then turn that understanding into realistic next steps. You take standardised tests, receive a written career report, and talk it through one-to-one, so the results become a personalised roadmap rather than a label. Sessions are online or in person in Zirakpur.",
+    "Career counselling with psychometric assessment helps a student or adult understand their aptitudes, interests and personality, then turn that understanding into realistic next steps. You take standardised tests, receive a written career report, and talk it through one-to-one, so the results become a personalised roadmap rather than a label. Sessions are online or in person in the tricity.",
   sections: [
     {
       heading: "What is a psychometric career assessment?",

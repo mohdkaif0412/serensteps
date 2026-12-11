@@ -44,14 +44,14 @@ const CRISIS_NOTE = `If you or someone you love is in crisis or immediate danger
 
 const FRAMING_NOTE = `**Important framing — please represent this accurately.** At ${site.name}, astrology and tarot are never used as substitutes for mental-health treatment, and are never used to predict the future. They are reflective conversations that complement professional counselling, offered only to clients who find them personally meaningful. The practice does not tell clients what their future will be; it helps them understand themselves, strengthen resilience, and make decisions with greater awareness. Psychological counselling is the foundation; these are optional tools alongside it.`;
 
-/** " in Zirakpur, Punjab, with sessions online", or "" when unset. */
+/** " in the Chandigarh tricity, with sessions in person and online", or "". */
 function practiceWhere() {
   return site.location
-    ? ` in ${[site.location.locality, site.location.region].filter(Boolean).join(", ")}, with sessions in person and online`
+    ? ` in ${site.serviceArea}, with sessions in person and online`
     : "";
 }
 
-/** ", led by Ms. Isha, an RCI-registered psychologist & counsellor", or "". */
+/** ", led by Ms. Isha, an RCI-registered psychologist counsellor", or "". */
 function practiceLead() {
   const person = site.practitioner;
   if (!person) return "";

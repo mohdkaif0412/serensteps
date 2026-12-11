@@ -25,7 +25,7 @@ export const metadata = pageMetadata({
     : `Counselling & Psychological Testing — ${site.name}`,
   absoluteTitle: true,
   description: site.location
-    ? `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families in ${site.location.locality} and online. Book a session.`
+    ? `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families in ${site.areaLabel} and online. Book a session.`
     : `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families, online and in person. Book your first session.`,
   path: "/",
   // No route-level opengraph-image file here, so name the sitewide card.

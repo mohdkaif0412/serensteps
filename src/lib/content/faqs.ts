@@ -234,7 +234,7 @@ export const faqs: Faq[] = [
   {
     category: "About the practice",
     order: 2,
-    question: "Do you work with people outside Zirakpur?",
+    question: "Do you work with people outside the tricity?",
     answer:
       "Yes. Online video sessions mean you can work with Serene Steps from elsewhere in India, as long as you have a private space and a reliable connection, and some sessions can also be held by phone or WhatsApp call. People from across the Chandigarh tricity are welcome in person at the practice in Dhakoli. If you live outside India, please get in touch first to check what's possible.",
   },

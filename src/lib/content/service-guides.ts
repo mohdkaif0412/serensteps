@@ -30,7 +30,7 @@ export const serviceGuides: Record<
       answer:
         "The first meeting usually starts with a parent or guardian, to understand the concern, the child's history and what's been tried. After that, sessions are mostly with the young person, at a pace that suits their age. Younger children often work through play, drawing and activities; teenagers tend to talk.",
       body: [
-        "Parents are involved as much or as little as helps: sometimes a short check-in at the end of a session, sometimes a separate conversation about what's happening at home. Sessions for children and teens are held online or in person at our Zirakpur practice.",
+        "Parents are involved as much or as little as helps: sometimes a short check-in at the end of a session, sometimes a separate conversation about what's happening at home. Sessions for children and teens are held online or in person at our practice in the tricity.",
         "Early childhood assessment works differently. It may involve developmental screening, observing your child, looking at a portfolio of their work and play, and talking with you about milestones. We'll explain which assessments suit your child, and why, before anything begins.",
       ],
     },

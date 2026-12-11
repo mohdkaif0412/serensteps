@@ -24,7 +24,7 @@ export const metadata = pageMetadata({
     ? `About ${person.displayName}, ${person.jobTitle}`
     : "About Our Counselling Practice & Values",
   description: person
-    ? `Meet ${person.displayName}, RCI-registered ${person.jobTitle.toLowerCase()} and founder of ${site.name}, ${site.location?.locality ?? "India"}: how she works and the values behind each session.`
+    ? `Meet ${person.displayName}, RCI-registered ${person.jobTitle.toLowerCase()} and founder of ${site.name} in ${site.location ? site.areaLabel : "India"}: how she works and the values behind each session.`
     : `${site.name} is built on one belief: the strength to heal is already inside you. Read our story and the six values that shape every counselling session.`,
   path: "/about",
 });

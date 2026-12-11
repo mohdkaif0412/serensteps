@@ -2,8 +2,8 @@ import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
   slug: "choosing-a-counsellor-zirakpur-tricity",
-  title: "How to choose a counsellor or psychologist in Zirakpur and the tricity",
-  seoTitle: "Choosing a Psychologist in Zirakpur",
+  title: "How to choose a counsellor or psychologist in the Chandigarh tricity",
+  seoTitle: "Choosing a Psychologist in the Tricity",
   excerpt:
     "Counsellor, psychologist or psychiatrist? How to check RCI registration, what to ask, red flags to notice, and in-person or online across the tricity.",
   cluster: "getting-started",
@@ -52,7 +52,7 @@ export const entry: JournalEntry = {
 </ul>
 <blockquote><p>A good first conversation leaves you feeling heard, not sold to.</p></blockquote>
 <p>Trust that feeling. A good first conversation leaves you feeling heard, not sold to, even if you decide not to go further.</p>
-<h2>Should I choose in-person counselling in Zirakpur or online sessions?</h2>
+<h2>Should I choose in-person counselling in the tricity or online sessions?</h2>
 <p>Choose whichever lets you speak most freely and attend regularly. Some people settle best in a quiet room away from home. Others prefer video or phone from wherever they are in Chandigarh, Mohali or Panchkula, especially with long workdays or a full house. Many practices offer both, so you can switch if life changes.</p>
 <p>Serene Steps is based in Dhakoli, Zirakpur, and offers sessions in person, by video and by phone. Our page on <a href="/counselling-zirakpur">counselling in Zirakpur</a> covers meeting in person, and the guide to <a href="/counselling/online-counselling">online counselling</a> explains how sessions from home work.</p>
 <p>If you're going online, think about privacy first. In a joint family or a shared flat, a closed door isn't always enough. Headphones, a time when the house is out, or a quiet corner away from the main room can all make it easier to talk openly. Whichever format you choose, a time you can reliably keep is worth more than an ideal setting you keep missing.</p>

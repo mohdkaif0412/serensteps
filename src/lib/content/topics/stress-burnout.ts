@@ -2,13 +2,13 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "stress-burnout",
-  metaTitle: "Stress & Burnout Counselling in Zirakpur",
+  metaTitle: "Stress & Burnout Counselling in the Tricity",
   metaDescription:
-    "Counselling for stress and burnout in Zirakpur, or online across India. Understand what's draining you, what you can change, and how to recover.",
+    "Counselling for stress and burnout in the tricity, or online across India. Understand what's draining you, what you can change, and how to recover.",
   eyebrow: "Stress & burnout counselling",
-  h1: "Counselling for stress and burnout in Zirakpur and online",
+  h1: "Counselling for stress and burnout in the tricity and online",
   summary:
-    "Stress is your response to pressure; burnout is what can follow when that pressure goes on too long without enough recovery. Counselling at Serene Steps helps you understand what's draining you, what you can change, and how to recover, in person in Zirakpur or online across India.",
+    "Stress is your response to pressure; burnout is what can follow when that pressure goes on too long without enough recovery. Counselling at Serene Steps helps you understand what's draining you, what you can change, and how to recover, in person in the tricity or online across India.",
   label: "Stress & burnout",
   sections: [
     {
@@ -116,7 +116,7 @@ export const topic: Topic = {
     {
       question: "Can I get counselling for stress online?",
       answer:
-        "Yes. Sessions are available by video call, or by phone or WhatsApp call, from anywhere in India, as well as in person in Zirakpur. If you're short on time or energy, starting from home can make it easier. A free 15-minute intro call is a gentle first step, and you can send a booking request whenever you're ready.",
+        "Yes. Sessions are available by video call, or by phone or WhatsApp call, from anywhere in India, as well as in person in the tricity. If you're short on time or energy, starting from home can make it easier. A free 15-minute intro call is a gentle first step, and you can send a booking request whenever you're ready.",
     },
   ],
   sources: [
