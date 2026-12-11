@@ -11,6 +11,11 @@ import { site } from "@/lib/site";
 
 const person = site.practitioner;
 
+/** "Sessions in Hindi and English, or a mix of both" — she works bilingually. */
+const sessionLanguages = site.languages.length
+  ? `Sessions in ${listJoin(site.languages)}${site.languages.length > 1 ? ", or a mix of both" : ""}`
+  : "";
+
 /** The credentials strip under the homepage hero. */
 export const credentialsStrip = {
   label: `About ${person?.displayName ?? site.name}`,
@@ -18,7 +23,7 @@ export const credentialsStrip = {
   qualification: person?.credentials[0] ?? "",
   registration: person?.registration ? `RCI-registered · CRR No. ${person.registration}` : "",
   years: person?.yearsOfExperience ? `${person.yearsOfExperience}+ years in practice` : "",
-  languages: site.languages.length ? `Sessions in ${listJoin(site.languages)}` : "",
+  languages: sessionLanguages,
   formats: site.location
     ? `Online, by phone & in person in ${site.location.locality}`
     : "Online & by phone",
@@ -33,7 +38,7 @@ export const practitionerSummary = {
   line: [
     person?.credentials.join(", "),
     person?.yearsOfExperience ? `${person.yearsOfExperience}+ years in practice` : "",
-    site.languages.length ? `Sessions in ${listJoin(site.languages)}` : "",
+    sessionLanguages,
   ]
     .filter(Boolean)
     .join(" · "),

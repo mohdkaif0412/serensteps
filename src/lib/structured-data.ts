@@ -301,7 +301,7 @@ function personNode(): Json | undefined {
     // stated in the description, the way it reads on the About page. Left out
     // until `yearsOfExperience` is confirmed in site.ts.
     description: person.yearsOfExperience
-      ? `${person.displayName} is a ${person.jobTitle.toLowerCase()} and the founder of ${site.name}, with ${person.yearsOfExperience} years in practice.`
+      ? `${person.displayName} is a ${person.jobTitle.toLowerCase()} and the founder of ${site.name}, with ${person.yearsOfExperience}+ years in practice.`
       : undefined,
     url: `${site.url}/about`,
     image: person.photo ? `${site.url}${person.photo}` : undefined,

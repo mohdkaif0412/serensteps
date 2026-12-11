@@ -141,7 +141,7 @@ function practiceFactsText() {
     person?.registration &&
       `- Registration: Rehabilitation Council of India, CRR No. ${person.registration} (verify at https://rehabcouncil.nic.in/)`,
     person && person.credentials.length > 0 && `- Qualifications: ${person.credentials.join(", ")}`,
-    person?.yearsOfExperience && `- Experience: ${person.yearsOfExperience} years`,
+    person?.yearsOfExperience && `- Experience: ${person.yearsOfExperience}+ years`,
     person && person.modalities.length > 0 && `- Approaches: ${person.modalities.join(", ")}`,
     "- First step: a free 15-minute intro call; every booking request is confirmed personally",
     site.socials.googleBusinessProfile && `- Google Business Profile: ${site.socials.googleBusinessProfile}`,

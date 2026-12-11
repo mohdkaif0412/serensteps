@@ -34,13 +34,13 @@ export function PractitionerBio() {
       ? [{ term: "Studied at", detail: person.alumniOf.join(", ") }]
       : []),
     ...(person.yearsOfExperience
-      ? [{ term: "Experience", detail: `${person.yearsOfExperience} years in practice` }]
+      ? [{ term: "Experience", detail: `${person.yearsOfExperience}+ years in practice` }]
       : []),
     ...(person.modalities.length
       ? [{ term: "Approaches", detail: person.modalities.join(", ") }]
       : []),
     ...(site.languages.length
-      ? [{ term: "Languages", detail: site.languages.join(", ") }]
+      ? [{ term: "Languages", detail: `${site.languages.join(", ")}${site.languages.length > 1 ? " (or a mix of both)" : ""}` }]
       : []),
     {
       term: "Sessions",
@@ -53,21 +53,21 @@ export function PractitionerBio() {
   return (
     <section
       id="practitioner"
-      className="relative scroll-mt-24 overflow-hidden bg-linen py-24 sm:py-32"
+      className="relative scroll-mt-24 overflow-hidden bg-linen py-16 sm:py-20"
     >
       <Botanical
         name="sprig"
         className="absolute -right-6 top-16 hidden h-32 rotate-[200deg] text-sage-deep/45 xl:block"
       />
       <Container>
-        <div className="grid items-start gap-14 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Portrait — the same brief as the homepage slot, so one photo fills both */}
-          <Reveal motion="fade" className="relative lg:sticky lg:top-28 lg:col-span-5">
+          <Reveal motion="fade" className="relative mx-auto w-full max-w-sm lg:sticky lg:top-28 lg:col-span-4 lg:mx-0">
             {person.photo ? (
               <Photo
                 image={{ src: person.photo, alt: `${person.displayName}, ${person.jobTitle}` }}
                 mask="window-left"
-                sizes="(max-width: 1024px) 92vw, 38vw"
+                sizes="(max-width: 1024px) 384px, 30vw"
                 className="aspect-[4/5] w-full shadow-lift"
               />
             ) : (
@@ -77,13 +77,13 @@ export function PractitionerBio() {
                 className="aspect-[4/5] w-full rounded-[0.75rem] rounded-tl-[9rem] shadow-lift sm:rounded-tl-[14rem]"
               />
             )}
-            <p className="mt-5 text-[0.95rem] text-muted">
+            <p className="mt-4 text-[0.95rem] text-muted">
               {person.displayName} · {person.jobTitle}
             </p>
             <PractitionerRegistration />
           </Reveal>
 
-          <div className="lg:col-span-6 lg:col-start-7 lg:pt-8">
+          <div className="lg:col-span-7 lg:col-start-6">
             <Reveal>
               <Eyebrow>{practitionerBio.eyebrow}</Eyebrow>
               <h2 className="font-display text-title text-forest">
@@ -93,11 +93,11 @@ export function PractitionerBio() {
                   {person.jobTitle}
                 </span>
               </h2>
-              <div className="mt-8 max-w-[58ch] space-y-5 text-lg leading-[1.8] text-muted">
+              <div className="mt-5 max-w-[60ch] space-y-3 text-[1.05rem] leading-relaxed text-muted">
                 {practitionerBio.paragraphs.map((paragraph, i) => (
                   <p
                     key={paragraph.slice(0, 32)}
-                    className={i === 0 ? "text-[1.2rem] leading-[1.7] text-forest" : undefined}
+                    className={i === 0 ? "text-[1.12rem] text-forest" : undefined}
                   >
                     {paragraph}
                   </p>
@@ -106,15 +106,15 @@ export function PractitionerBio() {
             </Reveal>
 
             {/* The register: one ruled line per fact */}
-            <Reveal delay={0.08} className="mt-12">
+            <Reveal delay={0.08} className="mt-7">
               <dl className="border-t border-forest/15">
                 {facts.map((fact) => (
                   <div
                     key={fact.term}
-                    className="grid gap-1 border-b border-forest/15 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6"
+                    className="grid gap-0.5 border-b border-forest/15 py-2.5 sm:grid-cols-[8rem_1fr] sm:gap-5"
                   >
-                    <dt className="text-[0.95rem] font-semibold text-mint-deep">{fact.term}</dt>
-                    <dd className="text-[1.05rem] leading-relaxed text-forest">{fact.detail}</dd>
+                    <dt className="text-[0.9rem] font-semibold text-mint-deep">{fact.term}</dt>
+                    <dd className="text-[0.98rem] leading-snug text-forest">{fact.detail}</dd>
                   </div>
                 ))}
               </dl>

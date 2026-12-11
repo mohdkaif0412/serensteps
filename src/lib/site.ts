@@ -35,7 +35,10 @@ const PRACTICE_FACTS = {
      * Shown on the About page, under her photo on the homepage, in bylines and
      * as Person `hasCredential`.
      */
-    credentials: PLACEHOLDER,
+    // Confirmed by the owner on 11 Dec 2026 (as are the years, university,
+    // approaches and languages below).
+    credentials:
+      "Master's in Psychology, PG Diploma in Counselling & Family Therapy, D.Ed. Special Education (IDD)",
     /**
      * Rehabilitation Council of India, Central Rehabilitation Register number.
      * Confirmed by the owner on 10 Dec 2026.
@@ -50,11 +53,12 @@ const PRACTICE_FACTS = {
      * Whole years in practice, e.g. "8". Shown on the About page and the
      * homepage, and stated in the Person `description`.
      */
-    yearsOfExperience: PLACEHOLDER,
+    yearsOfExperience: "8",
     /** Universities, comma-separated — becomes `alumniOf`. */
-    alumniOf: PLACEHOLDER,
+    alumniOf: "Panjab University",
     /** Approaches she actually uses, comma-separated, e.g. "CBT, Person-centred therapy". */
-    modalities: PLACEHOLDER,
+    modalities:
+      "Cognitive Behaviour Therapy (CBT), Emotional Freedom Technique (EFT), Trauma and grief therapy, Mindfulness techniques, Art therapy",
     /**
      * Professional bodies she belongs to, comma-separated, e.g. "Indian
      * Association of Clinical Psychologists". Becomes `memberOf`.
@@ -113,7 +117,7 @@ const PRACTICE_FACTS = {
    * Languages sessions are offered in, comma-separated, e.g. "English, Hindi".
    * The site used to claim "English, Hindi, Urdu" without confirmation.
    */
-  languages: PLACEHOLDER,
+  languages: "Hindi, English",
   editorial: {
     /**
      * Set to true only once Ms. Isha has actually read and approved every

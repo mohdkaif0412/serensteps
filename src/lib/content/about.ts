@@ -78,12 +78,7 @@ export const practitionerBio = {
   paragraphs: person
     ? [
         `${person.displayName} is the founder of ${site.name} and the ${person.jobTitle.toLowerCase()} you'll work with — whether you're coming for yourself, for your child, or for your relationship.`,
-        ...(person.registration
-          ? [
-              "She is registered with the Rehabilitation Council of India (RCI), the statutory body that keeps India's Central Rehabilitation Register of qualified professionals.",
-            ]
-          : []),
-        "Sessions are confidential and unhurried. You set the pace, and the work follows the six values further down this page — beginning with safety, and ending with a proper close.",
+        `${person.registration ? "She is registered with the Rehabilitation Council of India (RCI). " : ""}Sessions are confidential and unhurried, and you set the pace.`,
       ]
     : [],
 } as const;
