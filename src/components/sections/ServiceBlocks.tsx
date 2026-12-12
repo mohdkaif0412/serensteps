@@ -48,11 +48,17 @@ import { cn } from "@/lib/utils";
  */
 export function ServiceHero({
   service,
+  answer,
   image = service.image,
   position,
   imageSide = "right",
 }: {
   service: Service;
+  /**
+   * The direct 40–60-word answer set right under the h1 (from
+   * service-guides.ts). The client's own intro follows below the hero.
+   */
+  answer: string;
   /** Override the registry photo (e.g. to avoid a weak image). */
   image?: SiteImage;
   position?: string;
@@ -97,9 +103,8 @@ export function ServiceHero({
                 {service.heading.lead} {service.heading.accent}
               </RevealText>
             </h1>
-            <RiseIn as="p" delay={3} className="mt-7 max-w-[54ch] text-lede text-muted">
-              {service.intro}
-            </RiseIn>
+            {/* The LCP element: settles in place, no delay or lift (.lede-in). */}
+            <p className="lede-in mt-7 max-w-[54ch] text-lede text-muted">{answer}</p>
             <RiseIn delay={4} className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7">
               <Button href={bookingCta.href} variant="cta" size="lg">
                 {homeHero.cta}
@@ -167,6 +172,16 @@ export function ServiceHero({
   );
 }
 
+/**
+ * A band's vertical padding. Two bands on the same surface, each with its full
+ * padding, stack into an empty screen of paper between them rather than one
+ * section break, so a band that `continues` the surface above it takes only a
+ * short top padding. The page decides, since only it knows the order.
+ */
+function bandPadding(continues: boolean) {
+  return continues ? "pb-20 pt-4 sm:pb-28 sm:pt-8" : "py-20 sm:py-28";
+}
+
 /* ── What you might be carrying ───────────────────────────────────── */
 
 export type ConcernsStyle = "scraps" | "list" | "forest";
@@ -183,19 +198,23 @@ export function ConcernsBand({
   heading,
   lede,
   label,
+  continues = false,
 }: {
   concerns: string[];
   style: ConcernsStyle;
   heading: string;
   lede: string;
   label?: string;
+  /** Follows a band on the same surface: see `bandPadding`. */
+  continues?: boolean;
 }) {
   const onForest = style === "forest";
 
   return (
     <section
       className={cn(
-        "relative overflow-hidden py-20 sm:py-28",
+        "relative overflow-hidden",
+        bandPadding(continues),
         onForest ? "on-forest bg-forest text-paper" : style === "scraps" ? "bg-linen" : "bg-paper",
       )}
     >
@@ -207,7 +226,10 @@ export function ConcernsBand({
       )}
       <Container size="wide" className="relative">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <Reveal className="lg:col-span-4">
+          {/* Five columns, not four: at four, a question-shaped heading like
+              "What brings couples and families to counselling?" broke into
+              four lines with one word stranded on its own. */}
+          <Reveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               {label && <Eyebrow tone={onForest ? "light" : "dark"}>{label}</Eyebrow>}
               <h2 className={cn("font-display text-title", onForest ? "text-paper" : "text-forest")}>
@@ -312,19 +334,22 @@ export function HelpsBand({
   lede,
   label,
   surface = "paper",
+  continues = false,
 }: {
   service: Service;
   heading: string;
   lede: string;
   label?: string;
   surface?: "paper" | "linen";
+  /** Follows a band on the same surface: see `bandPadding`. */
+  continues?: boolean;
 }) {
   const grouped = service.helps.length > 1;
   const bg = surface === "linen" ? "bg-linen" : "bg-paper";
 
   if (grouped) {
     return (
-      <section className={cn("relative overflow-hidden py-20 sm:py-28", bg)}>
+      <section className={cn("relative overflow-hidden", bandPadding(continues), bg)}>
         <Botanical
           name="sprig"
           className="absolute -right-6 top-16 hidden w-52 rotate-12 text-sage-deep/45 lg:block"
@@ -380,9 +405,9 @@ export function HelpsBand({
     );
   }
 
-  const items = service.helps[0].items;
+  const { items, notes } = service.helps[0];
   return (
-    <section className={cn("relative overflow-hidden py-20 sm:py-28", bg)}>
+    <section className={cn("relative overflow-hidden", bandPadding(continues), bg)}>
       <Container size="wide">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-5">
@@ -397,14 +422,25 @@ export function HelpsBand({
                 key={item}
                 delay={i * 0.04}
                 className={cn(
-                  "flex items-center gap-5 border-b border-forest/15 py-5 sm:py-6",
+                  "flex gap-5 border-b border-forest/15 py-5 sm:py-6",
+                  notes?.[item] ? "items-start" : "items-center",
                   i % 2 === 1 && "sm:pl-10",
                 )}
               >
-                <HandIcon name={ITEM_ICONS[i % ITEM_ICONS.length]} className="size-7 text-ember" />
-                <h3 className="font-display text-[clamp(1.45rem,2.4vw,2rem)] leading-tight tracking-[-0.015em] text-forest">
-                  {item}
-                </h3>
+                <HandIcon
+                  name={ITEM_ICONS[i % ITEM_ICONS.length]}
+                  className={cn("size-7 shrink-0 text-ember", notes?.[item] && "mt-1")}
+                />
+                <div className="min-w-0">
+                  <h3 className="font-display text-[clamp(1.45rem,2.4vw,2rem)] leading-tight tracking-[-0.015em] text-forest">
+                    {item}
+                  </h3>
+                  {notes?.[item] && (
+                    <p className="mt-1.5 max-w-[48ch] text-[1.02rem] leading-[1.65] text-muted">
+                      {notes[item]}
+                    </p>
+                  )}
+                </div>
               </Reveal>
             ))}
           </ul>
@@ -424,7 +460,7 @@ export function HelpsBand({
  */
 export function JourneySection({
   label = "How the work unfolds",
-  title = "Five steps, at your pace",
+  title = "What happens after I reach out?",
 }: {
   label?: string;
   title?: string;

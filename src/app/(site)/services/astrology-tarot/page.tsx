@@ -26,6 +26,7 @@ import {
   tarotServices,
   tarotIntro,
   reflectiveIntro,
+  servicesIndexCopy,
   REFLECTIVE_PATH,
 } from "@/lib/content/services";
 import { site } from "@/lib/site";
@@ -76,23 +77,29 @@ export default async function AstrologyTarotPage() {
 
           <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
-              {/* The kicker names the offering, so the h1 reads "Astrology &
-                  tarot: Reflective guidance, not prediction" — the framing
-                  and the subject together. */}
+              {/* The label sits above the h1, not inside it; the h1 names the
+                  offering and its framing on its own. */}
+              <p className="rise-in mb-4 flex w-fit items-center gap-2 text-[0.95rem] font-semibold leading-normal tracking-[0.01em] text-brass">
+                <Spark className="size-3" />
+                {servicesIndexCopy.reflective.eyebrow}
+              </p>
               <h1 className="font-display text-display text-paper">
-                <span className="rise-in mb-4 flex w-fit items-center gap-2 font-sans text-[0.95rem] font-semibold leading-normal tracking-[0.01em] text-brass">
-                  <Spark className="size-3" />
-                  Astrology &amp; tarot
-                </span>
-                <span className="sr-only">: </span>
-                <RevealText>Reflective guidance, not prediction</RevealText>
+                <RevealText>{reflectiveIntro.title}</RevealText>
               </h1>
               <div className="mt-7 max-w-[56ch] space-y-4 text-lede text-paper/85">
-                {reflectiveIntro.body.map((paragraph, i) => (
-                  <RiseIn as="p" key={paragraph.slice(0, 32)} delay={i === 0 ? 3 : 4}>
-                    {paragraph}
-                  </RiseIn>
-                ))}
+                {/* The first paragraph is the LCP element: it settles in place
+                    with no delay or lift (.lede-in); the second follows. */}
+                {reflectiveIntro.body.map((paragraph, i) =>
+                  i === 0 ? (
+                    <p key={paragraph.slice(0, 32)} className="lede-in">
+                      {paragraph}
+                    </p>
+                  ) : (
+                    <RiseIn as="p" key={paragraph.slice(0, 32)} delay={4}>
+                      {paragraph}
+                    </RiseIn>
+                  ),
+                )}
               </div>
 
               <div className="rise-in rise-delay-4 mt-12 max-w-2xl">

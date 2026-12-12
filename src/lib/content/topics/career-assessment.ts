@@ -13,10 +13,11 @@ export const topic: Topic = {
   slug: "career-assessment",
   metaTitle: "Career Counselling & Psychometric Assessment",
   metaDescription:
-    "Career counselling with psychometric tests for students and adults: aptitude, interests, personality, a written report and 1:1 session. In the tricity or online.",
+    "Career counselling with psychometric tests for students and adults: aptitude, interests, personality, a written report and 1:1 session. Tricity or online.",
   eyebrow: "Career counselling & assessment",
-  h1: "Career counselling & psychometric assessment in the tricity and online",
+  h1: "Career counselling & psychometric assessment in the Chandigarh tricity and online",
   label: "Career assessment",
+  forWhom: "Students choosing a stream, subject or course, and adults weighing a change of career",
   summary:
     "Career counselling with psychometric assessment helps a student or adult understand their aptitudes, interests and personality, then turn that understanding into realistic next steps. You take standardised tests, receive a written career report, and talk it through one-to-one, so the results become a personalised roadmap rather than a label. Sessions are online or in person in the tricity.",
   sections: [
@@ -122,7 +123,7 @@ export const topic: Topic = {
     {
       question: "Can the career assessment be done online?",
       answer:
-        "Yes. Career and psychometric assessment can be done by online video call or in person at our practice in Dhakoli, Zirakpur. You choose the format when you request a time, and the practice then confirms the booking with you. The free 15-minute intro call is a good place to ask questions first.",
+        "Yes. Career and psychometric assessment can be done by online video call or in person at our counselling room in the Chandigarh tricity. You choose the format when you request a time, and the practice then confirms the booking with you. The free 15-minute intro call is a good place to ask questions first.",
     },
     {
       question: "Do parents need to attend the session?",
@@ -153,7 +154,8 @@ export const topic: Topic = {
     },
   ],
   relatedServices: ["children-teens", "individuals"],
-  relatedPosts: [],
+  // The exam-stress article (draft) shows here once it is published.
+  relatedPosts: ["exam-stress-board-exams"],
   relatedTopics: ["stress-burnout", "anxiety"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

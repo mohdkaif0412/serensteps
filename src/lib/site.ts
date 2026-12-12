@@ -87,6 +87,12 @@ const PRACTICE_FACTS = {
   directions: {
     /** Two or three landmarks a cab driver would know, comma-separated. */
     landmarks: PLACEHOLDER,
+    /**
+     * Directions from those landmarks, as you'd give them to a cab driver: two
+     * or three short lines, separated by "|". Shown verbatim on
+     * /counselling-zirakpur. Never write a route that hasn't been checked.
+     */
+    fromLandmarks: PLACEHOLDER,
     /** e.g. "Free parking inside the society gate; ask the guard for 68 C." */
     parking: PLACEHOLDER,
     /** Floor, lift, steps — e.g. "Ground floor, step-free entrance." */
@@ -125,7 +131,16 @@ const PRACTICE_FACTS = {
      * "Written and clinically reviewed by …"; until then, "Written by …".
      * A review claim that isn't true is worse than none on a health site.
      */
-    practitionerReviewsArticles: false,
+    // Confirmed by the owner on 12 Dec 2026: Ms. Isha has reviewed every
+    // published article.
+    practitionerReviewsArticles: true,
+    /**
+     * The same, for the counselling guides under /counselling/<slug>. They
+     * then show "Reviewed by …" and carry MedicalWebPage `reviewedBy`. Service
+     * and location pages never claim a review.
+     */
+    // Confirmed by the owner on 12 Dec 2026: she has reviewed all seven guides.
+    practitionerReviewsGuides: true,
   },
   socials: {
     instagram: "https://www.instagram.com/serene_5tep",
@@ -138,6 +153,21 @@ const PRACTICE_FACTS = {
      * "Leave a review" button. Never paste review text into the site.
      */
     googleReviewUrl: PLACEHOLDER,
+    /** The practice's listing on each directory, if any. Each becomes a `sameAs`. */
+    practo: PLACEHOLDER,
+    lybrate: PLACEHOLDER,
+    justdial: PLACEHOLDER,
+    sulekha: PLACEHOLDER,
+    /** The practice's YouTube channel URL. */
+    youtube: PLACEHOLDER,
+  },
+  /**
+   * Ms. Isha's own professional profiles (not the practice's), for Person
+   * `sameAs`, e.g. her LinkedIn or her own Practo doctor profile. Blank = left out.
+   */
+  practitionerLinks: {
+    linkedin: PLACEHOLDER,
+    practo: PLACEHOLDER,
   },
   /**
    * A short "Meet Ms. Isha" video (60–90 s), self-hosted. Until `src` is set
@@ -190,16 +220,20 @@ const phoneDisplay =
  * schema. Fields still marked PLACEHOLDER are omitted wherever they'd appear.
  */
 const P = PRACTICE_FACTS.practitioner;
-const practitionerName = fact(process.env.NEXT_PUBLIC_PRACTITIONER_NAME, P.name);
-const practitioner = practitionerName
+const givenName = fact(process.env.NEXT_PUBLIC_PRACTITIONER_NAME, P.name);
+const practitioner = givenName
   ? {
-      name: practitionerName,
+      name: givenName,
       familyName: P.familyName,
       /** "Isha Sharma" once the surname is known, else "Isha". */
-      fullName: [practitionerName, P.familyName].filter(Boolean).join(" "),
+      fullName: [givenName, P.familyName].filter(Boolean).join(" "),
       honorificPrefix: P.honorificPrefix,
-      /** "Ms. Isha" — how the name reads in bylines and copy. */
-      displayName: [P.honorificPrefix, practitionerName].filter(Boolean).join(" "),
+      /**
+       * "Ms. Isha" today, "Ms. Isha Sharma" once `familyName` is filled in —
+       * how the name reads in bylines and copy. Read it through
+       * `practitionerName()` below rather than retyping it.
+       */
+      displayName: [P.honorificPrefix, givenName, P.familyName].filter(Boolean).join(" "),
       jobTitle: fact(process.env.NEXT_PUBLIC_PRACTITIONER_TITLE, P.jobTitle),
       role: "Founder",
       credentials: toList(
@@ -250,6 +284,30 @@ const addressLine = location
 const openingHours = toList(
   fact(process.env.NEXT_PUBLIC_OPENING_HOURS, PRACTICE_FACTS.openingHours),
 );
+
+const DAY_NAMES: Record<string, string> = {
+  Mo: "Monday",
+  Tu: "Tuesday",
+  We: "Wednesday",
+  Th: "Thursday",
+  Fr: "Friday",
+  Sa: "Saturday",
+  Su: "Sunday",
+};
+
+/**
+ * "Mo-Fr 10:00-18:00" → "Monday to Friday, 10:00–18:00", for the visible
+ * hours. An entry in any other shape is shown as written rather than guessed at.
+ */
+const readableHours = (entry: string) => {
+  const match = entry.match(/^([A-Z][a-z])(?:-([A-Z][a-z]))?\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/);
+  if (!match) return entry;
+  const [, from, to, open, close] = match;
+  const first = DAY_NAMES[from];
+  const last = to ? DAY_NAMES[to] : undefined;
+  if (!first || (to && !last)) return entry;
+  return `${last ? `${first} to ${last}` : first}, ${open}–${close}`;
+};
 
 /**
  * Where the practice is. It flows into the description, the homepage title,
@@ -315,13 +373,18 @@ export const site = {
   /** The full postal address on one line, identical everywhere it's printed. */
   addressLine,
   /**
-   * A keyless Google Maps embed of the address. Used by the click-to-load map
-   * on /contact and the location pages. The GBP pin (`mapUrl`) is still the
-   * one to put in schema `hasMap`.
+   * A keyless Google Maps embed, for the click-to-load map on /contact and the
+   * location pages. Only once the pin is confirmed — the GBP coordinates, or
+   * at least its map link — so a search guess is never drawn as "the room".
+   * Blank until then, and the pages show a plain "Open in Google Maps" link.
+   * The GBP pin (`mapUrl`) is still the one to put in schema `hasMap`.
    */
-  mapEmbedUrl: addressLine
-    ? `https://www.google.com/maps?q=${encodeURIComponent(`${BRAND}, ${addressLine}`)}&output=embed`
-    : "",
+  mapEmbedUrl:
+    location?.latitude && location.longitude
+      ? `https://www.google.com/maps?q=${encodeURIComponent(`${location.latitude},${location.longitude}`)}&output=embed`
+      : location?.mapUrl && addressLine
+        ? `https://www.google.com/maps?q=${encodeURIComponent(`${BRAND}, ${addressLine}`)}&output=embed`
+        : "",
   /**
    * Where "Open in Google Maps" goes, and schema `hasMap`: the GBP pin once
    * `mapUrl` is set, until then a Maps search for the exact address.
@@ -349,12 +412,35 @@ export const site = {
       process.env.NEXT_PUBLIC_GBP_REVIEW_URL,
       PRACTICE_FACTS.socials.googleReviewUrl,
     ),
+    practo: PRACTICE_FACTS.socials.practo as string,
+    lybrate: PRACTICE_FACTS.socials.lybrate as string,
+    justdial: PRACTICE_FACTS.socials.justdial as string,
+    sulekha: PRACTICE_FACTS.socials.sulekha as string,
+    youtube: PRACTICE_FACTS.socials.youtube as string,
+  },
+  /** The practitioner's own profiles, for Person `sameAs`. Blank ones are dropped. */
+  practitionerLinks: Object.values(PRACTICE_FACTS.practitionerLinks as Record<string, string>).filter(
+    Boolean,
+  ),
+  /**
+   * The body that registers her (the CRR number in `practitioner.registration`).
+   * `verifyUrl` is the public Central Rehabilitation Register search, linked
+   * as "CRR Register" from the RCI home page (checked 12 Dec 2026): anyone can
+   * look a professional up there by CRR number or name.
+   */
+  registrationBody: {
+    name: "Rehabilitation Council of India",
+    shortName: "RCI",
+    url: "https://rehabcouncil.nic.in/",
+    verifyUrl: "https://rciregistration.nic.in/rehabcouncil/Select_Search.jsp",
   },
   /** The named expert behind the practice, or `null` until confirmed. */
   practitioner,
   /** Postal address + geo, or `null` for an online-only practice. */
   location,
   openingHours,
+  /** The same hours, written out for people: "Monday to Friday, 10:00–18:00". */
+  openingHoursText: openingHours.map(readableHours),
   serviceArea,
   /**
    * How copy names where in-person sessions happen ("in person in the
@@ -427,6 +513,38 @@ export const site = {
 } as const;
 
 export type NavItem = (typeof site.nav)[number];
+
+/**
+ * How every visible surface names the practitioner: "Ms. Isha" today, and
+ * "Ms. Isha <Surname>" everywhere at once when `familyName` is filled in.
+ * Bylines, author boxes, practitioner cards, About and page copy all read it
+ * from here; never type her name into copy.
+ */
+export function practitionerName(fallback = "our psychologist"): string {
+  return site.practitioner?.displayName ?? fallback;
+}
+
+/**
+ * The one wording for her registration wherever it's a chip or badge: the hero
+ * trust row, the AuthorBox chip, the credentials strip and the location pages.
+ *
+ * The register lists a category against every CRR number, and until
+ * `registrationCategory` is confirmed the badge names the number instead of a
+ * category, so "RCI-registered" is never paired with a professional title as
+ * if that were what the register says. Once the category is set, every badge
+ * reads "RCI-registered {category}" at once. "" when there's no registration.
+ *
+ * It works as an appositive after her name in both forms ("Ms. Isha,
+ * RCI-registered (CRR No. B136702), sees…"), which is how page copy uses it.
+ */
+export function registrationBadge(): string {
+  const person = site.practitioner;
+  if (!person?.registration) return "";
+  const body = site.registrationBody.shortName;
+  return person.registrationCategory
+    ? `${body}-registered ${person.registrationCategory}`
+    : `${body}-registered (CRR No. ${person.registration})`;
+}
 
 /**
  * The single booking call-to-action used by every "Book"-style button sitewide.

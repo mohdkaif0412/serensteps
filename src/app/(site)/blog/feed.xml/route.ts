@@ -1,5 +1,6 @@
 import { site } from "@/lib/site";
 import { getPublishedPosts } from "@/lib/queries";
+import { absoluteUrl } from "@/lib/seo";
 
 // Rebuilt every 10 minutes — quick enough that a build without a database
 // (Docker/CI) doesn't serve an empty feed for long. Cheap either way.
@@ -37,7 +38,7 @@ export async function GET() {
       <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>
       <category>${xml(post.category)}</category>
       <description>${xml(post.excerpt)}</description>
-      <enclosure url="${xml(post.coverImage)}" type="image/jpeg" length="0" />
+      <enclosure url="${xml(absoluteUrl(post.coverImage))}" type="image/jpeg" length="0" />
     </item>`;
     })
     .join("\n");

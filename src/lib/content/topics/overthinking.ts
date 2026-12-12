@@ -2,14 +2,15 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "overthinking",
-  metaTitle: "Overthinking Counselling in the Tricity & Online",
+  metaTitle: "Overthinking Counselling, Tricity & Online",
   metaDescription:
-    "Counselling for overthinking and constant worry in the tricity, or online across India. Learn why your mind loops, and practical ways to step out of it.",
+    "Counselling for overthinking and constant worry in the Chandigarh tricity or online across India. Why your mind loops, and practical ways out of it.",
   eyebrow: "Overthinking counselling",
-  h1: "Counselling for overthinking in the tricity and online",
+  h1: "Counselling for overthinking in the Chandigarh tricity and online",
   summary:
     "Overthinking is going over the same thoughts again and again without reaching a decision or feeling better. Counselling at Serene Steps helps you notice the loop sooner, understand what it's trying to protect you from, and find your way out of it, in person in the tricity or online across India.",
   label: "Overthinking",
+  forWhom: "Adults and teens caught in loops of worry, replaying or second-guessing",
   sections: [
     {
       heading: "What is overthinking?",
@@ -84,6 +85,7 @@ export const topic: Topic = {
       ],
     },
   ],
+  whoForHeading: "Who can counselling for overthinking help?",
   whenToReachOut: [
     "Overthinking takes up hours of your day or keeps you awake most nights",
     "You find it hard to make decisions, even small ones",
@@ -149,9 +151,14 @@ export const topic: Topic = {
       publisher: "World Health Organization",
       url: "https://www.who.int/publications/i/item/9789240003927",
     },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "children-teens"],
   relatedPosts: ["anxiety-and-overthinking", "the-first-step-into-therapy"],
   relatedTopics: ["anxiety", "depression", "stress-burnout"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

@@ -6,7 +6,7 @@
  * shouldn't be re-sorted.
  */
 
-import { site } from "@/lib/site";
+import { practitionerName, site } from "@/lib/site";
 
 export const aboutIntro = [
   "Don't you think that we humans have a mind to think and solve our problems?",
@@ -77,7 +77,7 @@ export const practitionerBio = {
   eyebrow: "Meet your counsellor",
   paragraphs: person
     ? [
-        `${person.displayName} is the founder of ${site.name} and the ${person.jobTitle.toLowerCase()} you'll work with — whether you're coming for yourself, for your child, or for your relationship.`,
+        `${practitionerName()} is the founder of ${site.name} and the ${person.jobTitle.toLowerCase()} you'll work with — whether you're coming for yourself, for your child, or for your relationship.`,
         `${person.registration ? "She is registered with the Rehabilitation Council of India (RCI). " : ""}Sessions are confidential and unhurried, and you set the pace.`,
       ]
     : [],
@@ -85,7 +85,31 @@ export const practitionerBio = {
 
 /* ── Page furniture for /about ─────────────────────────────────────── */
 
+/**
+ * The page's title, h1 and description say the same thing — who she is and
+ * the practice she runs — so search results and the page agree. Her name comes
+ * from `practitionerName()`, so a confirmed surname reaches all three at once.
+ */
+export const aboutSeo = person
+  ? {
+      title: `About ${practitionerName()}, ${person.jobTitle}`,
+      // 146 characters today: room for a surname of up to nine letters.
+      description: `Meet ${practitionerName()}, RCI-registered ${person.jobTitle.toLowerCase()} and founder of ${site.name} in ${site.location ? site.serviceArea : "India"}, and the values that shape each session.`,
+      eyebrow: `About ${site.name}`,
+      heading: `About ${practitionerName()} and ${site.name}`,
+      intro: "A gentle place to heal and grow, led by the psychologist counsellor you’ll work with.",
+    }
+  : {
+      title: "About Our Counselling Practice & Values",
+      description: `${site.name} is built on one belief: the strength to heal is already inside you. Read our story and the six values that shape every counselling session.`,
+      eyebrow: "About us",
+      heading: `About ${site.name}`,
+      intro: "A gentle place to heal and grow.",
+    };
+
 export const aboutPage = {
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
   invitation: {
     heading: "Take a step forward.",
     text: "Whenever you're ready — there's no rush, and no commitment in asking.",

@@ -1,6 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { slugify } from "@/lib/utils";
 
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 /**
  * Long-form reading layout for the privacy notice and the terms: one prose
  * column at a comfortable measure (`.prose-serene`, max 68ch, 1.85 leading)
@@ -19,7 +26,7 @@ export function LegalDocument({
 }: {
   /** Trusted, hand-written HTML from the page module. */
   html: string;
-  /** e.g. "18 July 2026" — set as a meta line above the text. */
+  /** `YYYY-MM-DD` from src/lib/content/legal.ts — set as a meta line above the text. */
   updated: string;
 }) {
   const headings: { id: string; text: string }[] = [];
@@ -35,7 +42,7 @@ export function LegalDocument({
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-8">
             <p className="mb-8 text-[0.95rem] font-semibold text-mint-deep">
-              Last updated {updated}
+              Last updated <time dateTime={updated}>{dateFormat.format(new Date(updated))}</time>
             </p>
             <div className="prose-serene" dangerouslySetInnerHTML={{ __html: withIds }} />
           </div>

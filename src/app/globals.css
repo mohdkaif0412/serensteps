@@ -252,6 +252,19 @@
   }
 }
 
+/* The page's LCP paragraph (hero lede, page intro): opacity only, from the
+   first frame. No delay and no transform, so the largest text on the screen
+   is painted in place immediately and only its tone settles; the headline
+   above it keeps the word-by-word rise. */
+@keyframes lede-in {
+  from {
+    opacity: 0.1;
+  }
+}
+.lede-in {
+  animation: lede-in 0.6s var(--ease-soft) backwards;
+}
+
 /* A settle for an above-the-fold block. Pair with a rise-delay-* class. */
 .rise-in {
   animation: rise-in 0.66s var(--ease-soft) backwards;
@@ -287,6 +300,18 @@
 }
 .rise-delay-4 {
   animation-delay: 0.3s;
+}
+
+/* The header's active-link pill: a quick settle when a new page marks a
+   different link as current. Opacity and transform only. */
+@keyframes nav-pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.nav-pill {
+  animation: nav-pill-in 0.32s var(--ease-soft) backwards;
 }
 
 /* Per-word heading reveal — see components/ui/RevealText.tsx.
@@ -406,14 +431,23 @@
 /* layout on the way out. A session flag set before the element is      */
 /* parsed skips it entirely on every subsequent page.                   */
 /* ------------------------------------------------------------------ */
-/* The CSS fallback is what makes it a curtain and not a gate. JS normally
-   dismisses it (fonts ready, 420–1100ms after hydration), but on a slow phone
+/* The whole moment is capped at 0.7s: at most 0.45s of drawing, then a 0.25s
+   fade. The CSS fallback is what makes it a curtain and not a gate. JS normally
+   dismisses it (fonts ready, 420–450ms after hydration), but on a slow phone
    hydration alone can take seconds — and with JS blocked or failed it would
-   never leave, covering the whole page. `boot-out` clears it on its own at
-   1.2s regardless. Before the animation starts, the JS transition below still
-   works (fill-mode `forwards` doesn't apply during the delay); after it, the
-   curtain holds at opacity 0 whatever React does. */
+   never leave, covering the whole page. `boot-out` starts the fade at 0.45s
+   after first paint regardless and is gone by 0.7s. Before the animation
+   starts, the JS transition below still works (fill-mode `forwards` doesn't
+   apply during the delay); after it, the curtain holds at opacity 0 whatever
+   React does.
+
+   Clicks pass through from the first frame of the fade: `pointer-events` is in
+   the `from` keyframe too (a discrete property, so it holds `none` for the
+   whole run), and `data-done` sets it with the JS fade. */
 @keyframes boot-out {
+  from {
+    pointer-events: none;
+  }
   to {
     opacity: 0;
     visibility: hidden;
@@ -421,8 +455,8 @@
   }
 }
 .boot {
-  transition: opacity 0.45s var(--ease-soft);
-  animation: boot-out 0.45s var(--ease-soft) 1.2s forwards;
+  transition: opacity 0.25s var(--ease-soft);
+  animation: boot-out 0.25s var(--ease-soft) 0.45s forwards;
 }
 .boot[data-done="true"] {
   opacity: 0;
@@ -442,9 +476,10 @@ html[data-booted] .boot {
     stroke-dashoffset: 0;
   }
 }
+/* Drawn in 0.42s, so the line is whole just before the curtain lifts. */
 .mark-draw {
   stroke-dasharray: 1;
-  animation: mark-draw 1.05s var(--ease-soft) forwards;
+  animation: mark-draw 0.42s var(--ease-soft) forwards;
 }
 @keyframes face-wake {
   from {
@@ -457,6 +492,48 @@ html[data-booted] .boot {
   transform-origin: center;
   animation: face-wake 0.45s var(--ease-soft) backwards;
   animation-delay: var(--wake-delay, 0s);
+}
+/* Inside the boot curtain everything is quicker, to fit its 0.45s of drawing:
+   the faces wake as the line reaches them and the name settles under it. */
+.boot .face-wake {
+  animation-duration: 0.2s;
+}
+.boot .rise-in {
+  animation-duration: 0.36s;
+}
+
+/* The footer's wave of faces (components/ui/WaveMark.tsx): the line draws
+   itself, then each face wakes in turn, once `data-drawn` is set as it scrolls
+   into view. Before that it waits undrawn. Under reduced motion it's simply
+   complete — see the floor at the bottom of this file. */
+.wave-mark .wave-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.4;
+}
+.wave-mark .wave-face {
+  opacity: 0;
+  transform: scale(0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wave-mark[data-drawn] .wave-line {
+  animation: wave-line 1.6s var(--ease-soft) forwards;
+}
+.wave-mark[data-drawn] .wave-face {
+  animation: wave-face 0.5s var(--ease-soft) var(--wake-delay, 0s) forwards;
+}
+@keyframes wave-line {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes wave-face {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Route progress bar — a thread of mint across the top during a navigation.
@@ -813,5 +890,13 @@ html[data-booted] .boot {
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+  }
+  /* The footer's wave mark: complete and still, with no wait for a delay. */
+  .wave-mark .wave-line,
+  .wave-mark .wave-face {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
   }
 }

@@ -16,8 +16,8 @@ import { bookingPage } from "@/lib/content/booking";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Book a Counselling or Assessment Session",
-  description: `Book counselling, an assessment or a reflective session with ${site.name}. Pick a time that suits you, tell us what brings you here, and we'll confirm by email.`,
+  title: bookingPage.seo.title,
+  description: bookingPage.seo.description,
   path: "/book",
   // No route-level opengraph-image file here, so name the sitewide card.
   images: SITE_SHARE_IMAGES,
@@ -34,7 +34,7 @@ export default async function BookPage() {
       <PageHeader
         trail={[{ name: "Book a session", path: "/book" }]}
         eyebrow={bookingPage.eyebrow}
-        title="Find a time that suits you"
+        title={bookingPage.title}
         intro={bookingPage.intro}
       />
 

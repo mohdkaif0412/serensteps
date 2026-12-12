@@ -6,7 +6,7 @@ import { Placeholder } from "@/components/ui/Placeholder";
 import { Botanical } from "@/components/ui/Botanical";
 import { practitionerBio } from "@/lib/content/about";
 import { PractitionerRegistration } from "@/components/sections/PractitionerRegistration";
-import { site } from "@/lib/site";
+import { practitionerName, site } from "@/lib/site";
 
 /**
  * "Meet your counsellor" — the named, registered practitioner, which is the
@@ -45,7 +45,7 @@ export function PractitionerBio() {
     {
       term: "Sessions",
       detail: site.location
-        ? `In person in ${site.location.locality}, online by video, and by phone`
+        ? `In person in ${site.serviceArea}, online by video, and by phone`
         : "Online by video, and by phone",
     },
   ];
@@ -65,20 +65,20 @@ export function PractitionerBio() {
           <Reveal motion="fade" className="relative mx-auto w-full max-w-sm lg:sticky lg:top-28 lg:col-span-4 lg:mx-0">
             {person.photo ? (
               <Photo
-                image={{ src: person.photo, alt: `${person.displayName}, ${person.jobTitle}` }}
+                image={{ src: person.photo, alt: `${practitionerName()}, ${person.jobTitle}` }}
                 mask="window-left"
                 sizes="(max-width: 1024px) 384px, 30vw"
                 className="aspect-[4/5] w-full shadow-lift"
               />
             ) : (
               <Placeholder
-                label={`Portrait of ${person.displayName}`}
+                label={`Portrait of ${practitionerName()}`}
                 brief="Vertical 4:5, at least 1600 × 2000 px. Natural window light from one side, in the counselling room; seated, relaxed, looking just past the camera, soft smile. Plain warm background (wall, plant, shelf). No studio backdrop, no heavy retouching."
                 className="aspect-[4/5] w-full rounded-[0.75rem] rounded-tl-[9rem] shadow-lift sm:rounded-tl-[14rem]"
               />
             )}
             <p className="mt-4 text-[0.95rem] text-muted">
-              {person.displayName} · {person.jobTitle}
+              {practitionerName()} · {person.jobTitle}
             </p>
             <PractitionerRegistration />
           </Reveal>
@@ -87,7 +87,7 @@ export function PractitionerBio() {
             <Reveal>
               <Eyebrow>{practitionerBio.eyebrow}</Eyebrow>
               <h2 className="font-display text-title text-forest">
-                {person.displayName}
+                {practitionerName()}
                 <span className="sr-only">, </span>
                 <span className="mt-2 block text-[0.55em] leading-tight text-forest-soft">
                   {person.jobTitle}

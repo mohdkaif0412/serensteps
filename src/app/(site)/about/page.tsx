@@ -12,20 +12,17 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Botanical } from "@/components/ui/Botanical";
 import { PathDivider } from "@/components/ui/PathDivider";
-import { aboutIntro, aboutPage, ourStory } from "@/lib/content/about";
+import { aboutIntro, aboutPage, aboutSeo, ourStory } from "@/lib/content/about";
 import { img } from "@/lib/images";
-import { bookingCta, site } from "@/lib/site";
+import { bookingCta } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { aboutPageJsonLd } from "@/lib/structured-data";
+import { AtAGlance } from "@/components/sections/AtAGlance";
 import { cn } from "@/lib/utils";
 
-const person = site.practitioner;
-
 export const metadata = pageMetadata({
-  title: person
-    ? `About ${person.displayName}, ${person.jobTitle}`
-    : "About Our Counselling Practice & Values",
-  description: person
-    ? `Meet ${person.displayName}, RCI-registered ${person.jobTitle.toLowerCase()} and founder of ${site.name} in ${site.location ? site.areaLabel : "India"}: how she works and the values behind each session.`
-    : `${site.name} is built on one belief: the strength to heal is already inside you. Read our story and the six values that shape every counselling session.`,
+  title: aboutSeo.title,
+  description: aboutSeo.description,
   path: "/about",
 });
 
@@ -34,20 +31,32 @@ export const metadata = pageMetadata({
  * steps down the page, then the counsellor herself, the story of the practice,
  * and the six values laid out as stepping stones — ending in the dawn CTA.
  */
+// The At a glance box reads the live session types; the same short
+// revalidate every content page carries, so a database-less build self-heals.
+export const revalidate = 300;
+
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={aboutPageJsonLd({
+          name: aboutSeo.heading,
+          description: aboutSeo.description,
+          dateModified: aboutPage.updated,
+        })}
+      />
       <PageHeader
         trail={[{ name: "About", path: "/about" }]}
-        eyebrow={`About ${site.name}`}
-        title="A gentle place to heal and grow"
+        eyebrow={aboutSeo.eyebrow}
+        title={aboutSeo.heading}
+        intro={aboutSeo.intro}
       />
 
       {/* The client's opening lines, each a step further in — then the invitation */}
       <section className="relative pb-24 pt-6 sm:pb-28">
         <Container>
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
-            <ul className="space-y-8 lg:col-span-8">
+            <ul className="space-y-8 lg:col-span-8 lg:row-start-1">
               {aboutIntro.map((line, i) => (
                 <Reveal
                   as="li"
@@ -64,7 +73,13 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <Reveal motion="unfold" delay={0.12} className="lg:col-span-4 lg:self-end">
+            {/* Beside both the opening lines and the facts, centred on them,
+                so neither leaves an empty column on the right. */}
+            <Reveal
+              motion="unfold"
+              delay={0.12}
+              className="lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:self-center"
+            >
               <div className="paper-note rotate-[1.2deg] rounded-[0.35rem] px-7 pb-7 pt-9">
                 <p className="font-display text-[1.6rem] leading-tight text-forest">
                   {aboutPage.invitation.heading}
@@ -81,6 +96,12 @@ export default function AboutPage() {
                 </Button>
               </div>
             </Reveal>
+
+            {/* The practical facts of the practice, after the opening lines. */}
+            <AtAGlance
+              subject={{ kind: "practice" }}
+              className="lg:col-span-8 lg:row-start-2 lg:mt-6"
+            />
           </div>
         </Container>
       </section>

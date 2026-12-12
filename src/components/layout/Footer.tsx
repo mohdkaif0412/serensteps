@@ -96,14 +96,18 @@ export function Footer() {
               </div>
               {/* Get in touch */}
               <div className="mt-10 text-[0.95rem]">
-                <h2 className="font-display text-[1.2rem] text-paper">
+                {/* Footer labels aren't headings: they'd add the same four h2s
+                    to the outline of every page. */}
+                <p className="font-display text-[1.2rem] text-paper">
                   Get in touch
-                </h2>
-                <ul className="mt-5 space-y-3">
+                </p>
+                {/* On a phone every row is a full 44px tap target; from lg the
+                    rows sit at their reading rhythm again. */}
+                <ul className="mt-3 lg:mt-5 lg:space-y-3">
                   <li>
                     <a
                       href={`mailto:${site.email}`}
-                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                      className="group inline-flex min-h-11 items-center gap-2.5 text-sage/85 transition-colors hover:text-paper lg:min-h-0"
                     >
                       <Mail
                         className="size-4 shrink-0 text-mint"
@@ -116,7 +120,7 @@ export function Footer() {
                   <li>
                     <a
                       href={site.phone.tel}
-                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                      className="group inline-flex min-h-11 items-center gap-2.5 text-sage/85 transition-colors hover:text-paper lg:min-h-0"
                     >
                       <Phone
                         className="size-4 shrink-0 text-mint"
@@ -131,7 +135,7 @@ export function Footer() {
                       href={site.phone.whatsapp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-2.5 text-sage/85 transition-colors hover:text-paper"
+                      className="group inline-flex min-h-11 items-center gap-2.5 text-sage/85 transition-colors hover:text-paper lg:min-h-0"
                     >
                       <WhatsAppIcon className="size-4 shrink-0 text-mint" />
                       <span className="link-underline">WhatsApp us</span>
@@ -144,7 +148,7 @@ export function Footer() {
                       source of truth. Hidden entirely until an address is
                       configured; see `location` in src/lib/site.ts. */}
                   {site.location && (
-                    <li>
+                    <li className="pt-2 lg:pt-0">
                       <address className="flex items-start gap-2.5 not-italic text-sage/85">
                         <MapPin
                           className="mt-1 size-4 shrink-0 text-mint"
@@ -176,7 +180,7 @@ export function Footer() {
                         aria-hidden="true"
                       />
                       <span>
-                        {site.openingHours.map((slot) => (
+                        {site.openingHoursText.map((slot) => (
                           <span key={slot} className="block">
                             {slot}
                           </span>
@@ -208,11 +212,11 @@ export function Footer() {
               &copy; {year} {site.name}. All rights reserved.
             </p>
             <div className="flex items-center gap-5">
-              <Link href="/privacy" className="link-underline transition-colors hover:text-paper">
-                Privacy
+              <Link href="/privacy" className="group inline-flex min-h-11 items-center transition-colors hover:text-paper">
+                <span className="link-underline">Privacy</span>
               </Link>
-              <Link href="/terms" className="link-underline transition-colors hover:text-paper">
-                Terms
+              <Link href="/terms" className="group inline-flex min-h-11 items-center transition-colors hover:text-paper">
+                <span className="link-underline">Terms</span>
               </Link>
             </div>
           </div>
@@ -231,17 +235,18 @@ function FooterLinkGroup({
 }) {
   return (
     <div>
-      <h2 className="font-display text-[1.2rem] text-paper">
+      <p className="font-display text-[1.2rem] text-paper">
         {title}
-      </h2>
-      <ul className="mt-5 space-y-3">
+      </p>
+      {/* 44px tap targets on a phone, the reading rhythm from lg. */}
+      <ul className="mt-3 lg:mt-5 lg:space-y-3">
         {links.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
-              className="link-underline text-sage/85 transition-colors hover:text-paper"
+              className="group inline-flex min-h-11 items-center py-1 text-sage/85 transition-colors hover:text-paper lg:min-h-0 lg:py-0"
             >
-              {item.label}
+              <span className="link-underline">{item.label}</span>
             </Link>
           </li>
         ))}

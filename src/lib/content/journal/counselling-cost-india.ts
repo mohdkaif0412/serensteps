@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -40,7 +41,7 @@ export const entry: JournalEntry = {
 <p>None of these questions is rude. They protect both of you, and the way someone answers them tells you a lot about how they work.</p>
 <h2>How do I know I'm paying for a qualified professional?</h2>
 <p>Ask what they trained in and whether they're registered. For psychologists, ask for their CRR number on the Rehabilitation Council of India's Central Rehabilitation Register and look it up yourself. A higher fee is no guarantee of quality, and a modest one isn't a warning sign. Registration and clear answers matter more than price.</p>
-<p>The <a href="https://rehabcouncil.nic.in/">Rehabilitation Council of India</a> maintains the Central Rehabilitation Register of qualified professionals, and its website links to a register search where you can look someone up by CRR number or name. Our guide to <a href="/blog/choosing-a-counsellor-zirakpur-tricity">choosing a counsellor or psychologist in the Chandigarh tricity</a> walks through that check step by step, along with the difference between a counsellor, a psychologist and a psychiatrist, and the red flags to notice.</p>
+<p>The <a href="https://rehabcouncil.nic.in/">Rehabilitation Council of India</a> maintains the Central Rehabilitation Register of qualified professionals, and its website links to a register search where you can look someone up by CRR number or name. Our guide to <a href="/blog/choosing-a-counsellor-zirakpur-tricity">choosing a counsellor or psychologist in the Chandigarh tricity</a> walks through that check step by step, and our guide to <a href="/blog/counsellor-psychologist-psychiatrist-india">counsellor, psychologist or psychiatrist</a> explains how their training and costs differ.</p>
 <blockquote><p>A fee you understand before you start is worth more than a bargain you're unsure about.</p></blockquote>
 <h2>Is online counselling cheaper than meeting in person?</h2>
 <p>Not always. Some practitioners charge the same for both, and some price them differently. What online sessions often save is everything around the session: travel, parking, time off work and arranging childcare. For someone in Chandigarh, Mohali or Panchkula with a long working day, that can matter as much as the fee itself.</p>
@@ -61,8 +62,8 @@ export const entry: JournalEntry = {
 </ul>
 <h2>Are there free or low-cost options for counselling in India?</h2>
 <p>Yes. India has a free-to-call national tele-mental-health service, Tele-MANAS, which is available round the clock. Government district hospitals and medical colleges run mental health outpatient clinics, many colleges have counselling cells, and some employers offer employee assistance programmes. Each is a real route to support, with its own strengths and limits.</p>
-<p>India's <a href="https://dghs.mohfw.gov.in/national-mental-health-programme.php">National Mental Health Programme</a>, run through the Ministry of Health and Family Welfare, describes Tele-MANAS as offering 24x7 tele-mental-health services through a toll-free number. The same page sets out the District Mental Health Programme, which provides outpatient and inpatient mental health services at district hospitals and medical colleges, counselling at community health centres, and outreach that includes college counselling and workplace stress management.</p>
-<table><thead><tr><th>Route to support</th><th>What it involves</th><th>Worth knowing</th></tr></thead><tbody><tr><td>Tele-MANAS</td><td>A free national phone service for mental health support, open 24x7</td><td>Good for a first conversation or a hard night, and can point you to local services</td></tr><tr><td>Government hospital or medical college clinic</td><td>Psychiatry and, where available, clinical psychology outpatient clinics</td><td>Low cost, but expect queues and shorter appointments</td></tr><tr><td>District Mental Health Programme</td><td>Mental health services through district hospitals and community health centres</td><td>Ask at your district hospital what's offered locally</td></tr><tr><td>College counselling cell</td><td>Counselling for enrolled students, usually free</td><td>Ask your college office or student welfare team</td></tr><tr><td>Employee assistance programme</td><td>A set number of confidential sessions paid for by an employer</td><td>Ask HR whether one exists and what it covers</td></tr><tr><td>Private practice</td><td>Sessions with a counsellor or psychologist you choose</td><td>Fees vary; ask the questions above before you begin</td></tr></tbody></table>
+<p>According to the <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2100593">Ministry of Health and Family Welfare</a>, Tele-MANAS is a 24x7 tele-mental-health service on a toll-free number, available in 20 languages. The ministry also reports that the <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2151235">District Mental Health Programme</a> has been sanctioned in 767 districts (as of August 2025). At community and primary health centres it lists outpatient services, assessment, counselling, continuing care and medicines, with an inpatient facility at district level, plus counselling in schools and colleges and workplace stress management.</p>
+<table><thead><tr><th>Route to support</th><th>What it involves</th><th>Worth knowing</th></tr></thead><tbody><tr><td>Tele-MANAS</td><td>A free national phone service for mental health support, open 24x7</td><td>Good for a first conversation or a hard night, and for working out next steps</td></tr><tr><td>Government hospital or medical college clinic</td><td>Psychiatry and, where available, clinical psychology outpatient clinics</td><td>Low cost, but expect queues and shorter appointments</td></tr><tr><td>District Mental Health Programme</td><td>Outpatient care, assessment and counselling through district hospitals and health centres</td><td>Ask at your district hospital what's offered locally</td></tr><tr><td>College counselling cell</td><td>Counselling for enrolled students, usually free</td><td>Ask your college office or student welfare team</td></tr><tr><td>Employee assistance programme</td><td>A set number of confidential sessions paid for by an employer</td><td>Ask HR whether one exists and what it covers</td></tr><tr><td>Private practice</td><td>Sessions with a counsellor or psychologist you choose</td><td>Fees vary; ask the questions above before you begin</td></tr></tbody></table>
 <p>These routes aren't in competition. Many people start with a free service, find words for what's happening, and later choose ongoing sessions somewhere that suits them. If you're in crisis, use the helplines below.</p>
 <h2>Does health insurance cover counselling in India?</h2>
 <p>Sometimes, but check your policy. The Mental Healthcare Act 2017 requires insurers to cover treatment of mental illness on the same basis as physical illness, and the insurance regulator has told insurers to comply. In practice, cover often centres on hospital treatment, so outpatient counselling sessions may or may not be included.</p>
@@ -76,7 +77,7 @@ export const entry: JournalEntry = {
 </ul>
 <h2>Where to go from here</h2>
 <p>Write down the questions that matter most to you, and ask them before you commit to anyone. At Serene Steps, fees are shown when you book or shared before your first session. You can begin with a free 15-minute intro call to ask about fees, format and fit, and our page on <a href="/services/individuals">counselling for individuals</a> explains how sessions work.</p>
-<p>Requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha, and nothing is set until she confirms it with you. Whoever you choose, a clear conversation about cost is a good first sign.</p>
+<p>Requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}, and nothing is set until she confirms it with you. Whoever you choose, a clear conversation about cost is a good first sign.</p>
 `,
   faqs: [
     {
@@ -104,12 +105,27 @@ export const entry: JournalEntry = {
       answer:
         "Ask how much notice they need to cancel or reschedule, whether a late cancellation or missed session is charged, and how to let them know. Ask too what happens if they need to cancel, or if an online call drops. Clear, written terms before you start make it easier to plan, and save awkward conversations later.",
     },
+    {
+      question: "Is seeing a psychiatrist more expensive than seeing a counsellor?",
+      answer:
+        "Not necessarily; they're priced differently. Therapy with a counsellor or psychologist usually means a series of longer sessions. A psychiatrist's care means consultations, follow-ups and the cost of any medicine. Government hospitals and medical colleges offer both at low cost. Ask each professional about fees, and what a typical course of care involves, before you begin.",
+    },
+    {
+      question: "What does the District Mental Health Programme offer?",
+      answer:
+        "It's the government's district-level mental health service, sanctioned in 767 districts as of August 2025. The health ministry lists outpatient care, assessment, counselling, continuing care and medicines at community and primary health centres, an inpatient facility at district level, and counselling in schools and colleges. Ask at your district hospital what's offered locally.",
+    },
   ],
   sources: [
     {
-      title: "National Mental Health Programme",
-      publisher: "Directorate General of Health Services, Ministry of Health and Family Welfare",
-      url: "https://dghs.mohfw.gov.in/national-mental-health-programme.php",
+      title: "Steps taken to Improve Mental Healthcare (press release, 1 August 2025)",
+      publisher: "Ministry of Health and Family Welfare, via PIB",
+      url: "https://pib.gov.in/PressReleasePage.aspx?PRID=2151235",
+    },
+    {
+      title: "Measures taken to Improve Mental Healthcare (press release, 7 February 2025)",
+      publisher: "Ministry of Health and Family Welfare, via PIB",
+      url: "https://pib.gov.in/PressReleasePage.aspx?PRID=2100593",
     },
     {
       title: "Insurance coverage for mental illness: A review through a lens of bioethics and the MHCA, 2017",
@@ -134,5 +150,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/services/individuals",
   related: ["/counselling/online-counselling", "/blog/choosing-a-counsellor-zirakpur-tricity"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

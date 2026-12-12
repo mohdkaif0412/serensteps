@@ -6,6 +6,7 @@ import {
 } from "@/lib/content/services";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/content/resources";
 import { topics, topicPath } from "@/lib/content/topics";
+import { getJournalEntry } from "@/lib/content/journal";
 import type { PublicPost } from "@/lib/queries";
 
 /**
@@ -28,7 +29,9 @@ export type ServiceLink = { href: string; label: string };
 export const serviceLinks: ServiceLink[] = [
   ...services.map((service) => ({
     href: servicePath(service.slug),
-    label: `${service.heading.lead} ${service.heading.accent}`,
+    // The lead alone ("Individual counselling for adults"): descriptive, and
+    // short enough for a link list. The place is said once, on the page.
+    label: service.heading.lead,
   })),
   { href: REFLECTIVE_PATH, label: "Astrology & tarot — reflective guidance" },
 ];
@@ -136,7 +139,11 @@ export function topicsForPost(
     .map((topic) => ({ href: topicPath(topic.slug), label: topic.eyebrow }));
 }
 
-/** The posts a service page should point at, most recent first. */
+/**
+ * The posts a service page should point at, most recent first: posts whose
+ * category or wording leads to the service, plus posts whose journal entry
+ * names it as their pillar or links to it from the body.
+ */
 export function postsForService(
   service: Pick<Service, "slug"> | "astrology-tarot",
   posts: PublicPost[],
@@ -144,8 +151,15 @@ export function postsForService(
 ): PublicPost[] {
   const path =
     service === "astrology-tarot" ? REFLECTIVE_PATH : servicePath(service.slug);
+  const linksHere = (post: PublicPost) => {
+    const entry = getJournalEntry(post.slug);
+    return entry ? entry.pillar === path || entry.related.includes(path) : false;
+  };
   return posts
-    .filter((post) => servicesForPost(post, 3).some((link) => link.href === path))
+    .filter(
+      (post) =>
+        linksHere(post) || servicesForPost(post, 3).some((link) => link.href === path),
+    )
     .slice(0, limit);
 }
 
@@ -202,4 +216,59 @@ export function glossaryMentionedIn(text: string, limit = 4): GlossaryEntry[] {
     .sort((a, b) => b.hits - a.hits)
     .slice(0, limit)
     .map(({ entry }) => entry);
+}
+
+/* ── Draft-link safety net ────────────────────────────────────────── */
+
+/**
+ * Posts start as drafts, and copy elsewhere may already link to them (a
+ * topic's related reading, a guide section's closing link, another post's
+ * body). These helpers keep a link to /blog/<slug> off the page until that
+ * post is published, so it appears on its own the day it goes live and a
+ * reader never lands on a 404. Pass the set from `getPublishedSlugSet()`.
+ */
+
+const POST_HREF = /^(?:https?:\/\/[^/]+)?\/blog\/([a-z0-9-]+)\/?(?:[?#].*)?$/i;
+
+/** The post slug an href points at, or undefined if it isn't a post link. */
+export function postSlugOf(href: string): string | undefined {
+  return href.match(POST_HREF)?.[1];
+}
+
+/** True unless `href` is a link to a post that isn't published. */
+export function isLiveHref(href: string, published: ReadonlySet<string>): boolean {
+  const slug = postSlugOf(href);
+  return slug === undefined || published.has(slug);
+}
+
+/** A content module's list of post slugs, keeping only the published ones, in order. */
+export function onlyPublished(slugs: readonly string[], published: ReadonlySet<string>): string[] {
+  return slugs.filter((slug) => published.has(slug));
+}
+
+/**
+ * Guide sections with any closing `link` to an unpublished post removed (the
+ * whole sentence goes: it exists to introduce the link).
+ */
+export function withLiveLinks<T extends { link?: { href: string } }>(
+  sections: readonly T[],
+  published: ReadonlySet<string>,
+): T[] {
+  return sections.map((section) =>
+    section.link && !isLiveHref(section.link.href, published)
+      ? { ...section, link: undefined }
+      : section,
+  );
+}
+
+/**
+ * Post-body HTML (from the database) with every <a> to an unpublished post
+ * replaced by its text, so the sentence still reads but leads nowhere.
+ */
+export function unwrapUnpublishedPostLinks(html: string, published: ReadonlySet<string>): string {
+  return html.replace(
+    /<a\b[^>]*\bhref\s*=\s*(["'])([^"']*)\1[^>]*>([\s\S]*?)<\/a>/gi,
+    (whole, _quote: string, href: string, inner: string) =>
+      isLiveHref(href.trim(), published) ? whole : inner,
+  );
 }

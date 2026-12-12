@@ -31,6 +31,20 @@ export type GuideSection = {
   bullets?: string[];
   /** Optional comparison table. */
   table?: { caption: string; columns: string[]; rows: string[][] };
+  /**
+   * An internal link set in the closing line of the section, e.g. "See
+   * <how to find the Dhakoli room>." Kept as data rather than markup inside
+   * the copy, so the plain-text documents built from it stay clean.
+   */
+  link?: InlineLink;
+};
+
+/** A sentence with one internal link in it: `before` + linked `label` + `after`. */
+export type InlineLink = {
+  before?: string;
+  label: string;
+  href: string;
+  after?: string;
 };
 
 /** A topic landing page, e.g. /counselling/anxiety. */
@@ -49,16 +63,27 @@ export type Topic = {
   metaDescription: string;
   /** Small label above the H1, e.g. "Anxiety counselling". */
   eyebrow: string;
-  /** The H1: keyword-focused, natural, e.g. "Counselling for anxiety in Zirakpur and online". */
+  /** The H1: keyword-focused, natural, e.g. "Anxiety counselling in the Chandigarh tricity and online". */
   h1: string;
   /** 40–60 word summary directly under the H1: what it is and how we help. */
   summary: string;
   /** Short label for links and breadcrumbs, e.g. "Anxiety". */
   label: string;
+  /**
+   * One plain line, "Who it's for" in the At a glance box and llms-full.txt:
+   * the people this guide is written for, e.g. "Adults and teens whose …".
+   */
+  forWhom: string;
   /** 4–6 question-shaped sections. */
   sections: GuideSection[];
   /** Signs it's time to reach out — non-urgent. The template adds the crisis block itself. */
   whenToReachOut: string[];
+  /**
+   * The question the `whenToReachOut` list answers, as its H2 — "Who is
+   * anxiety counselling for?". Leave it out where a section already asks
+   * that (career assessment); the list is then "When is it time to reach out?".
+   */
+  whoForHeading?: string;
   /** 5–8 questions people actually search. */
   faqs: QA[];
   /** 3–6 sources, every URL checked. */
@@ -75,6 +100,11 @@ export type Topic = {
 
 /** The answer-first additions to a service page. */
 export type ServiceGuide = {
+  /**
+   * The direct answer to the page's main question, 40–60 words, set right
+   * under the H1. The client's own intro follows it in the body.
+   */
+  answer: string;
   /** "Who is … counselling for?" */
   whoFor: GuideSection;
   /** "What happens in a session?" */

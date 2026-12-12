@@ -57,6 +57,8 @@ type BaseProps = {
   className?: string;
   children: ReactNode;
   href?: string;
+  /** Passed to next/link for internal hrefs; `false` stops viewport prefetching. */
+  prefetch?: boolean;
 };
 
 type ButtonProps = BaseProps &
@@ -73,6 +75,7 @@ export function Button({
   size = "md",
   className,
   href,
+  prefetch,
   children,
   ...rest
 }: ButtonProps) {
@@ -94,7 +97,7 @@ export function Button({
       );
     }
     return (
-      <Link href={href} className={classes} {...anchorProps}>
+      <Link href={href} prefetch={prefetch} className={classes} {...anchorProps}>
         {children}
       </Link>
     );

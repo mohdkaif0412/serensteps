@@ -1,11 +1,15 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
   slug: "anxiety-and-overthinking",
-  title: "When your mind won't stop: gentle ways back to the present",
-  seoTitle: "Overthinking and Anxiety: Gentle Ways Back",
+  // Narrowed to grounding techniques (Dec 2026): /counselling/overthinking
+  // owns "what is overthinking" and "how to stop overthinking", and the draft
+  // how-to-stop-overthinking-at-night owns the night-time angle.
+  title: "Grounding techniques for anxiety: gentle ways back to the present",
+  seoTitle: "Grounding Techniques for Anxiety",
   excerpt:
-    "What overthinking is, why it feels like protection, gentle ways back to the present, and when anxiety and worry are worth talking through with someone.",
+    "Gentle grounding techniques for when anxious thoughts loop: how to notice the spiral, settle your body, park a worry, and know when to talk to someone.",
   cluster: "anxiety",
   publishedAt: "2026-06-10",
   status: "PUBLISHED",
@@ -13,9 +17,9 @@ export const entry: JournalEntry = {
     "You usually can't think your way out of overthinking, but you can step out of it. Noticing the loop, naming it, and gently bringing your attention back to your body and the room around you gives an anxious mind some breathing space. With practice, and sometimes with support, the loops get shorter and lose some of their grip.",
   content: `
 <p>Anxiety loves a story about the future. It replays conversations, rehearses worst cases, and convinces us that if we just think hard enough, we'll finally feel safe. But overthinking rarely delivers the certainty it promises.</p>
-<p>This guide explains what overthinking is, why it feels so convincing, a few soft and practical ways back to the present, and when it's worth reaching out for support.</p>
-<h2>What is overthinking?</h2>
-<p>Overthinking is going over the same thoughts again and again without reaching a decision or feeling any better. It usually takes two forms: <strong>worry</strong>, which runs ahead into "what if" futures, and <strong>rumination</strong>, which circles back over things already said or done. Both feel productive in the moment. Neither tends to move you forward.</p>
+<p>This piece is about grounding: small, practical ways to step out of an anxious loop and back into the present. If you'd like to understand overthinking itself, what it is and why it happens, our <a href="/counselling/overthinking">guide to overthinking</a> covers that in depth.</p>
+<h2>What does an anxious thought loop look like?</h2>
+<p>An anxious loop is the same worry replaying without reaching a decision or bringing any relief. It may run ahead into "what if" futures or circle back over something already said or done. Catching it early is what makes grounding work, so it helps to know how yours tends to sound.</p>
 <p>It can sound like:</p>
 <ul>
 <li>Replaying a message you sent on the family WhatsApp group, word by word, hunting for what might have gone wrong.</li>
@@ -23,12 +27,12 @@ export const entry: JournalEntry = {
 <li>Asking yourself "why did I say that?" or "what if they're upset with me?" long after the moment has passed.</li>
 <li>Struggling with small decisions because every option seems to carry a risk.</li>
 </ul>
-<h2>Why does overthinking feel like it's helping?</h2>
+<h2>Why does the loop feel like it's helping?</h2>
 <p>Overthinking feels helpful because it looks like preparation. If you consider every outcome, surely nothing can take you by surprise. But real problem-solving ends in a decision or an action, while overthinking circles back to where it started. The relief it offers is brief, and the next loop often begins soon after.</p>
 <p>A simple check, after a few minutes of thinking: <em>is there a next step here I can actually take?</em> If yes, take it, or write it down for later. If the honest answer is no, you're probably in a loop rather than solving a problem, and that's your cue to try something different.</p>
 <p>In many Indian homes, worry is also a way of showing care. A parent who frets about every exam result, or a family that discusses one decision for weeks, can teach us that thinking harder is the responsible thing to do. It's worth noticing where your own habit was learned.</p>
-<h2>Is overthinking a sign of an anxiety disorder?</h2>
-<p>Not necessarily. Everyone worries sometimes, and overthinking on its own isn't a diagnosis. The difference is usually about intensity and impact: the NHS says generalised anxiety disorder is more likely if you feel anxious most of the time and it affects your everyday life. Only a qualified professional can assess that properly.</p>
+<h2>Why does worry show up in your body?</h2>
+<p>Worry isn't only a thought: it sets off the body's alarm, so a loop often comes with a tight chest, a restless stomach or broken sleep. That's also why grounding starts with the body. Whether everyday worry has become an anxiety disorder is something only a qualified professional can assess; our <a href="/counselling/anxiety">anxiety counselling guide</a> explains the difference.</p>
 <p>The World Health Organization describes anxiety disorders as fear and worry that is <a href="https://www.who.int/news-room/fact-sheets/detail/anxiety-disorders">both intense and excessive</a>, and calls them the most common of all mental disorders, affecting an estimated 470 million people worldwide in 2023. It also notes that highly effective treatments exist.</p>
 <p>Anxiety isn't only in your head. The <a href="https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/">NHS lists symptoms</a> such as:</p>
 <ul>
@@ -68,7 +72,7 @@ export const entry: JournalEntry = {
 <li><strong>Limit the reassurance-seeking.</strong> Asking a friend the same question many times, or searching symptoms online again and again, tends to feed the loop rather than settle it.</li>
 <li><strong>Do one small thing.</strong> If a next step exists, take it, even if it's tiny. Action ends a loop in a way that thinking rarely does.</li>
 </ul>
-<h2>How can counselling help with anxiety and overthinking?</h2>
+<h2>Where does counselling fit in?</h2>
 <p>Counselling gives you a steady place to understand what feeds your loops and to practise new ways of responding to them. Rather than simply telling you to "stop worrying", a counsellor helps you notice your patterns, work out where they come from, and build skills that make worry easier to live with and less in charge.</p>
 <p>One well-researched approach is cognitive behavioural therapy (CBT). The NHS describes it as a talking therapy where a therapist <a href="https://www.nhs.uk/tests-and-treatments/cognitive-behavioural-therapy-cbt/">helps you change how you think and act</a>. In a typical session you talk about situations you find difficult and how they make you think, feel and act, then work on things like:</p>
 <ul>
@@ -78,7 +82,7 @@ export const entry: JournalEntry = {
 </ul>
 <p>The NHS lists talking therapies, usually CBT, among the main treatments for generalised anxiety disorder, with medicine as another option. Medicines are prescribed by doctors, such as a psychiatrist; counsellors don't prescribe, and counselling can sit alongside medical care.</p>
 <p>Our pages on <a href="/counselling/anxiety">anxiety counselling</a> and <a href="/counselling/overthinking">overthinking</a> explain more about how counselling can help, and <a href="/services/individuals">individual counselling</a> describes what working together looks like for adults.</p>
-<h2>When should I get help for overthinking?</h2>
+<h2>When is it time to talk to someone?</h2>
 <p>It's worth reaching out when overthinking has stopped being an occasional visitor and started shaping your days. You don't have to wait until it feels unbearable. Support can help at any stage, and a pattern is often easier to loosen before it has settled in for years. These signs suggest it's time:</p>
 <ul>
 <li>You worry most days, and it has been going on for weeks or months.</li>
@@ -90,13 +94,13 @@ export const entry: JournalEntry = {
 <p>If you're having thoughts of harming yourself, or you feel unsafe, please don't wait for an appointment. If you're in crisis, use the helplines below to talk to someone today.</p>
 <h2>Where to go from here</h2>
 <p>If the loop feels relentless, that's worth exploring with support, not because you're failing, but because you deserve to feel steadier. A free 15-minute intro call is a gentle place to start: a short, no-pressure conversation about what you need, with no commitment to anything more.</p>
-<p>You can <a href="/book">request one here</a>. Ms. Isha reads every request herself, and nothing is set until she confirms it with you. Until then, try one anchor from this page the next time the loop starts, and notice what changes, even slightly.</p>
+<p>You can <a href="/book">request one here</a>. ${practitionerName()} reads every request herself, and nothing is set until she confirms it with you. Until then, try one anchor from this page the next time the loop starts, and notice what changes, even slightly.</p>
 `,
   faqs: [
     {
-      question: "Is overthinking a mental illness?",
+      question: "What is a grounding technique?",
       answer:
-        "No, overthinking on its own isn't a diagnosis. Everyone worries or replays things sometimes. It can be part of anxiety or low mood, though, especially when it's present most days, feels hard to control and affects your sleep, work or relationships. A qualified professional can help you understand what's going on without jumping to labels.",
+        "A grounding technique is a simple way of bringing your attention back to the present moment, usually through your senses, your breath or your body: feeling your feet on the floor, slowing your out-breath, or naming what you can see. It doesn't solve the worry, but it can settle your body enough to think more clearly.",
     },
     {
       question: "What is the difference between worry and rumination?",
@@ -143,5 +147,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/counselling/anxiety",
   related: ["/counselling/overthinking", "/services/individuals"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

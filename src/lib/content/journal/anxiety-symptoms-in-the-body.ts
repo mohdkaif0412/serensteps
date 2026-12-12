@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -60,7 +61,7 @@ export const entry: JournalEntry = {
 <p>The WHO describes psychological interventions as <a href="https://www.who.int/news-room/fact-sheets/detail/anxiety-disorders">essential treatments for anxiety disorders</a>, with cognitive-behavioural approaches having the strongest evidence. The NIMH calls cognitive behavioural therapy (CBT) the "gold standard" psychotherapy for generalised anxiety. In counselling, you can explore what sets the symptoms off, learn to read the body's signals without panicking, and practise steadier responses at your own pace.</p>
 <p>Physical tension often builds up when work or caregiving pressure goes on for months. If that sounds familiar, our page on <a href="/counselling/stress-burnout">stress and burnout</a> may help, and our page on <a href="/counselling/anxiety">counselling for anxiety</a> explains how sessions can support you. If you're in crisis, use the helplines below.</p>
 <h2>Where to go from here</h2>
-<p>Start by getting any new or worrying symptoms checked by a doctor, then pick one practice for this week, such as five minutes of slow breathing each evening. If your body keeps sounding the alarm, it may help to talk it through. Serene Steps offers a free 15-minute intro call, and requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha. Nothing is set until she confirms it with you.</p>
+<p>Start by getting any new or worrying symptoms checked by a doctor, then pick one practice for this week, such as five minutes of slow breathing each evening. If your body keeps sounding the alarm, it may help to talk it through. Serene Steps offers a free 15-minute intro call, and requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}. Nothing is set until she confirms it with you.</p>
 `,
   faqs: [
     {

@@ -4,12 +4,13 @@ export const topic: Topic = {
   slug: "anxiety",
   metaTitle: "Anxiety Counselling in the Tricity & Online",
   metaDescription:
-    "Counselling for anxiety, constant worry and panic in the tricity, or online and by phone across India. Understand what drives it and learn to feel steadier.",
+    "Counselling for anxiety, constant worry and panic in the Chandigarh tricity, or online and by phone across India. Understand it and learn to feel steadier.",
   eyebrow: "Anxiety counselling",
-  h1: "Anxiety counselling in the tricity and online",
+  h1: "Anxiety counselling in the Chandigarh tricity and online",
   summary:
     "Anxiety is your mind and body bracing for a threat, even when none is in front of you. Counselling at Serene Steps gives you a calm, confidential space to understand what keeps the alarm going and to build ways of coping, in person in the tricity or online by video or phone.",
   label: "Anxiety",
+  forWhom: "Adults, teens and children whose worry, fear or panic is getting in the way of daily life",
   sections: [
     {
       heading: "What is anxiety?",
@@ -71,7 +72,7 @@ export const topic: Topic = {
         "Small steps back towards the things anxiety has taken from you",
       ],
       body: [
-        "Sessions are available in person at our practice in Dhakoli, Zirakpur, or by video, phone or WhatsApp call from anywhere in India. How many sessions you'll need varies; you'll review progress together as you go.",
+        "Sessions are available in person at our counselling room in the Chandigarh tricity, or by video, phone or WhatsApp call from anywhere in India. How many sessions you'll need varies; you'll review progress together as you go.",
       ],
     },
     {
@@ -82,8 +83,16 @@ export const topic: Topic = {
         "Counselling doesn't replace medical care, and we don't prescribe medication.",
         "If you're in crisis or thinking about harming yourself, use the helplines on this page straight away.",
       ],
+      // A draft post: the sentence appears once it's published (see withLiveLinks).
+      link: {
+        before: "Not sure who does what? Read ",
+        label: "counsellor, psychologist or psychiatrist: who to see in India",
+        href: "/blog/counsellor-psychologist-psychiatrist-india",
+        after: ".",
+      },
     },
   ],
+  whoForHeading: "Who is anxiety counselling for?",
   whenToReachOut: [
     "Worry or fear is there most days and is hard to switch off",
     "You've started avoiding places, people or tasks because of how they make you feel",
@@ -149,9 +158,19 @@ export const topic: Topic = {
       publisher: "NHS",
       url: "https://www.nhs.uk/conditions/overactive-thyroid-hyperthyroidism/",
     },
+    {
+      title: "Clinical Practice Guidelines for the Management of Generalised Anxiety Disorder (GAD) and Panic Disorder (PD)",
+      publisher: "Indian Psychiatric Society, via Indian Journal of Psychiatry (PubMed Central)",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5310105/",
+    },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "children-teens"],
   relatedPosts: ["anxiety-and-overthinking", "the-first-step-into-therapy"],
   relatedTopics: ["overthinking", "stress-burnout", "depression", "online-counselling"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

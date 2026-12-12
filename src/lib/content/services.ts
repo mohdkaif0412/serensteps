@@ -16,6 +16,14 @@ import { img, type SiteImage } from "@/lib/images";
 export type SubServiceGroup = {
   title: string;
   items: string[];
+  /**
+   * An optional one-line gloss per item, keyed by the item, shown under it in
+   * the single-list "How we help" layout. Drawn from the page's own concerns
+   * list, so no new claims are made — it only says which of those concerns
+   * each kind of work takes in. Page-only: the JSON-LD and llms documents
+   * read `items`.
+   */
+  notes?: Record<string, string>;
 };
 
 export type Service = {
@@ -31,12 +39,14 @@ export type Service = {
    * was about.
    */
   heading: { lead: string; accent: string };
-  /** <title> text, before the " — <brand>" template. Aim for 35–45 chars. */
+  /** <title> text, before the " — <brand>" template. At most 45 chars, so it fits with the brand. */
   metaTitle: string;
-  /** Meta description, 140–160 chars. */
+  /** Meta description, 140–155 chars. */
   metaDescription: string;
   /** Short audience label for chips/nav. */
   audience: string;
+  /** One plain line, "Who it's for" in the At a glance box and llms-full.txt. */
+  forWhom: string;
   intro: string;
   /** What people arrive carrying. */
   concerns: string[];
@@ -52,11 +62,12 @@ export const services: Service[] = [
     slug: "children-teens",
     title: "Children & Teens",
     breadcrumb: "Child & teen counselling",
-    heading: { lead: "Child psychologist & teen counselling", accent: "in the tricity and online" },
+    heading: { lead: "Child psychologist & teen counselling", accent: "in the Chandigarh tricity and online" },
     metaTitle: "Child Psychologist in the Tricity & Online",
     metaDescription:
-      "Child and teen counselling, developmental assessment and career testing with an RCI-registered psychologist in the Chandigarh tricity, or online across India.",
+      "Child and teen counselling, developmental screening and career assessment with an RCI-registered psychologist, in the Chandigarh tricity or online.",
     audience: "Children & Teens",
+    forWhom: "Children and teenagers, with parents involved as much or as little as helps",
     intro:
       "We support children and adolescents in building emotional resilience, confidence, and healthy relationships, while helping them navigate the challenges of growing up. We provide a safe, compassionate, and non-judgmental space where young people can express themselves, understand their emotions, and develop practical coping skills.",
     concerns: [
@@ -111,11 +122,14 @@ export const services: Service[] = [
     slug: "individuals",
     title: "Individual",
     breadcrumb: "Individual counselling",
-    heading: { lead: "Individual counselling", accent: "for adults" },
-    metaTitle: "Individual Counselling for Anxiety & Stress",
+    heading: { lead: "Individual counselling for adults", accent: "in the Chandigarh tricity and online" },
+    // Framed by who it's for, not by concern: /counselling/anxiety and
+    // /counselling/stress-burnout own those searches.
+    metaTitle: "Individual Counselling for Adults",
     metaDescription:
-      "Individual counselling for adults facing anxiety, stress, low mood, grief, relationship problems or life changes, in a safe, confidential and supportive space.",
+      "Individual counselling for adults in the Chandigarh tricity and online: a confidential space to work through worry, low mood, grief, burnout or change.",
     audience: "Individuals",
+    forWhom: "Adults who want a confidential space of their own",
     intro:
       "Life can be overwhelming, and you don't have to face it alone. We provide a safe, confidential, and supportive space where adults can explore their thoughts, emotions, and life experiences without judgment. Together, we work to understand the root of your concerns, develop healthy coping strategies, and build resilience for lasting emotional well-being.",
     concerns: [
@@ -140,6 +154,13 @@ export const services: Service[] = [
           "Relationship problems",
           "Life changes and transitions",
         ],
+        notes: {
+          "Stress and anxiety": "Overthinking, constant worry, perfectionism and burnout.",
+          "Depression and sadness": "Feeling stuck, low or emotionally numb, or never good enough.",
+          "Grief and loss": "Grieving a loss, and finding your feet after a major change.",
+          "Relationship problems": "People-pleasing, boundaries, and trouble trusting others.",
+          "Life changes and transitions": "Questioning your identity, purpose or sense of self.",
+        },
       },
     ],
     closing:
@@ -150,11 +171,12 @@ export const services: Service[] = [
     slug: "couples-families",
     title: "Couples & Family",
     breadcrumb: "Couples & family counselling",
-    heading: { lead: "Couples & family counselling", accent: "in the tricity and online" },
+    heading: { lead: "Couples & family counselling", accent: "in the Chandigarh tricity and online" },
     metaTitle: "Couples Counselling in the Tricity & Online",
     metaDescription:
-      "Couples and family counselling in the Chandigarh tricity, or online: for conflict, communication, trust, in-law tension and parenting stress. Free intro call.",
+      "Couples and family counselling in the Chandigarh tricity or online: conflict, communication, trust, in-law tension and parenting stress. Free intro call.",
     audience: "Couples & Families",
+    forWhom: "Couples, and families who want to work on how they get along",
     intro:
       "Strong relationships are built on trust, understanding, and meaningful communication — but every family and couple experiences challenges along the way. We provide a safe, compassionate, and non-judgmental space where couples and families can work through conflicts, strengthen emotional connections, and build healthier relationships. Whether you're facing communication difficulties, recurring conflicts, parenting challenges, major life transitions, or the impact of past emotional wounds, our goal is to help every family member feel heard, respected, and supported.",
     concerns: [
@@ -179,6 +201,14 @@ export const services: Service[] = [
           "Relationship management",
           "Major life transitions",
         ],
+        notes: {
+          "Couple counselling":
+            "Communication breakdowns, repeating fights, and healing after betrayal.",
+          "Relationship management":
+            "Shared boundaries, resentment, and rebuilding trust and closeness.",
+          "Major life transitions":
+            "Parenting and co-parenting, caregiving, and the stress of big changes.",
+        },
       },
     ],
     closing:
@@ -238,12 +268,16 @@ export const serviceJourney: JourneyStep[] = [
  * section below them — never presented as a kind of therapy.
  */
 export const servicesIndexCopy = {
-  metaTitle: "Counselling & Assessment Services in the Tricity",
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  metaTitle: "Counselling & Assessment Services",
   metaDescription:
-    "Counselling and psychological assessment for children, teens, adults, couples and families, online and in the Chandigarh tricity. Fees, formats and how to begin.",
-  eyebrow: "Counselling & assessment services",
+    "Counselling and psychological assessment for children, teens, adults, couples and families in the Chandigarh tricity and online. Fees, formats and booking.",
+  eyebrow: "Our services",
+  /** The h1. The eyebrow above it is a visible label, not part of it. */
+  title: "Counselling & assessment services, whichever way you begin",
   intro:
-    "Counselling and psychological assessment for children and teens, individuals, and couples and families — online, by phone, or in person in the tricity. Choose the page that fits who the support is for.",
+    "Counselling and psychological assessment for children and teens, individuals, and couples and families — online, by phone, or in person in the Chandigarh tricity. Choose the page that fits who the support is for.",
   clinical: {
     eyebrow: "Counselling & psychological assessment",
     lede: "Evidence-based counselling and testing, shaped around who is in the room. Each page explains what we work on, how sessions run, and common questions.",
@@ -263,6 +297,10 @@ export const servicesIndexCopy = {
 } as const;
 
 export const reflectiveIntro = {
+  /** Last change to /services/astrology-tarot's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  /** The /services/astrology-tarot h1. */
+  title: "Astrology & tarot as reflective guidance, not prediction",
   heading: "Reflective Guidance Through a Unique Integrative Approach",
   body: [
     "At Serene Steps, astrology and tarot are not used to predict or control your future. Instead, they are used as reflective tools that help you explore patterns, emotions, relationships, strengths, fears, and life decisions alongside evidence-based psychological understanding.",

@@ -18,9 +18,11 @@ import {
   resourcesIntro,
   resourcesNote,
   resourcesReading,
+  resourcesUpdated,
 } from "@/lib/content/resources";
 import { topics, topicPath } from "@/lib/content/topics";
-import { contentLastModifiedDate } from "@/lib/content-date";
+import { getPublishedPostBySlug, getPublishedSlugSet } from "@/lib/queries";
+import { onlyPublished } from "@/lib/links";
 
 export const metadata = pageMetadata({
   title: "Therapy Terms Explained in Plain Language",
@@ -42,7 +44,21 @@ export const metadata = pageMetadata({
  * depends on JavaScript to be readable or indexable. The client layer adds only
  * navigation — a scroll-spy rail and a filter over terms already on the page.
  */
-export default function ResourcesPage() {
+// The reading list includes journal guides once they're published; the same
+// short revalidate every content page carries. See src/lib/db.ts.
+export const revalidate = 300;
+
+export default async function ResourcesPage() {
+  const published = await getPublishedSlugSet();
+  const readingPosts = (
+    await Promise.all(
+      onlyPublished(resourcesReading.posts, published).map((slug) => getPublishedPostBySlug(slug)),
+    )
+  ).filter((post) => post !== null);
+  const reading = [
+    ...topics.map((topic) => ({ href: topicPath(topic.slug), label: topic.label, note: topic.h1 })),
+    ...readingPosts.map((post) => ({ href: `/blog/${post.slug}`, label: post.title, note: post.excerpt })),
+  ];
   const clusters = glossary.map((cluster) => ({
     slug: cluster.slug,
     title: cluster.title,
@@ -54,8 +70,8 @@ export default function ResourcesPage() {
 
       <PageHeader
         trail={[{ name: "Resources", path: "/resources" }]}
-        eyebrow="Therapy terms explained"
-        title="The words for it, in plain language"
+        eyebrow="Resources"
+        title="Therapy terms explained in plain language"
         intro={resourcesIntro}
       />
 
@@ -126,16 +142,16 @@ export default function ResourcesPage() {
               <Botanical name="sprig" className="mt-8 hidden h-24 w-auto text-sage-deep/60 lg:block" />
             </Reveal>
             <ol className="border-t border-forest/15 lg:col-span-8">
-              {topics.map((topic, i) => (
+              {reading.map((item, i) => (
                 <Reveal
                   as="li"
-                  key={topic.slug}
+                  key={item.href}
                   motion="fade"
                   delay={0.03 * i}
                   className="border-b border-forest/15"
                 >
                   <Link
-                    href={topicPath(topic.slug)}
+                    href={item.href}
                     className="group grid min-h-16 grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 py-5"
                   >
                     <span
@@ -146,10 +162,10 @@ export default function ResourcesPage() {
                     </span>
                     <span>
                       <span className="link-underline font-display text-[1.3rem] leading-snug text-forest">
-                        {topic.label}
+                        {item.label}
                       </span>
                       <span className="mt-1 block text-[0.98rem] leading-relaxed text-muted">
-                        {topic.h1}
+                        {item.note}
                       </span>
                     </span>
                     <ArrowRight
@@ -168,9 +184,7 @@ export default function ResourcesPage() {
         <Container>
           <p className="text-[0.95rem] text-muted">
             Last updated{" "}
-            <time dateTime={contentLastModifiedDate()}>
-              {contentLastModifiedDate()}
-            </time>
+            <time dateTime={resourcesUpdated}>{resourcesUpdated}</time>
             . Missing a word?{" "}
             <Link href="/contact" className="link-underline font-semibold text-forest">
               Ask us

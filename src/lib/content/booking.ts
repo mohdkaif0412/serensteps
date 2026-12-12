@@ -9,9 +9,19 @@
  */
 
 import { helplines } from "@/lib/content/crisis";
+import { site } from "@/lib/site";
 
 export const bookingPage = {
-  eyebrow: "Book a session",
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  seo: {
+    title: "Book a Counselling or Assessment Session",
+    // A request, not a confirmed booking: see AGENTS.md › Booking.
+    description: `Book counselling, an assessment or a reflective session with ${site.name}. Pick a time, tell us what brings you here, and we'll be in touch to confirm it.`,
+  },
+  eyebrow: "Booking",
+  /** The h1. */
+  title: "Book a session at a time that suits you",
   intro:
     "Choose what kind of support you're looking for, pick a time that suits you, and tell us a little about what's bringing you here. It takes about a minute, and nothing is confirmed until we've written back.",
   /** Shown beside the flow — what happens after they press the button. */

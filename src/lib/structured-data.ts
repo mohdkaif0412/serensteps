@@ -1,6 +1,7 @@
 import { site } from "@/lib/site";
-import { MODE_LABELS } from "@/lib/booking/constants";
-import type { PublicPost, PublicFaqGroup } from "@/lib/queries";
+import { MODE_LABELS, type SessionMode } from "@/lib/booking/constants";
+import type { PublicPost, PublicFaqGroup, PublicSessionType } from "@/lib/queries";
+import { sessionTypesForService, sessionTypesForTopic } from "@/lib/content/fees";
 import {
   services,
   astrologyServices,
@@ -13,7 +14,9 @@ import {
 } from "@/lib/content/services";
 import { topicPath, type Topic } from "@/lib/content/topics";
 import { locationPath, type LocationPage } from "@/lib/content/locations";
-import type { JournalEntry } from "@/lib/content/journal";
+import { getJournalEntry, type JournalEntry } from "@/lib/content/journal";
+import { postLastModified } from "@/lib/content-date";
+import { absoluteUrl } from "@/lib/seo";
 
 /**
  * JSON-LD for the whole site.
@@ -23,11 +26,25 @@ import type { JournalEntry } from "@/lib/content/journal";
  * every other node points at. That keeps search engines and answer engines from
  * seeing two competing descriptions of the same practice.
  *
+ * The page's nodes and the sitewide ones form one connected graph: every
+ * page-level node points at the sitewide nodes by `@id`, and every bare
+ * `{ "@id" }` reference resolves to a node emitted on the same page (the
+ * sitewide graph from the layout, plus the page's own blocks). Several
+ * <script> blocks on one page are one graph to a JSON-LD processor: nodes
+ * merge by `@id`.
+ *
  * IDs (fragment-scoped, so they're stable across environments):
- *   #organization  the practice
- *   #website       the site itself
- *   #practitioner  the named clinician, when configured
- *   #blog          the journal
+ *   /#organization          the practice
+ *   /#website               the site itself
+ *   /about#practitioner     the named clinician, when configured
+ *   /blog#blog              the journal
+ *   <page>#webpage          the page itself (WebPage / MedicalWebPage / ProfilePage)
+ *   <page>#breadcrumb       its BreadcrumbList (rendered by <Breadcrumbs>)
+ *   <page>#service          the service a service or topic page describes
+ *   <page>#faq              the FAQPage, only where the questions are visible
+ *   /blog/<slug>#article    a post
+ *
+ * Never add Review or AggregateRating: the practice publishes no reviews.
  */
 export const ORG_ID = `${site.url}/#organization`;
 export const SITE_ID = `${site.url}/#website`;
@@ -36,6 +53,31 @@ export const BLOG_ID = `${site.url}/blog#blog`;
 
 // The full lockup, not the favicon — search engines prefer a real logo asset.
 const orgLogo = `${site.url}${site.logo.onLight}`;
+
+/** `<page path>#webpage` and `#breadcrumb`, the ids every page-level node shares. */
+const pageUrl = (path: string) => `${site.url}${path === "/" ? "" : path}`;
+const webPageId = (path: string) => `${pageUrl(path)}#webpage`;
+const breadcrumbId = (path: string) => `${pageUrl(path)}#breadcrumb`;
+
+/**
+ * Photographs of the practice for the business `image`. Only real ones: the
+ * practitioner's portrait. The licensed stock on the site (public/images/
+ * CREDITS.md) isn't of the practice, so it is never offered as its image. The
+ * share card closes the list as a fallback. Add photos of the room here once
+ * they exist.
+ */
+const practiceImages: Json[] = [
+  ...(site.practitioner?.photo
+    ? [
+        {
+          "@type": "ImageObject",
+          url: `${site.url}${site.practitioner.photo}`,
+          caption: `${site.practitioner.displayName}, ${site.practitioner.jobTitle}, ${site.name}`,
+        },
+      ]
+    : []),
+  { "@type": "ImageObject", url: `${site.url}/opengraph-image`, width: 1200, height: 630 },
+];
 
 type Json = Record<string, unknown>;
 
@@ -143,25 +185,67 @@ function openingHoursSpecification(): Json[] {
 const clinicalTopics = [...site.topics];
 
 /**
- * How sessions are delivered — the same three modes, with the same labels, as
- * the booking flow (src/lib/booking/constants.ts).
+ * The ways a set of sessions is offered (the union of their modes), from the
+ * live session types — the same list the page's fees block shows.
  */
-function serviceChannels(): Json[] {
+function modesOf(types: PublicSessionType[], slugs: string[]): SessionMode[] {
+  const modes = new Set(
+    types.filter((type) => slugs.includes(type.slug) && type.slug !== "intro-call").flatMap((type) => type.modes),
+  );
+  return (["ONLINE", "IN_PERSON", "PHONE"] as const).filter((mode) => modes.has(mode));
+}
+
+/**
+ * `Offer`s for the sessions that have a real, numeric fee (e.g. "₹1,500").
+ * None today: every fee is "on request", and a guessed price is never emitted.
+ */
+function offersOf(types: PublicSessionType[], slugs: string[]): Json[] {
+  return types
+    .filter((type) => slugs.includes(type.slug) && type.slug !== "intro-call")
+    .flatMap((type) => {
+      const match = type.price.trim().match(/^(?:₹|Rs\.?|INR)\s*([\d,]+)$/i);
+      if (!match) return [];
+      return [
+        {
+          "@type": "Offer",
+          name: type.name,
+          price: Number(match[1].replace(/,/g, "")),
+          priceCurrency: "INR",
+          url: `${site.url}${site.booking.path}`,
+        },
+      ];
+    });
+}
+
+/**
+ * How sessions are delivered — the same three modes, with the same labels, as
+ * the booking flow (src/lib/booking/constants.ts). Pass the modes a service
+ * actually offers; all three by default.
+ */
+function serviceChannels(modes: readonly SessionMode[] = ["ONLINE", "IN_PERSON", "PHONE"]): Json[] {
   const languages = site.languages.length ? { availableLanguage: site.languages } : {};
   return [
-    {
-      "@type": "ServiceChannel",
-      name: MODE_LABELS.ONLINE,
-      serviceUrl: `${site.url}${site.booking.path}`,
-      ...languages,
-    },
-    {
-      "@type": "ServiceChannel",
-      name: MODE_LABELS.PHONE,
-      servicePhone: { "@type": "ContactPoint", telephone: `+${site.phone.digits}` },
-      ...languages,
-    },
-    ...(site.location
+    ...(modes.includes("ONLINE")
+      ? [
+          {
+            "@type": "ServiceChannel",
+            name: MODE_LABELS.ONLINE,
+            serviceUrl: `${site.url}${site.booking.path}`,
+            ...languages,
+          },
+        ]
+      : []),
+    ...(modes.includes("PHONE")
+      ? [
+          {
+            "@type": "ServiceChannel",
+            name: MODE_LABELS.PHONE,
+            servicePhone: { "@type": "ContactPoint", telephone: `+${site.phone.digits}` },
+            ...languages,
+          },
+        ]
+      : []),
+    ...(site.location && modes.includes("IN_PERSON")
       ? [
           compact({
             "@type": "ServiceChannel",
@@ -180,7 +264,16 @@ function serviceChannels(): Json[] {
   ];
 }
 
-/** The practice: Organization + MedicalBusiness, fully enriched. */
+/**
+ * The practice: Organization + MedicalBusiness, fully enriched.
+ *
+ * Why MedicalBusiness: schema.org has no `Psychologist` (or counselling
+ * practice) type. MedicalBusiness is the LocalBusiness subtype for health
+ * practices, so it carries the local-business properties (address, geo,
+ * hours, areaServed) Google reads, without claiming a hospital, clinic or
+ * physician. `availableLanguage` isn't a LocalBusiness property, so the
+ * languages sit on the ContactPoint and each ServiceChannel instead.
+ */
 function organizationNode(): Json {
   return compact({
     "@type": ["Organization", "MedicalBusiness"],
@@ -199,16 +292,16 @@ function organizationNode(): Json {
       width: site.logo.width,
       height: site.logo.height,
     },
-    image: `${site.url}/opengraph-image`,
+    image: practiceImages,
     priceRange: site.priceRange,
     areaServed,
     address: postalAddress(),
     geo: geoCoordinates(),
     hasMap: site.mapLinkUrl,
     openingHoursSpecification: openingHoursSpecification(),
-    // No `medicalSpecialty`: "Psychiatric" claimed psychiatry (medical doctors)
-    // and "Public Health" didn't describe the practice at all. Restore a
-    // specialty only once the practitioner's registration is confirmed.
+    // No `medicalSpecialty`: the MedicalSpecialty enumeration has no
+    // psychology or counselling value. "Psychiatric" would claim psychiatry
+    // (medical doctors) and "PublicHealth" doesn't describe the practice.
     knowsAbout: clinicalTopics,
     contactPoint: [
       compact({
@@ -259,11 +352,17 @@ function organizationNode(): Json {
     ...(site.practitioner
       ? { employee: { "@id": PERSON_ID }, founder: { "@id": PERSON_ID } }
       : {}),
+    // Every profile and directory listing that's filled in (src/lib/site.ts).
     sameAs: [
       site.socials.googleBusinessProfile,
       site.socials.instagram,
       site.socials.facebook,
       site.socials.linkedin,
+      site.socials.youtube,
+      site.socials.practo,
+      site.socials.lybrate,
+      site.socials.justdial,
+      site.socials.sulekha,
     ].filter(Boolean),
   });
 }
@@ -313,23 +412,28 @@ function personNode(): Json | undefined {
     knowsAbout: [...person.modalities, ...clinicalTopics],
     knowsLanguage: site.languages,
     memberOf: person.memberships.map((name) => ({ "@type": "Organization", name })),
+    sameAs: site.practitionerLinks,
     hasCredential: [
       ...(person.registration
         ? [
             compact({
               "@type": "EducationalOccupationalCredential",
-              credentialCategory: "Professional registration",
+              credentialCategory: "registration",
+              // The category (e.g. "Clinical Psychologist") is named only once
+              // confirmed against the register; until then, none is claimed.
               name: [
-                "Rehabilitation Council of India — Central Rehabilitation Register",
+                `${site.registrationBody.name}, Central Rehabilitation Register (CRR)`,
                 person.registrationCategory,
               ]
                 .filter(Boolean)
-                .join(", "),
-              identifier: `CRR No. ${person.registration}`,
+                .join(" — "),
+              identifier: person.registration,
+              // The public register search, where anyone can check the number.
+              url: site.registrationBody.verifyUrl,
               recognizedBy: {
                 "@type": "Organization",
-                name: "Rehabilitation Council of India",
-                url: "https://rehabcouncil.nic.in/",
+                name: site.registrationBody.name,
+                url: site.registrationBody.url,
               },
             }),
           ]
@@ -370,6 +474,8 @@ export function breadcrumbJsonLd(trail: Crumb[]): Json {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    // Keyed by the current page, so its WebPage node can point at it.
+    "@id": breadcrumbId(crumbs[crumbs.length - 1].path),
     itemListElement: crumbs.map((crumb, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -388,8 +494,9 @@ export function breadcrumbJsonLd(trail: Crumb[]): Json {
  * at its own page (`/services/<slug>#service`) rather than at a fragment of the
  * index, so the detail page and the index agree on one canonical entity.
  */
-function serviceNode(service: Service): Json {
+function serviceNode(service: Service, types: PublicSessionType[]): Json {
   const url = `${site.url}${servicePath(service.slug)}`;
+  const slugs = sessionTypesForService[service.slug] ?? [];
   return compact({
     // `PsychologicalTreatment`: "care relying upon counseling, dialogue and
     // communication aimed at improving a mental health condition without use of
@@ -404,7 +511,9 @@ function serviceNode(service: Service): Json {
     url,
     provider: { "@id": ORG_ID },
     areaServed,
-    availableChannel: serviceChannels(),
+    availableChannel: serviceChannels(modesOf(types, slugs)),
+    // Only real, numeric fees (none yet): a guessed price is never emitted.
+    offers: offersOf(types, slugs),
     audience: { "@type": "PeopleAudience", name: service.audience },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -473,16 +582,44 @@ function reflectiveNode(): Json {
 }
 
 /** Every offering at once — for the /services index. */
-export function servicesJsonLd(): Json {
+export function servicesJsonLd(types: PublicSessionType[]): Json {
   return {
     "@context": "https://schema.org",
-    "@graph": [...services.map(serviceNode), reflectiveNode()],
+    "@graph": [...services.map((service) => serviceNode(service, types)), reflectiveNode()],
   };
 }
 
-/** Just this audience's node — for a /services/[slug] detail page. */
-export function serviceJsonLd(service: Service): Json {
-  return { "@context": "https://schema.org", ...serviceNode(service) };
+/**
+ * A /services/[slug] detail page: the page (`#webpage`, with its breadcrumb)
+ * and the service it's about. No review claim: service pages are the
+ * practice's own description of its work (see `editorial` in site.ts).
+ */
+export function serviceJsonLd(
+  service: Service,
+  types: PublicSessionType[],
+  page: { name: string; description: string; dateModified: string },
+): Json {
+  const path = servicePath(service.slug);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": webPageId(path),
+        url: pageUrl(path),
+        name: page.name,
+        description: page.description,
+        inLanguage: "en",
+        isPartOf: { "@id": SITE_ID },
+        publisher: { "@id": ORG_ID },
+        about: { "@id": `${pageUrl(path)}#service` },
+        mainEntity: { "@id": `${pageUrl(path)}#service` },
+        breadcrumb: { "@id": breadcrumbId(path) },
+        dateModified: page.dateModified,
+      },
+      serviceNode(service, types),
+    ],
+  };
 }
 
 /** Just the reflective node — for /services/astrology-tarot. */
@@ -518,7 +655,6 @@ export function servicesItemListJsonLd(): Json {
 
 /* ── Blog ─────────────────────────────────────────────────────────── */
 
-/** Author: the named practitioner when known, otherwise the practice itself. */
 /**
  * The author, written out rather than as a bare `@id`: Google's Article
  * guidelines want the author's name and a URL on the article itself, and an
@@ -531,7 +667,7 @@ function authorRef(): Json {
     ? compact({
         "@type": "Person",
         "@id": PERSON_ID,
-        name: person.name,
+        name: person.fullName,
         honorificPrefix: person.honorificPrefix,
         jobTitle: person.jobTitle,
         url: `${site.url}/about`,
@@ -565,15 +701,15 @@ function keywordsFor(post: PublicPost): string[] {
  */
 export function blogPostingJsonLd(post: PublicPost, entry?: JournalEntry): Json {
   const url = `${site.url}/blog/${post.slug}`;
-  const modified =
-    entry?.reviewed && entry.reviewed > post.updatedAt ? entry.reviewed : post.updatedAt;
+  // Shared with the sitemap and the visible "Last updated" line.
+  const modified = postLastModified(post.updatedAt, entry?.reviewed);
   return compact({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": `${url}#article`,
     headline: post.title,
     description: post.seoDescription || post.excerpt,
-    image: [post.coverImage],
+    image: [absoluteUrl(post.coverImage)],
     datePublished: post.publishedAt,
     dateModified: modified,
     articleSection: post.category,
@@ -592,16 +728,26 @@ export function blogPostingJsonLd(post: PublicPost, entry?: JournalEntry): Json 
     author: authorRef(),
     publisher: { "@id": ORG_ID },
     isPartOf: blogRef,
-    mainEntityOfPage: {
+    // The page that carries the article. `reviewedBy` and `lastReviewed` are
+    // WebPage properties, so the clinical review is stated here — only when
+    // it's true (see `editorial` in src/lib/site.ts), and matching the
+    // visible "Written and clinically reviewed by … · Last updated" line.
+    mainEntityOfPage: compact({
       "@type": "WebPage",
-      "@id": url,
+      "@id": `${url}#webpage`,
+      url,
+      name: post.title,
+      inLanguage: "en",
+      isPartOf: { "@id": SITE_ID },
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      datePublished: post.publishedAt,
+      dateModified: modified,
       // The cluster's pillar page, which every article links up to.
-      ...(entry ? { relatedLink: [`${site.url}${entry.pillar}`] } : {}),
-      // Only claimed when it's true — see `editorial` in src/lib/site.ts.
+      relatedLink: entry ? [`${site.url}${entry.pillar}`] : undefined,
       ...(site.practitioner && site.editorial.practitionerReviewsArticles
         ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: modified }
         : {}),
-    },
+    }),
   });
 }
 
@@ -623,10 +769,10 @@ export function blogJsonLd(posts: PublicPost[]): Json {
       publisher: { "@id": ORG_ID },
       headline: post.title,
       description: post.excerpt,
-      image: post.coverImage,
+      image: absoluteUrl(post.coverImage),
       url: `${site.url}/blog/${post.slug}`,
       datePublished: post.publishedAt,
-      dateModified: post.updatedAt,
+      dateModified: postLastModified(post.updatedAt, getJournalEntry(post.slug)?.reviewed),
       author: authorRef(),
     })),
   };
@@ -642,10 +788,13 @@ export function blogJsonLd(posts: PublicPost[]): Json {
  * pages. `reviewedBy` is only claimed when it's true — see `editorial` in
  * src/lib/site.ts. The FAQ block is a separate node, via `faqJsonLd`.
  */
-export function topicPageJsonLd(topic: Topic): Json {
-  const url = `${site.url}${topicPath(topic.slug)}`;
-  const reviewed = Boolean(site.practitioner && site.editorial.practitionerReviewsArticles);
+export function topicPageJsonLd(topic: Topic, types: PublicSessionType[]): Json {
+  const path = topicPath(topic.slug);
+  const url = pageUrl(path);
+  // Matches the visible "Reviewed by … · Last updated" line (Byline role="reviewer").
+  const reviewed = Boolean(site.practitioner && site.editorial.practitionerReviewsGuides);
   const isAssessment = topic.slug === "career-assessment";
+  const slugs = sessionTypesForTopic(topic);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -659,6 +808,8 @@ export function topicPageJsonLd(topic: Topic): Json {
         isPartOf: { "@id": SITE_ID },
         publisher: { "@id": ORG_ID },
         about: { "@id": `${url}#service` },
+        mainEntity: { "@id": `${url}#service` },
+        breadcrumb: { "@id": breadcrumbId(path) },
         dateModified: topic.reviewed,
         ...(reviewed ? { reviewedBy: { "@id": PERSON_ID }, lastReviewed: topic.reviewed } : {}),
         citation: topic.sources.map((source) => ({
@@ -680,7 +831,8 @@ export function topicPageJsonLd(topic: Topic): Json {
         url,
         provider: { "@id": ORG_ID },
         areaServed,
-        availableChannel: serviceChannels(),
+        availableChannel: serviceChannels(modesOf(types, slugs)),
+        offers: offersOf(types, slugs),
       }),
     ],
   };
@@ -703,6 +855,7 @@ export function faqJsonLd(
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "@id": `${site.url}${path}#faq`,
+    url: `${site.url}${path}`,
     inLanguage: "en",
     isPartOf: { "@id": SITE_ID },
     mainEntity: items.map((item) => ({
@@ -754,7 +907,8 @@ export function glossaryJsonLd(
  * as its `about` and `mainEntity`, and names the places it speaks to.
  */
 export function locationPageJsonLd(page: LocationPage): Json {
-  const url = `${site.url}${locationPath(page.slug)}`;
+  const path = locationPath(page.slug);
+  const url = pageUrl(path);
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -767,6 +921,9 @@ export function locationPageJsonLd(page: LocationPage): Json {
     publisher: { "@id": ORG_ID },
     about: { "@id": ORG_ID },
     mainEntity: { "@id": ORG_ID },
+    breadcrumb: { "@id": breadcrumbId(path) },
+    // No reviewedBy: location pages describe the practice, not health
+    // information, and make no review claim.
     dateModified: page.reviewed,
     spatialCoverage: areaServed,
     citation: page.sources.map((source) => ({
@@ -775,4 +932,29 @@ export function locationPageJsonLd(page: LocationPage): Json {
       url: source.url,
     })),
   };
+}
+
+/* ── About (/about) ───────────────────────────────────────────────── */
+
+/**
+ * /about as a ProfilePage about the practitioner — the page type Google reads
+ * for a person's profile. Its main entity is the sitewide Person node.
+ */
+export function aboutPageJsonLd(page: { name: string; description: string; dateModified: string }): Json {
+  const path = "/about";
+  return compact({
+    "@context": "https://schema.org",
+    "@type": site.practitioner ? "ProfilePage" : "AboutPage",
+    "@id": webPageId(path),
+    url: pageUrl(path),
+    name: page.name,
+    description: page.description,
+    inLanguage: "en",
+    isPartOf: { "@id": SITE_ID },
+    publisher: { "@id": ORG_ID },
+    about: { "@id": ORG_ID },
+    mainEntity: site.practitioner ? { "@id": PERSON_ID } : { "@id": ORG_ID },
+    breadcrumb: { "@id": breadcrumbId(path) },
+    dateModified: page.dateModified,
+  });
 }

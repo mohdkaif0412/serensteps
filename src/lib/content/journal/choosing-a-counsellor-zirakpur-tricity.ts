@@ -1,4 +1,7 @@
+import { practitionerName, site } from "@/lib/site";
 import type { JournalEntry } from "./types";
+
+const crr = site.practitioner?.registration;
 
 export const entry: JournalEntry = {
   slug: "choosing-a-counsellor-zirakpur-tricity",
@@ -12,22 +15,33 @@ export const entry: JournalEntry = {
   answer:
     "Start with what you need. Counsellors and psychologists offer talking support, while a psychiatrist is a medical doctor who can prescribe medicine. Check registration, such as a psychologist's RCI number, then ask how they work, how fees and cancellations are handled, and whether in-person or online suits you. A short first conversation helps you judge the fit.",
   content: `
-<p>Search for a psychologist in Zirakpur, Chandigarh, Mohali or Panchkula and you'll find a long list of names, titles and letters after them. It's hard to tell them apart, and harder still when you're already tired or worried. This is a plain checklist for choosing well, wherever you end up.</p>
-<h2>What's the difference between a counsellor, a psychologist and a psychiatrist?</h2>
-<p>A counsellor offers talking support for everyday and life difficulties, and training varies. A clinical psychologist has specific, recognised training in assessing and treating mental health conditions. A psychiatrist is a medical doctor who specialises in mental health and can prescribe medicine. Many people start with talking support and see a psychiatrist if medicine might help.</p>
-<p>In India, the <a href="https://qps.nhsrcindia.org/sites/default/files/2022-01/THE%20MENTAL%20HEALTHCARE%20ACT%2C%202017.pdf">Mental Healthcare Act 2017</a> sets out two of these roles in law. It defines a clinical psychologist as someone with a recognised qualification in clinical psychology from an institution approved by the Rehabilitation Council of India (RCI), or a postgraduate degree in psychology followed by a two-year MPhil in clinical psychology that includes supervised clinical training. The same Act defines a psychiatrist as a medical practitioner with a postgraduate degree or diploma in psychiatry.</p>
-<p>"Counsellor" is a broader word. Some counsellors hold degrees in psychology or counselling; others have shorter training. That doesn't make them less helpful for the right difficulty, but it does make it worth asking.</p>
-<table><thead><tr><th>Professional</th><th>Typical training</th><th>What they usually offer</th><th>Can prescribe medicine?</th></tr></thead><tbody><tr><td>Counsellor</td><td>Varies, often a degree in psychology or counselling</td><td>Talking support for stress, relationships, grief and decisions</td><td>No</td></tr><tr><td>Psychologist</td><td>Degrees in psychology; may be RCI-registered, depending on qualification</td><td>Talking therapy and, where trained, psychological assessment</td><td>No</td></tr><tr><td>Clinical psychologist</td><td>A recognised clinical psychology qualification, as defined in the Mental Healthcare Act 2017</td><td>Assessment and therapy for mental health conditions</td><td>No</td></tr><tr><td>Psychiatrist</td><td>A medical degree, then a postgraduate qualification in psychiatry</td><td>Medical assessment, diagnosis and medicine, sometimes therapy</td><td>Yes</td></tr></tbody></table>
-<p>The roles overlap, and a good professional in any of them will tell you when someone else would serve you better. Our guide to <a href="/psychologist-chandigarh-tricity">seeing a psychologist in Chandigarh and the tricity</a> goes into this local picture in more detail.</p>
+<p>Search for a psychologist anywhere in the Chandigarh tricity and you'll find a long list of names, titles and letters after them. It's hard to tell them apart, and harder still when you're already tired or worried. This is a plain checklist for choosing well, wherever you end up.</p>
+<h2>Do I need a counsellor, a psychologist or a psychiatrist?</h2>
+<p>Start with what you need. For talking support with stress, relationships, grief or a decision, a counsellor or psychologist is a good first step. For a structured assessment, look for a clinical psychologist. If you may need medicine, or symptoms are severe, see a psychiatrist, who is a medical doctor.</p>
+<p>In India, the <a href="https://qps.nhsrcindia.org/sites/default/files/2022-01/THE%20MENTAL%20HEALTHCARE%20ACT%2C%202017.pdf">Mental Healthcare Act 2017</a> defines two of these roles in law: a clinical psychologist must hold a clinical psychology qualification recognised by the Rehabilitation Council of India (RCI), and a psychiatrist is a doctor with a postgraduate qualification in psychiatry. "Counsellor" is a broader word, and training varies, so it's always fair to ask.</p>
+<p>Our guide to <a href="/blog/counsellor-psychologist-psychiatrist-india">counsellor, psychologist or psychiatrist</a> compares training, regulation and costs side by side, and our page on <a href="/psychologist-chandigarh-tricity">seeing a psychologist in Chandigarh and the tricity</a> covers the local picture.</p>
 <h2>How do I check a psychologist's RCI registration?</h2>
 <p>Ask for their CRR number, which is their registration number on the Rehabilitation Council of India's Central Rehabilitation Register, and look it up yourself. The RCI website links to a register search where you can find someone by CRR number or by name. A registered professional should be glad to share their number when you ask.</p>
-<p>The <a href="https://rehabcouncil.nic.in/">Rehabilitation Council of India</a> is a statutory body that maintains the Central Rehabilitation Register, and the <a href="https://rehabcouncil.nic.in/categories-u-s-19/">professional categories it registers</a> include clinical psychologists and rehabilitation psychologists. To check a registration:</p>
+<p>The <a href="https://rehabcouncil.nic.in/">Rehabilitation Council of India</a> is a statutory body that maintains the Central Rehabilitation Register (CRR), and the <a href="https://rehabcouncil.nic.in/categories-u-s-19/">professional categories it registers</a> include clinical psychologists and rehabilitation psychologists. To check a registration:</p>
+<ol>
+<li>Open the RCI website and find "CRR Register" in the menu, or go straight to the <a href="https://rciregistration.nic.in/rehabcouncil/Select_Search.jsp">CRR register search</a>.</li>
+<li>Choose to search by CRR number or name.</li>
+<li>Check that the name matches, and that the category listed is the one you were told, for example clinical psychologist.</li>
+</ol>
+<p>The same page also lets you search by state, category and qualification, which is one way to find registered professionals in Chandigarh, Punjab or Haryana.</p>
+${crr ? `<p>As an example, ${practitionerName()}, who runs Serene Steps, is registered with the RCI under CRR No. ${crr}, and you're welcome to look that number up.</p>\n` : ""}<p>Training routes differ, so not every helpful counsellor will appear on this register. If someone isn't listed, ask what qualification they hold and how their work is supervised.</p>
+<h2>How do I check a psychiatrist's registration?</h2>
+<p>Psychiatrists are doctors, so they're registered with a State Medical Council rather than the RCI. Ask which council they're registered with and their registration number. The National Medical Commission's <a href="https://www.nmc.org.in/information-desk/indian-medical-register/">Indian Medical Register</a> lets you search doctors registered with the State Medical Councils.</p>
+<p>The NMC notes that this data is still being updated, so if a name doesn't come up, ask the doctor or check with the relevant council. In the tricity, the psychiatry departments of the government hospitals in Chandigarh are another route to a psychiatrist, at low cost.</p>
+<h2>How do I make a shortlist in the tricity?</h2>
+<p>Ask people you trust for names, then check each one yourself. Your family doctor, a school or college counsellor, or your employer's HR team may know professionals across the Chandigarh tricity. Then check registration, read how each person describes their work, and pick two or three to contact.</p>
 <ul>
-<li>Open the <a href="https://rciregistration.nic.in/rehabcouncil/Select_Search.jsp">CRR register search</a>, which is linked from the RCI home page.</li>
-<li>Search by CRR number or by name.</li>
-<li>Check that the name and the professional category match what you've been told.</li>
+<li><strong>Your family doctor</strong> often knows local psychologists and psychiatrists, and can rule out physical causes first.</li>
+<li><strong>School and college counsellors</strong> can suggest people who work with young people and families.</li>
+<li><strong>Your workplace</strong> may have an employee assistance programme with a set number of confidential sessions.</li>
+<li><strong>Tele-MANAS</strong>, the government's free mental health helpline, can talk things through and help you think about next steps.</li>
+<li><strong>Language and fit.</strong> Look for someone who works in the language you think in, whether that's Hindi, Punjabi or English.</li>
 </ul>
-<p>As an example, Ms. Isha, who runs Serene Steps, is an RCI-registered psychologist and counsellor, CRR No. B136702, and you're welcome to look that number up. Training routes differ, so not every helpful counsellor will appear on this register. If someone isn't listed, ask what qualification they hold and how they keep their practice supervised.</p>
 <h2>What should I ask a counsellor before booking?</h2>
 <p>Ask about their training and registration, the kinds of difficulty they usually work with, how sessions run, what stays confidential, which languages they work in, and how fees, cancellations and rescheduling are handled. The answers matter, but so does the way they're given: clearly, patiently and without any pressure to decide on the spot.</p>
 <p>The US National Institute of Mental Health suggests asking about a therapist's <a href="https://www.nimh.nih.gov/health/topics/psychotherapies">credentials, their approach, how progress will be assessed and whether meetings are confidential</a>. It also notes that rapport and trust are essential. A short list to take into a first call:</p>
@@ -40,7 +54,7 @@ export const entry: JournalEntry = {
 <li>What is the fee per session, how do I pay, and what's the cancellation policy?</li>
 <li>Is paying in advance for several sessions optional?</li>
 </ul>
-<p>Fees vary between practitioners and settings, so it's always fair to ask before you begin. At Serene Steps, fees are shown when you book or shared before your first session.</p>
+<p>If the first session itself feels daunting, our guide to <a href="/blog/the-first-step-into-therapy">taking the first step into therapy</a> explains what usually happens. Fees vary between practitioners and settings, so it's always fair to ask before you begin. At Serene Steps, fees are shown when you book or shared before your first session.</p>
 <h2>What are the red flags when choosing a therapist?</h2>
 <p>Be cautious of anyone who guarantees a cure or a fixed number of sessions, pressures you to prepay for many sessions, won't share their qualifications or registration, brushes off your questions, or tells you to stop medicine a doctor prescribed. Feeling rushed, judged or talked over in a first conversation is also worth noticing.</p>
 <ul>
@@ -54,7 +68,7 @@ export const entry: JournalEntry = {
 <p>Trust that feeling. A good first conversation leaves you feeling heard, not sold to, even if you decide not to go further.</p>
 <h2>Should I choose in-person counselling in the tricity or online sessions?</h2>
 <p>Choose whichever lets you speak most freely and attend regularly. Some people settle best in a quiet room away from home. Others prefer video or phone from wherever they are in Chandigarh, Mohali or Panchkula, especially with long workdays or a full house. Many practices offer both, so you can switch if life changes.</p>
-<p>Serene Steps is based in Dhakoli, Zirakpur, and offers sessions in person, by video and by phone. Our page on <a href="/counselling-zirakpur">counselling in Zirakpur</a> covers meeting in person, and the guide to <a href="/counselling/online-counselling">online counselling</a> explains how sessions from home work.</p>
+<p>Serene Steps has one counselling room in the tricity, and also offers sessions by video and phone. Our page on <a href="/counselling-zirakpur">visiting the counselling room in Dhakoli, Zirakpur</a> covers meeting in person, and the guide to <a href="/counselling/online-counselling">online counselling</a> explains how sessions from home work.</p>
 <p>If you're going online, think about privacy first. In a joint family or a shared flat, a closed door isn't always enough. Headphones, a time when the house is out, or a quiet corner away from the main room can all make it easier to talk openly. Whichever format you choose, a time you can reliably keep is worth more than an ideal setting you keep missing.</p>
 <h2>Will what I share in counselling stay confidential?</h2>
 <p>It should, within clear limits. The Mental Healthcare Act 2017 gives people with mental illness a right to confidentiality and places a duty on health professionals to protect it, with specific exceptions. Whatever brings you, a good counsellor explains their own limits at the start, which usually include a serious risk of harm.</p>
@@ -66,14 +80,14 @@ export const entry: JournalEntry = {
 </ul>
 <p>In a close-knit place where people often know each other, it's also fair to ask how a counsellor would handle running into you at a wedding or in the market.</p>
 <h2>Where to go from here</h2>
-<p>Make a short list, check registrations, and have one or two first conversations before you decide. At Serene Steps you can start with a free 15-minute intro call and ask any of the questions above. Requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha, and nothing is set until she confirms it with you.</p>
+<p>Make a short list, check registrations, and have one or two first conversations before you decide. At Serene Steps you can start with a free 15-minute intro call and ask any of the questions above. Requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}, and nothing is set until she confirms it with you.</p>
 <p>Whoever you choose, the right person will make it easier to begin, not harder. If you're in crisis, use the helplines below.</p>
 `,
   faqs: [
     {
-      question: "Is a counsellor the same as a psychologist in India?",
+      question: "How do I find a good psychologist in the Chandigarh tricity?",
       answer:
-        "Not exactly. Counsellor is a broad title and training varies. A psychologist has studied psychology, and a clinical psychologist has a recognised clinical qualification defined in the Mental Healthcare Act 2017. Both offer talking support, and neither prescribes medicine. Ask anyone you're considering what they trained in and whether they are registered with the Rehabilitation Council of India.",
+        "Ask your family doctor, a school or college counsellor, or your workplace for names, then check each one yourself. Look up psychologists on the RCI's Central Rehabilitation Register, read how they describe their work, and have a short first conversation with two or three. Choose the person you feel heard by and can see regularly, in person or online.",
     },
     {
       question: "How can I check if a psychologist is RCI registered?",
@@ -81,19 +95,24 @@ export const entry: JournalEntry = {
         "Ask for their CRR number, then use the Central Rehabilitation Register search linked from the Rehabilitation Council of India's website, rehabcouncil.nic.in. You can search by CRR number or by name, and check that the name and professional category match. A registered psychologist should be happy to share their number when you ask.",
     },
     {
-      question: "Can a counsellor or psychologist prescribe medicine?",
+      question: "How do I check a psychiatrist's registration in India?",
       answer:
-        "No. In India, medicine for mental health is prescribed by medical doctors, such as psychiatrists. Counsellors and psychologists offer talking therapy and, where trained, assessment. They can work alongside a psychiatrist or your family doctor, and a good counsellor will suggest a medical opinion if it might help. Never stop prescribed medicine without talking to the doctor who prescribed it.",
+        "Psychiatrists are doctors, so they register with a State Medical Council. Ask for the council and registration number, then search the Indian Medical Register on the National Medical Commission's website, nmc.org.in. The NMC notes its data is still being updated, so if a name doesn't appear, check with the doctor or the council directly.",
     },
     {
       question: "Can I have counselling online if I live in Chandigarh, Mohali or Panchkula?",
       answer:
-        "Yes. Many counsellors offer video or phone sessions, which can suit long workdays or a busy home. Serene Steps offers sessions in person in Dhakoli, Zirakpur, and by video and phone. Choose whichever lets you talk most freely, and find a private spot with headphones if you're joining from home.",
+        "Yes. Many counsellors offer video or phone sessions, which can suit long workdays or a busy home. Serene Steps offers sessions in person in the tricity, and by video and phone. Choose whichever lets you talk most freely, and find a private spot with headphones if you're joining from home.",
     },
     {
       question: "What should I ask about fees before booking counselling?",
       answer:
         "Ask the fee per session, whether a first session is priced differently, how you pay, how much notice you need to cancel or reschedule, and whether paying for several sessions upfront is optional. Clear answers before you start are a good sign. At Serene Steps, fees are shown when you book or shared before your first session.",
+    },
+    {
+      question: "Is it okay to change counsellors if it doesn't feel right?",
+      answer:
+        "Yes. Feeling heard and comfortable matters, and it's reasonable to say so. You might first raise it with your counsellor, since a good one will welcome the conversation and may adjust how you work. If it still doesn't fit, it's fine to look for someone else. Choosing a new counsellor isn't a failure, and it's your decision.",
     },
   ],
   sources: [
@@ -118,6 +137,11 @@ export const entry: JournalEntry = {
       url: "https://rciregistration.nic.in/rehabcouncil/Select_Search.jsp",
     },
     {
+      title: "Indian Medical Register",
+      publisher: "National Medical Commission",
+      url: "https://www.nmc.org.in/information-desk/indian-medical-register/",
+    },
+    {
       title: "Psychotherapies",
       publisher: "National Institute of Mental Health",
       url: "https://www.nimh.nih.gov/health/topics/psychotherapies",
@@ -125,5 +149,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/psychologist-chandigarh-tricity",
   related: ["/counselling-zirakpur", "/counselling/online-counselling"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

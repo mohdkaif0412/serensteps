@@ -85,8 +85,8 @@ export default async function BlogPage({
       <JsonLd data={blogJsonLd(posts)} />
       <PageHeader
         trail={[{ name: "Journal", path: "/blog" }]}
-        eyebrow="Mental wellness journal"
-        title="Gentle reads for the journey"
+        eyebrow="The journal"
+        title="Gentle reads on mental wellness"
         intro="Honest, practical reflections on the things we carry — and small, kind ways to feel a little lighter."
       />
 

@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -57,7 +58,7 @@ export const entry: JournalEntry = {
 <p>The NHS lists <a href="https://www.nhs.uk/conditions/insomnia/">stress, anxiety and depression</a> among the most common causes of insomnia, and notes that cognitive behavioural therapy can help change the thoughts and behaviours that keep you awake. Sleep problems can also have physical causes, so a check-up with your doctor is worthwhile. Sleeping tablets are a medical decision for a doctor; counsellors don't prescribe.</p>
 <p>If your worry spills into the day as constant tension, a racing heart or avoiding things, our page on <a href="/counselling/anxiety">counselling for anxiety</a> explains how talking it through can help. If you're in crisis, use the helplines below.</p>
 <h2>Where to go from here</h2>
-<p>Pick one change for this week: a five-minute list before bed, or a fixed worry time. If the nights keep stretching on, it may help to talk it through. Serene Steps offers a free 15-minute intro call, and requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha. Nothing is set until she confirms it with you.</p>
+<p>Pick one change for this week: a five-minute list before bed, or a fixed worry time. If the nights keep stretching on, it may help to talk it through. Serene Steps offers a free 15-minute intro call, and requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}. Nothing is set until she confirms it with you.</p>
 `,
   faqs: [
     {

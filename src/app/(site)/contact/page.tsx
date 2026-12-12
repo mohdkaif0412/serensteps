@@ -15,10 +15,8 @@ import { contactPage } from "@/lib/content/contact";
 import { site, bookingCta } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Contact Us by Email, Phone or WhatsApp",
-  description: site.location
-    ? `Reach ${site.name} in ${site.areaLabel} by email, phone or WhatsApp, or book a session online or in person. No pressure.`
-    : `Reach ${site.name} by email, phone or WhatsApp, or book your first session. Take a step forward: there's no pressure, and we're here whenever you're ready.`,
+  title: contactPage.seo.title,
+  description: contactPage.seo.description,
   path: "/contact",
 });
 

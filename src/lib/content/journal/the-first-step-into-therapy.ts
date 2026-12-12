@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -68,7 +69,7 @@ export const entry: JournalEntry = {
 <p>You'll usually know by how you feel in the room: heard, unhurried and not judged. NIMH notes that rapport and trust are essential, because the conversations are deeply personal. It's reasonable to ask questions before you start, and it's fine to say if something isn't working. A good counsellor will welcome that.</p>
 <p>Questions worth asking in a first call or session:</p>
 <ul>
-<li><strong>Are you registered, and with whom?</strong> In India, the Rehabilitation Council of India (RCI) keeps a register that includes psychologists. Ms. Isha, who founded Serene Steps, is an RCI-registered psychologist and counsellor (CRR No. B136702).</li>
+<li><strong>Are you registered, and with whom?</strong> In India, the Rehabilitation Council of India (RCI) keeps a register that includes psychologists. ${practitionerName()}, who founded Serene Steps, is an RCI-registered psychologist and counsellor (CRR No. B136702).</li>
 <li><strong>How do you usually work, and why?</strong></li>
 <li><strong>How will we know if it's helping?</strong></li>
 <li><strong>What happens if it doesn't feel helpful?</strong></li>
@@ -77,19 +78,19 @@ export const entry: JournalEntry = {
 <p>If you'd like to test the fit before committing to anything, Serene Steps offers a free 15-minute intro call: a short, no-pressure conversation to see whether working together feels right.</p>
 <h2>Should I choose online, phone or in-person sessions?</h2>
 <p>Choose whichever makes it easiest for you to speak freely. Some people settle best in a calm room away from home; others open up more from their own space, or need the flexibility of a call. The NHS notes that talking therapies can happen in person or through a video or phone call.</p>
-<p>At Serene Steps, you can meet in person at the practice in Dhakoli, Zirakpur, by online video call, or by phone or WhatsApp call, depending on the type of session. Here's how the three tend to compare:</p>
+<p>At Serene Steps, you can meet in person at <a href="/counselling-zirakpur">the counselling room in Dhakoli, Zirakpur</a>, by online video call, or by phone or WhatsApp call, depending on the type of session. Here's how the three tend to compare:</p>
 <table><thead><tr><th>Format</th><th>Often suits you if</th><th>Worth thinking about</th></tr></thead><tbody><tr><td>In person, in the tricity</td><td>You live in the tricity and want a quiet space away from home</td><td>Travel time across Chandigarh, Mohali or Panchkula traffic</td></tr><tr><td>Online video</td><td>You're outside the tricity, or your days are packed</td><td>A private room and a steady internet connection</td></tr><tr><td>Phone or WhatsApp call</td><td>You find it easier to talk without being seen</td><td>Finding a spot where you won't be overheard</td></tr></tbody></table>
 <p>In a joint family or a shared flat, privacy at home can be the deciding factor. Some people take calls from a parked car or a quiet terrace. Our page on <a href="/counselling/online-counselling">online counselling</a> explains how sessions from home work.</p>
 <h2>How can I prepare for my first session?</h2>
 <p>You don't need to prepare anything. If it helps you feel steadier, jot down a few notes beforehand: what prompted you to reach out, one thing you'd like to be different, and any questions you have. Bring them, read from them, or ignore them entirely. Whatever you arrive with is enough.</p>
 <ul>
 <li><strong>For online or phone sessions:</strong> find a private spot where you won't be overheard, and use headphones if you can.</li>
-<li><strong>For in-person sessions:</strong> the address and directions are shared once Ms. Isha has confirmed your time with you.</li>
+<li><strong>For in-person sessions:</strong> the address and directions are shared once ${practitionerName()} has confirmed your time with you.</li>
 <li><strong>About fees:</strong> these are shown when you book or shared before your first session, so there are no surprises.</li>
 </ul>
 <p>Feeling nervous is normal. You can say so at the start; many people do, and saying it out loud often eases the first few minutes.</p>
 <h2>Where to go from here</h2>
-<p>When you feel ready, the gentlest start is often the free 15-minute intro call. You can <a href="/book">request a session or an intro call</a> at any time. Every request is read personally by Ms. Isha, and nothing is set until she confirms it with you. If you have questions first, the <a href="/faq">FAQ</a> may answer them.</p>
+<p>When you feel ready, the gentlest start is often the free 15-minute intro call. You can <a href="/book">request a session or an intro call</a> at any time. Every request is read personally by ${practitionerName()}, and nothing is set until she confirms it with you. If you have questions first, the <a href="/faq">FAQ</a> may answer them.</p>
 <p>Healing isn't about fixing what is broken; it's about discovering the strength that was already inside you. And if you're in crisis or feel unsafe right now, please don't wait for an appointment: use the helplines below.</p>
 `,
   faqs: [

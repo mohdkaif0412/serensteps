@@ -16,6 +16,7 @@ export function Logo({
   tone = "light",
   className,
   priority = false,
+  sizes = "168px",
 }: {
   /** The surface it sits on — `light` for paper, `dark` for forest. */
   tone?: "light" | "dark";
@@ -26,6 +27,8 @@ export function Logo({
    * photo for the first round trips on a slow connection.
    */
   priority?: boolean;
+  /** The drawn width, when the caller knows it's smaller than the 168px cap. */
+  sizes?: string;
 }) {
   return (
     <Image
@@ -40,7 +43,7 @@ export function Logo({
       fetchPriority="low"
       // Never drawn wider than ~167px (h-16 × 795/305). Without `sizes`,
       // next/image picked from 828w/1920w candidates for a 104px-wide slot.
-      sizes="168px"
+      sizes={sizes}
       className={cn("w-auto object-contain", className)}
     />
   );

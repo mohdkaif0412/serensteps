@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { HandIcon } from "@/components/ui/HandIcon";
-import type { GuideSection, QA, Source } from "@/lib/content/guides/types";
+import type { GuideSection, InlineLink, QA, Source } from "@/lib/content/guides/types";
 import { cn, slugify } from "@/lib/utils";
 
 /**
@@ -72,7 +73,28 @@ export function GuideSectionBlock({
           {paragraph}
         </p>
       ))}
+      {section.link && (
+        <p className="mt-5 text-[1.075rem] leading-[1.8] text-muted">
+          <InlineLinkText link={section.link} />
+        </p>
+      )}
     </section>
+  );
+}
+
+/** "before <label> after", with the label as a descriptive internal link. */
+export function InlineLinkText({ link }: { link: InlineLink }) {
+  return (
+    <>
+      {link.before}
+      <Link
+        href={link.href}
+        className="font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] transition-colors hover:decoration-ember"
+      >
+        {link.label}
+      </Link>
+      {link.after}
+    </>
   );
 }
 

@@ -16,8 +16,8 @@ import { faqPage } from "@/lib/content/faqs";
 import { slugify } from "@/lib/utils";
 
 export const metadata = pageMetadata({
-  title: "Starting Therapy: Common Questions Answered",
-  description: `Answers to common questions about starting therapy at ${site.name}: first sessions, our approach, booking, confidentiality and how astrology and tarot are used.`,
+  title: faqPage.seo.title,
+  description: faqPage.seo.description,
   path: "/faq",
 });
 
@@ -42,9 +42,9 @@ export default async function FaqPage() {
       {hasQuestions && <JsonLd data={faqPageJsonLd(groups)} />}
       <PageHeader
         trail={[{ name: "FAQ", path: "/faq" }]}
-        eyebrow="Starting therapy FAQ"
-        title="Questions, gently answered"
-        intro="It's completely normal to have questions before you begin. Here are some of the ones we hear most — and if yours isn't here, we'd love to hear from you."
+        eyebrow={faqPage.eyebrow}
+        title={faqPage.title}
+        intro={faqPage.intro}
       />
 
       <section className="relative pb-24 pt-4 sm:pb-32">

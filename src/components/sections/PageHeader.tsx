@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import type { Crumb } from "@/lib/structured-data";
-import { HeadingKicker } from "@/components/ui/Eyebrow";
-import { RevealText, RiseIn } from "@/components/ui/RevealText";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { RevealText } from "@/components/ui/RevealText";
 import { Botanical } from "@/components/ui/Botanical";
+import { homeHero } from "@/lib/content/home";
+import { bookingCta } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,7 +18,8 @@ import { cn } from "@/lib/utils";
  *
  * The entrance is CSS, not Framer Motion — this h1 is the LCP element on every
  * inner page, so it animates from the first paint rather than waiting for
- * hydration. The words rise in a staggered wave; the eyebrow and intro follow.
+ * hydration. The words rise in a staggered wave; the eyebrow settles with them
+ * and the intro (usually the LCP element) fades in place without a delay.
  * See components/ui/RevealText.tsx.
  */
 export function PageHeader({
@@ -23,6 +28,7 @@ export function PageHeader({
   intro,
   align = "left",
   trail,
+  introCall = false,
 }: {
   /**
    * The page's own breadcrumb trail (Home is added). Renders the visible
@@ -34,6 +40,13 @@ export function PageHeader({
   title: ReactNode;
   intro?: ReactNode;
   align?: "center" | "left";
+  /**
+   * A quiet "Book a free 15-min intro call →" text link under the intro, for
+   * content pages (topic guides, location pages) whose opener would otherwise
+   * have no way in above the fold. A link, not a filled button: these pages
+   * are read first and booked from second.
+   */
+  introCall?: boolean;
 }) {
   const centered = align === "center";
   return (
@@ -54,29 +67,44 @@ export function PageHeader({
           />
         )}
         <div className={cn("max-w-3xl", centered && "mx-auto text-center")}>
-          {/* The eyebrow is the h1's kicker, not a separate paragraph: the
-              display titles are deliberately poetic ("A gentle place to heal
-              and grow"), so the kicker is what tells search engines and
-              screen readers what the page actually is. */}
+          {/* The eyebrow is a visible label above the h1, not part of it: the
+              h1 alone names the page ("Anxiety counselling in…"), so search
+              engines and screen readers don't read "Counselling guide:" in
+              front of every title. Titles carry the searchable words
+              themselves — see each page's content module. */}
+          {eyebrow && (
+            <Eyebrow className={cn("rise-in flex w-fit", centered && "mx-auto justify-center")}>
+              {eyebrow}
+            </Eyebrow>
+          )}
           <h1 className="font-display text-display text-forest">
-            {eyebrow && (
-              <HeadingKicker className={cn("rise-in", centered && "mx-auto justify-center")}>
-                {eyebrow}
-              </HeadingKicker>
-            )}
             <RevealText>{title}</RevealText>
           </h1>
+          {/* Usually the page's LCP element, so it settles in place from the
+              first frame: no delay, no lift (.lede-in in globals.css). */}
           {intro && (
-            <RiseIn
-              as="p"
-              delay={3}
+            <p
               className={cn(
-                "mt-6 max-w-[58ch] text-lede text-muted",
+                "lede-in mt-6 max-w-[58ch] text-lede text-muted",
                 centered && "mx-auto",
               )}
             >
               {intro}
-            </RiseIn>
+            </p>
+          )}
+          {introCall && (
+            <div className={cn("rise-in rise-delay-2 mt-5", centered && "flex justify-center")}>
+              <Link
+                href={bookingCta.href}
+                className="group inline-flex min-h-11 items-center gap-2 text-[1.05rem] font-semibold text-ember"
+              >
+                <span className="link-underline">{homeHero.cta}</span>
+                <ArrowRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           )}
         </div>
         <svg

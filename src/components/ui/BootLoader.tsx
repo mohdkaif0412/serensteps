@@ -14,8 +14,10 @@ import { site } from "@/lib/site";
  *     a fixed overlay that fades the instant the fonts resolve, with a hard cap
  *     so a slow font can never hold it open.
  *   · It must not depend on JavaScript to leave. A CSS animation (`boot-out`
- *     in globals.css) clears it at 1.2s on its own, so slow hydration or a
- *     failed bundle can never leave the page covered.
+ *     in globals.css) starts its fade at 0.45s and is gone by 0.7s on its own,
+ *     so slow hydration or a failed bundle can never leave the page covered.
+ *   · It must not block a click once it's leaving: pointer events stop the
+ *     moment the fade starts, whichever of CSS or JS starts it.
  *   · It must not become the LCP element. There is no <img> in here and no
  *     large block of text — only an inline SVG, which Chrome never treats as an
  *     LCP candidate, and one small caption.
@@ -50,10 +52,16 @@ const FACES = Array.from({ length: Math.round(PERIODS * 2) }, (_, i) => {
   return { at: t, x: t * W, y: yAt(t), crest: i % 2 === 0 };
 });
 
-/** Shortest visible moment — below this the curtain reads as a flicker. */
+/**
+ * Shortest visible moment — below this the curtain reads as a flicker. It's
+ * also how long the line takes to draw (`.mark-draw`, 0.42s).
+ */
 const MIN_MS = 420;
-/** Longest, whatever the fonts are doing. */
-const MAX_MS = 1100;
+/**
+ * Longest, whatever the fonts are doing. With the 0.25s fade the curtain is
+ * gone by 0.7s; the CSS `boot-out` fallback keeps the same cap from first paint.
+ */
+const MAX_MS = 450;
 
 export function BootLoader() {
   const [done, setDone] = useState(false);
@@ -129,7 +137,7 @@ export function BootLoader() {
             <g
               key={i}
               className="face-wake"
-              style={{ "--wake-delay": `${(0.2 + face.at * 0.9).toFixed(2)}s` } as CSSProperties}
+              style={{ "--wake-delay": `${(0.04 + face.at * 0.36).toFixed(2)}s` } as CSSProperties}
             >
               <circle cx={face.x - 4.5} cy={face.y - 4} r="2" fill="currentColor" />
               <circle cx={face.x + 4.5} cy={face.y - 4} r="2" fill="currentColor" />
@@ -147,7 +155,7 @@ export function BootLoader() {
           ))}
         </svg>
 
-        <p className="rise-in rise-delay-4 text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-mint-pale">
+        <p className="rise-in rise-delay-1 text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-mint-pale">
           {site.name}
         </p>
       </div>

@@ -16,6 +16,8 @@ import type { PublicPost } from "@/lib/queries";
 
 const linkClass =
   "font-medium text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] transition-colors hover:decoration-ember";
+/** A one-line link list on a phone: each row a full 44px tap target. */
+const rowLinkClass = `${linkClass} inline-flex min-h-11 items-center sm:min-h-0`;
 
 /* ── Service pages: where to read more before deciding ────────────── */
 
@@ -99,7 +101,7 @@ export function KeepReading({
             <ul className="mt-4 space-y-2">
               <li>
                 <Link href="/faq" className={linkClass}>
-                  Questions about starting therapy
+                  Counselling FAQ: booking, fees and privacy
                 </Link>
               </li>
               <li>
@@ -215,18 +217,20 @@ export function PostNextSteps({
       aria-labelledby="post-next-steps"
       className="mt-16 border-t border-forest/15 pt-8"
     >
+      {/* Not "Where to go from here": every article body already ends on an
+          h2 of that name, and two in one outline read as a duplicate. */}
       <h2 id="post-next-steps" className="font-display text-[1.6rem] text-forest">
-        Where to go from here
+        Related counselling and guides
       </h2>
 
       <div className="mt-6 grid gap-8 sm:grid-cols-2">
         {services.length > 0 && (
           <div>
             <h3 className="text-[0.95rem] font-semibold text-mint-deep">Related support</h3>
-            <ul className="mt-3 space-y-2.5 text-[1.05rem]">
+            <ul className="mt-1 text-[1.05rem] sm:mt-3 sm:space-y-2.5">
               {services.map((service) => (
                 <li key={service.href}>
-                  <Link href={service.href} className={linkClass}>
+                  <Link href={service.href} className={rowLinkClass}>
                     {service.label}
                   </Link>
                 </li>
@@ -238,10 +242,10 @@ export function PostNextSteps({
         {terms.length > 0 && (
           <div>
             <h3 className="text-[0.95rem] font-semibold text-mint-deep">Terms in this article</h3>
-            <ul className="mt-3 space-y-2.5 text-[1.05rem]">
+            <ul className="mt-1 text-[1.05rem] sm:mt-3 sm:space-y-2.5">
               {terms.map((entry) => (
                 <li key={entry.slug}>
-                  <Link href={`/resources#${entry.slug}`} className={linkClass}>
+                  <Link href={`/resources#${entry.slug}`} className={rowLinkClass}>
                     {entry.term}
                   </Link>
                 </li>

@@ -21,6 +21,12 @@ import { cn } from "@/lib/utils";
  * every panel is server-rendered in the HTML (inactive ones `hidden`), so all
  * four descriptions and links are crawlable and work without JavaScript as far
  * as reading goes.
+ *
+ * Only the active audience's photo is rendered on arrival. The other three sit
+ * stacked under it at opacity 0, so `loading="lazy"` can't tell they're
+ * hidden and the browser would fetch all four with the page; they're mounted
+ * once the reader moves towards the list (pointer, focus or touch), just in
+ * time for the crossfade.
  */
 export function WhoWeHelp({
   audiences,
@@ -34,6 +40,9 @@ export function WhoWeHelp({
   reflective: { line: string; label: string; href: string };
 }) {
   const [active, setActive] = useState(0);
+  // Whether the inactive photos may load yet — see the note above.
+  const [primed, setPrimed] = useState(false);
+  const prime = () => setPrimed(true);
   const base = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -74,6 +83,9 @@ export function WhoWeHelp({
               role="tablist"
               aria-orientation="vertical"
               aria-label="Who we help"
+              onPointerEnter={prime}
+              onFocus={prime}
+              onTouchStart={prime}
               className="mt-10 flex gap-2 overflow-x-auto pb-2 lg:mt-12 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0"
             >
               {audiences.map((a, i) => {
@@ -151,13 +163,17 @@ export function WhoWeHelp({
                   )}
                 >
                   {a.image ? (
-                    <Photo
-                      image={a.image}
-                      mask="window"
-                      position={a.position}
-                      sizes="(max-width: 1024px) 92vw, 46vw"
-                      className="h-full w-full shadow-lift"
-                    />
+                    (i === active || primed) && (
+                      <Photo
+                        image={a.image}
+                        mask="window"
+                        position={a.position}
+                        // Full container width (less its gutters) up to lg,
+                        // then half of the 80rem wide container.
+                        sizes="(max-width: 640px) calc(100vw - 2.5rem), (max-width: 1024px) calc(100vw - 4rem), (max-width: 1280px) 46vw, 600px"
+                        className="h-full w-full shadow-lift"
+                      />
+                    )
                   ) : (
                     <div className="h-full w-full rounded-[0.75rem] rounded-tr-[9rem] bg-linen shadow-lift sm:rounded-tr-[14rem]" />
                   )}

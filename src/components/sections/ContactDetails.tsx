@@ -121,6 +121,13 @@ export function ContactDetails() {
           />
         )}
       </ul>
+      {/* Opening hours, once confirmed in site.ts; omitted until then. */}
+      {site.openingHoursText.length > 0 && (
+        <p className="mt-5 text-[1rem] leading-relaxed text-muted">
+          <span className="font-semibold text-forest">{copy.hours}:</span>{" "}
+          {site.openingHoursText.join("; ")}
+        </p>
+      )}
     </div>
   );
 }

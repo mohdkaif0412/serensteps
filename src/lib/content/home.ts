@@ -8,7 +8,32 @@
 import { img, type SiteImage } from "@/lib/images";
 import { services, servicePath } from "@/lib/content/services";
 import { faqs } from "@/lib/content/faqs";
-import { site } from "@/lib/site";
+import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
+import { locationLinks } from "@/lib/content/locations";
+import { practitionerName, registrationBadge, site } from "@/lib/site";
+
+/**
+ * The homepage owns the brand plus "counselling & therapy in the Chandigarh
+ * tricity and online". /counselling-zirakpur owns the Zirakpur searches and
+ * /psychologist-chandigarh-tricity the Chandigarh, Mohali and Panchkula ones,
+ * so this title, h1 and description name the tricity, never a single town.
+ *
+ * The title is absolute (it carries the brand itself) and 56 characters
+ * (60 at most): count before changing it. It says "Counselling & Therapy",
+ * not "Psychologist", so it doesn't compete with the tricity page's
+ * "Psychologist in Chandigarh, Mohali, Panchkula".
+ *
+ * On the homepage the room is "in the tricity": the owner asked for no town
+ * or neighbourhood names here, only the address in the footer.
+ */
+export const homeSeo = {
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  title: `Counselling & Therapy, Chandigarh Tricity — ${site.name}`,
+  description: `Counselling and therapy in ${site.serviceArea} and online with an RCI-registered psychologist, in person or by video. Book a free 15-minute intro call.`,
+  /** The h1 (see Hero.tsx): what the practice does, and where, in searchable words. */
+  heading: `Counselling & therapy in ${site.serviceArea} and online`,
+} as const;
 
 export const homeHero = {
   /** The visual lead (not the h1 — see Hero.tsx). The underlined words are the
@@ -22,9 +47,8 @@ export const homeHero = {
     { icon: "lock", label: "Confidential, always" },
     {
       icon: "leaf",
-      label: site.practitioner?.registration
-        ? "RCI-registered psychologist"
-        : "Qualified psychologist",
+      // One wording for the registration, everywhere it's a badge (site.ts).
+      label: registrationBadge() || "Qualified psychologist",
     },
   ],
 } as const;
@@ -115,6 +139,44 @@ export const audiences: Audience[] = [
   },
 ];
 
+/* ── Find your way in: contextual links to every service, guide and place ── */
+
+/**
+ * A short, plain index under the audiences: the counselling guides by concern,
+ * and the two ways to meet. Anchors say where they lead ("Anxiety
+ * counselling"), never "click here", and all of them come from the content
+ * modules, so a renamed page renames its link here too.
+ */
+export const findYourWay = {
+  eyebrow: "Find your way in",
+  heading: "What we help with, and where we meet",
+  intro:
+    "Start from what you’re carrying, or from where you’d like to meet. Each guide explains what it is, what helps and when to reach out.",
+  concerns: {
+    heading: "Counselling for what you’re carrying",
+    links: topics.map((topic) => ({ href: topicPath(topic.slug), label: topic.eyebrow })),
+    all: { href: TOPICS_PATH, label: "All counselling guides" },
+  },
+  services: {
+    heading: "Counselling for who it’s for",
+    links: services.map((service) => ({
+      href: servicePath(service.slug),
+      label: service.heading.lead,
+    })),
+  },
+  places: {
+    heading: "Where we meet",
+    lead: `Sessions are online across India, by video or phone, or in person in ${site.serviceArea}.`,
+    // The homepage names no town or neighbourhood, so the room link says
+    // "the tricity" here; other pages keep the shared, place-naming anchor.
+    links: locationLinks.map((link) =>
+      link.href === "/counselling-zirakpur"
+        ? { ...link, label: `Visit the counselling room in ${site.serviceArea}` }
+        : link,
+    ),
+  },
+} as const;
+
 /* ── Approach ───────────────────────────────────────────────────── */
 
 export const approach = {
@@ -195,17 +257,17 @@ export const closing = {
 export const editorialBand = {
   eyebrow: "The room",
   heading: "Time and space that belong to you.",
-  text: "Counselling is a conversation with room to think: unhurried, confidential and paced by you. Sit with us in Dhakoli, or join from somewhere that feels like your own. Either way, the time is yours.",
-  link: { label: "What a first session is like", href: "/counselling-zirakpur" },
+  text: `Counselling is a conversation with room to think: unhurried, confidential and paced by you. Sit with us in ${site.serviceArea}, or join from somewhere that feels like your own. Either way, the time is yours.`,
+  link: { label: `Visit the counselling room in ${site.serviceArea}`, href: "/counselling-zirakpur" },
 } as const;
 
 /* ── Meet Ms. Isha video ────────────────────────────────────────── */
 
 export const introVideoCopy = {
-  label: `A short hello from ${site.practitioner?.displayName ?? site.name}`,
+  label: `A short hello from ${practitionerName(site.name)}`,
   play: "Play the video",
   captionsNote: "Captions are on by default.",
   /** The brief, shown in development until the video exists. */
   brief:
-    "60–90 s, landscape 16:9, 1080p. Ms. Isha seated in the counselling room in window light, speaking to camera: who she is, who she works with, what a first session is like. Natural sound, no music bed. Deliver as H.264 MP4 under 8 MB plus an English WebVTT caption file; a Hindi caption file is a bonus.",
+    `60–90 s, landscape 16:9, 1080p. ${practitionerName()} seated in the counselling room in window light, speaking to camera: who she is, who she works with, what a first session is like. Natural sound, no music bed. Deliver as H.264 MP4 under 8 MB plus an English WebVTT caption file; a Hindi caption file is a bonus.`,
 } as const;

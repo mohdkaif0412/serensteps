@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/sections/PageHeader";
 import { LegalDocument } from "@/components/sections/LegalDocument";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { legalPages } from "@/lib/content/legal";
 
 export const metadata = pageMetadata({
   title: "Privacy Notice",
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
         title="Privacy notice"
         intro="How we look after the information you share with us."
       />
-      <LegalDocument html={html} updated="18 July 2026" />
+      <LegalDocument html={html} updated={legalPages.privacy.updated} />
     </>
   );
 }

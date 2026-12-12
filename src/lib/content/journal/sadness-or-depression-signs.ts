@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -68,7 +69,7 @@ export const entry: JournalEntry = {
 </ul>
 <p>Keep a simple note of your mood and sleep for a week or two. It helps you see the pattern, and it gives a doctor or counsellor something concrete to start from.</p>
 <h2>Where to go from here</h2>
-<p>If low mood has lasted two weeks or more, or is touching your sleep, work or relationships, you don't need to be sure what it is before asking for help. Serene Steps offers a free 15-minute intro call. Requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha, and nothing is set until she confirms it with you.</p>
+<p>If low mood has lasted two weeks or more, or is touching your sleep, work or relationships, you don't need to be sure what it is before asking for help. Serene Steps offers a free 15-minute intro call. Requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}, and nothing is set until she confirms it with you.</p>
 `,
   faqs: [
     {

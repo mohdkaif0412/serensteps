@@ -8,14 +8,31 @@
  */
 
 import { site } from "@/lib/site";
+import type { Topic } from "@/lib/content/guides/types";
 
-const inPerson = site.location ? `in person in ${site.location.locality}` : "in person";
+// The tricity, not the town: "Zirakpur" belongs to the address and to
+// /counselling-zirakpur only (see src/lib/content/locations.ts).
+const inPerson = site.location ? `in person in ${site.serviceArea}` : "in person";
 
+/**
+ * The reusable "Fees & session formats" block (SessionFormats): on /services,
+ * each service page, each topic guide, the location pages and the homepage.
+ */
 export const feesCopy = {
   eyebrow: "Fees & session formats",
-  heading: "How sessions work",
-  lede: `Sessions are confidential and held online, by phone or ${inPerson} — whichever suits you. If you're unsure where to start, begin with the free intro call.`,
+  /** Question-shaped, like the guide sections around it. */
+  heading: "How long are sessions, and what do they cost?",
+  lede: `Sessions are confidential and held online, by phone or ${inPerson}, whichever suits you. If you're unsure where to start, begin with the free intro call.`,
+  /** Shown only once opening hours are confirmed in site.ts. */
+  hoursLabel: "Opening hours",
   priceOnRequest: "Fee on request",
+  /**
+   * Said once, above the list, while no session on it has a price yet —
+   * instead of "Fee on request" repeated on every row. As soon as any one of
+   * them has a price, each row shows its own (and "Fee on request" again for
+   * any still blank).
+   */
+  allOnRequest: "Fees for each session below are on request.",
   durationLabel: "Length",
   formatsLabel: "Formats",
   feeLabel: "Fee",
@@ -41,3 +58,23 @@ export const clinicalSessionTypes = [
   "couples-family",
   "career-assessment",
 ];
+
+/** The main session for each service, as offered on a topic guide. */
+const SESSION_FOR_SERVICE: Record<Topic["relatedServices"][number], string> = {
+  individuals: "individual-counselling",
+  "children-teens": "children-teens",
+  "couples-families": "couples-family",
+};
+
+/**
+ * Which session types a topic guide offers, in display order: the intro call,
+ * then the work itself (an assessment for the career guide, otherwise the
+ * sessions of the services the topic belongs to).
+ */
+export function sessionTypesForTopic(topic: Pick<Topic, "slug" | "relatedServices">): string[] {
+  const work =
+    topic.slug === "career-assessment"
+      ? ["career-assessment"]
+      : topic.relatedServices.map((slug) => SESSION_FOR_SERVICE[slug]);
+  return ["intro-call", ...new Set(work)];
+}

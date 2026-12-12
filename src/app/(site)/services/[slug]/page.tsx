@@ -38,8 +38,14 @@ import {
   serviceDetailCopy,
   type Service,
 } from "@/lib/content/services";
-import { getPublishedPosts, getPublishedTestimonials } from "@/lib/queries";
-import { glossaryForService, postsForService } from "@/lib/links";
+import {
+  getPublishedPosts,
+  getPublishedSlugSet,
+  getPublishedTestimonials,
+  getSessionTypesOrSeed,
+} from "@/lib/queries";
+import { glossaryForService, postsForService, withLiveLinks } from "@/lib/links";
+import { AtAGlance } from "@/components/sections/AtAGlance";
 import { pageMetadata } from "@/lib/seo";
 import { sessionTypesForService } from "@/lib/content/fees";
 import { homeHero } from "@/lib/content/home";
@@ -117,7 +123,7 @@ const variants: Record<Service["slug"], Variant> = {
     helps: {
       surface: "paper",
       label: "How we help",
-      heading: "Three kinds of work, one young person",
+      heading: "What does child and teen support include?",
       lede: "Assessment, career direction, and counselling — used together or on their own, always at a pace that suits the age and the moment.",
     },
     order: ["concerns", "helps"],
@@ -131,13 +137,13 @@ const variants: Record<Service["slug"], Variant> = {
     helps: {
       surface: "paper",
       label: "How we help",
-      heading: "What we work on together",
+      heading: "What can individual counselling help with?",
       lede: "Sessions are shaped around you rather than a protocol, drawing on evidence-based psychological approaches.",
     },
     concerns: {
       style: "list",
       label: "What you might be carrying",
-      heading: "You don’t need a reason good enough",
+      heading: "Is my reason good enough to start?",
       lede: "People arrive with all of these, and often with several at once. Recognising yourself in one of them is reason enough to start.",
     },
     order: ["helps", "concerns"],
@@ -149,13 +155,13 @@ const variants: Record<Service["slug"], Variant> = {
     concerns: {
       style: "forest",
       label: "What brings people in",
-      heading: "The patterns underneath the argument",
+      heading: "What brings couples and families to counselling?",
       lede: "Almost every couple and family arrives with some version of these. Naming the pattern is usually what lowers the temperature — more than winning any single conversation does.",
     },
     helps: {
       surface: "paper",
       label: "How we help",
-      heading: "The relationship is the client",
+      heading: "What does couples and family counselling cover?",
       lede: "The aim isn't to establish who was right. It's to make the pattern visible to everyone in the room, and to build a way back to each other after a rupture.",
     },
     order: ["concerns", "helps"],
@@ -170,31 +176,85 @@ export default async function ServiceDetailPage({ params }: Params) {
   if (!service) notFound();
 
   const variant = variants[service.slug];
-  const guide = serviceGuides[service.slug];
   const path = servicePath(service.slug);
-  const [testimonials, { posts }] = await Promise.all([
+  const [testimonials, { posts }, sessionTypes, published] = await Promise.all([
     getPublishedTestimonials(),
     // A dozen is plenty to pick the three most relevant from.
     getPublishedPosts({ pageSize: 12 }),
+    getSessionTypesOrSeed(),
+    getPublishedSlugSet(),
   ]);
+  // A closing link to a post that's still a draft is left out until it's live.
+  const baseGuide = serviceGuides[service.slug];
+  const [whoFor, sessions, approach] = withLiveLinks(
+    [baseGuide.whoFor, baseGuide.sessions, baseGuide.approach],
+    published,
+  );
+  const guide = { ...baseGuide, whoFor, sessions, approach };
   const voices =
     testimonials.length > 2 ? testimonials.slice(1, 3) : testimonials.slice(0, 2);
 
+  // Which surface each band sits on, so a band that follows the same surface
+  // (the paper intro block, or a paper band) doesn't double the gap above it.
+  const surfaceOf = {
+    concerns: { forest: "forest", scraps: "linen", list: "paper" }[variant.concerns.style],
+    helps: variant.helps.surface,
+  };
+  const continues = (key: "concerns" | "helps") => {
+    const i = variant.order.indexOf(key);
+    const above = i === 0 ? "paper" : surfaceOf[variant.order[i - 1]];
+    return above === surfaceOf[key];
+  };
   const blocks: Record<"concerns" | "helps", ReactNode> = {
     concerns: (
-      <ConcernsBand key="concerns" concerns={service.concerns} {...variant.concerns} />
+      <ConcernsBand
+        key="concerns"
+        concerns={service.concerns}
+        continues={continues("concerns")}
+        {...variant.concerns}
+      />
     ),
-    helps: <HelpsBand key="helps" service={service} {...variant.helps} />,
+    helps: (
+      <HelpsBand
+        key="helps"
+        service={service}
+        continues={continues("helps")}
+        {...variant.helps}
+      />
+    ),
   };
 
   return (
     <>
-      <JsonLd data={serviceJsonLd(service)} />
+      <JsonLd
+        data={serviceJsonLd(service, sessionTypes, {
+          name: `${service.heading.lead} ${service.heading.accent}`,
+          description: service.metaDescription,
+          dateModified: guide.reviewed,
+        })}
+      />
       <JsonLd data={faqJsonLd(guide.faqs, path)} />
 
-      <ServiceHero service={service} {...variant.hero} />
-      <Container className="pt-8">
+      <ServiceHero service={service} answer={guide.answer} {...variant.hero} />
+      {/* Same wide measure as the hero, so the byline, intro and facts share
+          its left edge instead of stepping in from it. */}
+      <Container size="wide" className="pt-8">
         <Byline updated={guide.reviewed} role="publisher" />
+        <div className="mb-16 mt-10 grid gap-10 sm:mb-24 lg:grid-cols-12 lg:items-start lg:gap-10">
+          {/* The client's own introduction, in their voice, after the direct
+              answer. Set at lede scale beside the facts rather than as a
+              display paragraph of its own: it restates the answer above, so it
+              shouldn't be the heaviest block on the page. */}
+          <p className="max-w-[60ch] text-lede text-forest-soft lg:col-span-5">
+            {service.intro}
+          </p>
+          {/* The practical facts, after the direct answer and the intro: below
+              the fold on a phone, so it never competes with the LCP. */}
+          <AtAGlance
+            subject={{ kind: "service", service }}
+            className="lg:col-span-7 lg:col-start-6"
+          />
+        </div>
       </Container>
 
       {variant.order.map((key) => blocks[key])}
@@ -205,7 +265,7 @@ export default async function ServiceDetailPage({ params }: Params) {
 
       <ClosingQuote text={service.closing} />
 
-      <SessionFormats only={sessionTypesForService[service.slug]} surface="linen" />
+      <SessionFormats only={sessionTypesForService[service.slug]} surface="linen" showLocations />
 
       <FaqBand guide={guide} />
       <Container size="prose" className="pb-8">
@@ -228,8 +288,11 @@ export default async function ServiceDetailPage({ params }: Params) {
 /* ── The answer-first guide: who it's for, what sessions are, how it works ── */
 
 function GuideBand({ guide }: { guide: ServiceGuide }) {
+  // Always follows another paper band (the help list, or the ruled concerns
+  // list), so it takes only a short top padding: two full paddings stacked
+  // read as an empty screen between them rather than one section break.
   return (
-    <section className="relative bg-paper py-20 sm:py-28">
+    <section className="relative bg-paper pb-20 pt-4 sm:pb-28 sm:pt-8">
       <Container size="wide">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-16 lg:col-span-7">

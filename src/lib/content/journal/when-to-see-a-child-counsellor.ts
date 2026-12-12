@@ -1,13 +1,14 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
   slug: "when-to-see-a-child-counsellor",
-  title: "When to see a child counsellor: a guide for parents in the tricity",
-  seoTitle: "When to See a Child Counsellor in the Tricity",
+  title: "When to see a child or teen counsellor: a guide for parents",
+  seoTitle: "When Does a Child or Teen Need Counselling?",
   excerpt:
-    "Signs worth attention at each age, what a first session with a child looks like, what stays private, and how to tell your child they're seeing someone.",
+    "Signs your child or teenager may need counselling, from toddlers to board-exam years, what a first session involves, and what stays private.",
   cluster: "parenting-teens",
-  publishedAt: "2027-01-27",
+  publishedAt: "2027-01-29",
   status: "DRAFT",
   answer:
     "Consider a child counsellor when a change in your child's mood or behaviour lasts for weeks, shows up in more than one place, such as home, school and friendships, and gets in the way of ordinary life. You don't need to be sure something is wrong; a first conversation can simply help you understand what's going on.",
@@ -27,15 +28,25 @@ export const entry: JournalEntry = {
 <li>Bedwetting or baby talk returning after a move, a new sibling or a loss.</li>
 <li>Speech, play or social skills that seem behind other children of the same age.</li>
 </ul>
-<p>That last point is often a question about development rather than emotions. A developmental screening is a structured way to check how a child is doing against typical milestones. It doesn't give a diagnosis; it tells you whether a fuller look would help. Your paediatrician is a good first stop, especially to rule out physical causes.</p>
+<p>That last point is often a question about development rather than emotions. A developmental screening is a structured way to check how a child is doing against typical milestones. It doesn't give a diagnosis; it tells you whether a fuller look would help.</p>
 <h2>What signs are worth attention in school-age children?</h2>
 <p>Between about six and twelve, school becomes the main stage. Signs worth watching include not wanting to go to school, frequent complaints of feeling unwell on school mornings, a steady fall in marks, losing friends or being left out, a lot of worry about small things, and anger that seems bigger than the situation.</p>
 <p>Teachers are useful here. The CDC suggests parents can <a href="https://www.cdc.gov/children-mental-health/about/index.html">talk with a teacher</a> about behaviour at school, and NIMH adds that people who see your child regularly often notice patterns first. A short, calm conversation with the class teacher can tell you whether what you see at home is also happening in class, or only at home.</p>
-<p>This is also when tuition starts to fill the evenings. A child with no free time to play, or who seems frightened of disappointing you, may be carrying more than they can say.</p>
-<h2>What signs are worth attention in teenagers?</h2>
-<p>Teenagers need more privacy, so some distance is normal. Pay closer attention to sadness, irritability or emptiness most days for a few weeks, losing interest in things they loved, withdrawing from friends as well as family, big changes in sleep or eating, avoiding school or coaching, or any talk of self-harm or not wanting to live.</p>
-<p>UNICEF suggests consulting a health provider or psychologist when teens are <a href="https://www.unicef.org/parenting/mental-health/when-help-your-teen-find-mental-health-support">feeling very sad or withdrawn for more than two weeks</a>, have intense worries that interfere with daily life, show drastic changes in behaviour, or have severe mood swings. Talk of self-harm or suicide is not a sign to wait on. If you're in crisis, use the helplines below.</p>
-<p>The World Health Organization notes that <a href="https://www.who.int/news-room/fact-sheets/detail/adolescent-mental-health">one in seven 10 to 19-year-olds</a> worldwide experiences a mental disorder, and names pressure to conform with peers, media influence and home life among the stresses of adolescence. If your teen has gone quiet rather than visibly upset, our guide to <a href="/blog/supporting-a-teen-who-shuts-down">supporting a teenager who's shutting down</a> covers how to reach them day to day.</p>
+<h2>What are the signs your teenager needs counselling?</h2>
+<p>Teenagers need more privacy, so some distance is normal. Pay closer attention when sadness, irritability or emptiness lasts most days for a couple of weeks or more, when they withdraw from friends as well as family, or when sleep, eating, school or coaching change sharply. Any talk of self-harm or not wanting to live needs action the same day.</p>
+<p>UNICEF suggests consulting a health provider or psychologist if a teenager shows <a href="https://www.unicef.org/parenting/mental-health/when-help-your-teen-find-mental-health-support">one or more of these signs</a>:</p>
+<ul>
+<li>Feeling very sad or withdrawn for more than two weeks</li>
+<li>Trying to harm themselves, making plans to, or talking about suicide</li>
+<li>Sudden, overwhelming fear for no reason, sometimes with a racing heart or fast breathing</li>
+<li>Getting into fights, or talking about wanting to hurt others</li>
+<li>An unhealthy relationship with food: eating far too much or too little, or exercising hard to lose weight</li>
+<li>Intense worries or fears that get in the way of daily life</li>
+<li>Using drugs or alcohol</li>
+<li>Severe mood swings that damage relationships, or drastic changes in behaviour or personality</li>
+</ul>
+<p>The US National Institute of Mental Health adds <a href="https://www.nimh.nih.gov/health/publications/teen-depression">dropping grades and changes in eating or sleeping</a> to the signs of teen depression worth talking about. The World Health Organization estimates that <a href="https://www.who.int/news-room/fact-sheets/detail/adolescent-mental-health">one in seven 10 to 19-year-olds</a> worldwide experiences a mental health condition, and that most go unrecognised and untreated. Noticing early matters.</p>
+<p>If your teen has gone quiet rather than visibly upset, our guide to <a href="/blog/supporting-a-teen-who-shuts-down">supporting a teenager who's shutting down</a> covers how to reach them day to day. If you're in crisis, use the helplines below.</p>
 <h2>Who should we see first: a school counsellor, a private counsellor or a doctor?</h2>
 <p>It depends on what you're seeing. A school counsellor knows the school setting and can help with classroom and peer issues. A private child counsellor or psychologist offers a separate space for deeper or longer-running concerns. A paediatrician or child psychiatrist is the right first stop if there may be a medical cause or medication is a question.</p>
 <ul>
@@ -56,7 +67,6 @@ export const entry: JournalEntry = {
 <p>Many families ask about online sessions. Older children and teens often manage video calls well, especially with a quiet, private room. Younger children usually engage more easily face to face, where there is room to play. A counsellor can advise on what suits your child.</p>
 <h2>Will the counsellor tell me what my child says?</h2>
 <p>Usually not word for word. Children, and teenagers especially, open up more when they trust that their conversations stay private. Counsellors generally share themes and progress with parents, and always share anything that suggests your child or someone else may be at risk. A good counsellor explains these limits to both of you at the start.</p>
-<p>That can feel uncomfortable, which is natural: wanting to know is love, not intrusion. But a teen who suspects every word will be reported back is likely to say very little.</p>
 <blockquote><p>Privacy isn't a wall between you and your child; it's what lets them speak.</p></blockquote>
 <p>You will still be part of things: how you can help at home, what to watch for, and how the family can support change. With younger children, parents are usually far more involved, sometimes in the room.</p>
 <h2>How do I tell my child they're going to see a counsellor?</h2>
@@ -72,13 +82,13 @@ export const entry: JournalEntry = {
 <p>In many Indian families, the hardest step isn't noticing the signs; it's the worry about what relatives and neighbours will think. Seeing a counsellor is a private, practical decision, like extra help with maths. It doesn't mean your child is "weak" or that you've failed as a parent.</p>
 <p>Some pressures are particular to growing up here:</p>
 <ul>
-<li><strong>Board years and entrance exams:</strong> Classes 10 and 12, and coaching for competitive tests, can bring long hours, comparison with cousins and classmates, and fear of letting the family down.</li>
+<li><strong>Board years and entrance exams:</strong> Classes 10 and 12, and coaching for competitive tests, bring long hours and constant comparison. Our <a href="/blog/exam-stress-board-exams">guide to exam stress for students and parents</a> covers that season in detail.</li>
 <li><strong>Joint families:</strong> grandparents, uncles and aunts often have strong views on discipline and on "outsiders" helping. A counsellor's work is with your child and you; who else is told is your choice.</li>
 <li><strong>Screens:</strong> phones and gaming can be a symptom as well as a cause. A child who escapes into a screen may be avoiding something harder. Fights over screen time are worth looking beneath.</li>
 </ul>
-<p>Our page on <a href="/services/children-teens">child and teen counselling in the tricity and online</a> describes the counselling and developmental screening offered at Serene Steps.</p>
+<p>Our page on <a href="/services/children-teens">child and teen counselling</a> describes the counselling and developmental screening offered at Serene Steps, in person in the tricity and online.</p>
 <h2>Where to go from here</h2>
-<p>If something about your child has been worrying you for a while, trust that instinct enough to ask. Serene Steps offers a free 15-minute intro call where you can describe what you're seeing and ask questions. Requests sent through <a href="/book">the booking page</a> are read personally by Ms. Isha, and nothing is set until she confirms it with you.</p>
+<p>If something about your child has been worrying you for a while, trust that instinct enough to ask. Serene Steps offers a free 15-minute intro call where you can describe what you're seeing and ask questions. Requests sent through <a href="/book">the booking page</a> are read personally by ${practitionerName()}, and nothing is set until she confirms it with you.</p>
 `,
   faqs: [
     {
@@ -89,7 +99,7 @@ export const entry: JournalEntry = {
     {
       question: "Is a child counsellor the same as a child psychologist?",
       answer:
-        "Not always. In India, clinical psychologists are registered with the Rehabilitation Council of India (RCI), and psychologists can carry out structured assessments. Counsellors focus on talking support. Ms. Isha practises as a psychologist and counsellor and is RCI-registered (CRR No. B136702). Neither prescribes medicine; only medical doctors, such as child psychiatrists and paediatricians, can do that.",
+        `Not always. In India, clinical psychologists are registered with the Rehabilitation Council of India (RCI), and psychologists can carry out structured assessments. Counsellors focus on talking support. ${practitionerName()} practises as a psychologist and counsellor and is RCI-registered (CRR No. B136702). Neither prescribes medicine; only medical doctors, such as child psychiatrists and paediatricians, can do that.`,
     },
     {
       question: "Will my child's school find out they are seeing a counsellor?",
@@ -104,7 +114,12 @@ export const entry: JournalEntry = {
     {
       question: "Can my child have counselling online?",
       answer:
-        "Older children and teenagers often manage video sessions well, provided they have a private, quiet space where they can't be overheard. Younger children usually find it easier to engage in person, where there's room to play. Serene Steps offers sessions in Dhakoli, Zirakpur, and online, and the intro call is a good time to ask which suits your child.",
+        "Older children and teenagers often manage video sessions well, provided they have a private, quiet space where they can't be overheard. Younger children usually find it easier to engage in person, where there's room to play. Serene Steps offers sessions in person in the tricity and online, and the intro call is a good time to ask which suits your child.",
+    },
+    {
+      question: "What are the signs my teenager needs counselling?",
+      answer:
+        "Watch for sadness or withdrawal lasting more than two weeks, intense worry that disrupts daily life, sudden changes in sleep, eating or grades, pulling away from friends as well as family, drug or alcohol use, or severe mood swings. Any talk of self-harm or suicide needs help the same day. You don't need certainty to ask a professional.",
     },
   ],
   sources: [
@@ -124,6 +139,11 @@ export const entry: JournalEntry = {
       url: "https://www.who.int/news-room/fact-sheets/detail/adolescent-mental-health",
     },
     {
+      title: "Teen Depression: More Than Just Moodiness",
+      publisher: "US National Institute of Mental Health (NIMH)",
+      url: "https://www.nimh.nih.gov/health/publications/teen-depression",
+    },
+    {
       title: "When to help your teen find mental health support",
       publisher: "UNICEF Parenting",
       url: "https://www.unicef.org/parenting/mental-health/when-help-your-teen-find-mental-health-support",
@@ -136,5 +156,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/services/children-teens",
   related: ["/blog/supporting-a-teen-who-shuts-down", "/counselling/career-assessment"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

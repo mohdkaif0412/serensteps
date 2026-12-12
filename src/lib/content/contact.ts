@@ -3,7 +3,15 @@
  * `src/lib/content`, so the words have one home.
  */
 
+import { site } from "@/lib/site";
+
 export const contactPage = {
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  seo: {
+    title: "Contact Us by Email, Phone or WhatsApp",
+    description: `Reach ${site.name} by email, phone or WhatsApp, or book a session online or in person in ${site.serviceArea}. Ask anything first: there's no pressure.`,
+  },
   form: {
     // Borrowing the brand's own "Type your thoughts here" line — a gentler
     // invitation than "Send a message".
@@ -19,6 +27,7 @@ export const contactPage = {
     phone: "Call",
     address: "In-person sessions, by appointment",
     directions: "Open in Google Maps",
+    hours: "Opening hours",
     instagram: "Follow along",
   },
   expect: {

@@ -11,22 +11,17 @@ import { CredentialsStrip } from "@/components/sections/CredentialsStrip";
 import { EditorialBand } from "@/components/sections/EditorialBand";
 import { SessionFormats } from "@/components/sections/SessionFormats";
 // import { GoogleReviews } from "@/components/sections/GoogleReviews";
-import { approach, audiences, whoWeHelp } from "@/lib/content/home";
+import { approach, audiences, homeSeo, whoWeHelp } from "@/lib/content/home";
+import { FindYourWay } from "@/components/sections/FindYourWay";
 import { servicesIndexCopy, REFLECTIVE_PATH } from "@/lib/content/services";
 import { getLatestPosts, getPublishedTestimonials } from "@/lib/queries";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
-import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  // Keyword first, brand last. With a service area configured it leads with
-  // the local search intent instead.
-  title: site.serviceArea
-    ? `Counselling & Therapy in ${site.serviceArea} — ${site.name}`
-    : `Counselling & Psychological Testing — ${site.name}`,
+  // Keyword first, brand last; written whole (60 characters) in home.ts.
+  title: homeSeo.title,
   absoluteTitle: true,
-  description: site.location
-    ? `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families in ${site.areaLabel} and online. Book a session.`
-    : `${site.name} offers counselling and psychological testing for children, teens, adults, couples and families, online and in person. Book your first session.`,
+  description: homeSeo.description,
   path: "/",
   // No route-level opengraph-image file here, so name the sitewide card.
   images: SITE_SHARE_IMAGES,
@@ -46,7 +41,8 @@ export default async function Home() {
   // The page is one walk toward the light, and no two neighbouring sections
   // share a surface or a layout:
   //   forest hero (window scene)          → paper credentials strip
-  //   paper "who we walk alongside" tabs  → forest-deep full-bleed room
+  //   paper "who we walk alongside" tabs  → linen "find your way in" index
+  //   → forest-deep full-bleed room
   //   linen approach path (sticky steps)  → paper counsellor + video
   //   linen fees menu                     → forest first-session question
   //   (linen Google reviews, once live)   → paper journal → dawn CTA
@@ -64,6 +60,7 @@ export default async function Home() {
           href: REFLECTIVE_PATH,
         }}
       />
+      <FindYourWay />
       <EditorialBand />
       <ApproachPath
         heading={approach.heading}

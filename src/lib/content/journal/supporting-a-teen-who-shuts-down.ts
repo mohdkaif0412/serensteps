@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -57,7 +58,7 @@ export const entry: JournalEntry = {
 <p>A calm, neutral space of their own, somewhere that's <em>theirs</em> and not yours, can help them find the words they haven't found at home. A few things make the idea easier to accept:</p>
 <ul>
 <li><strong>Keep it low-key.</strong> "I think it might help to have someone to talk to who isn't me" goes further than a big announcement.</li>
-<li><strong>Offer choices.</strong> At Serene Steps, sessions for young people can be online or in person at the practice in Dhakoli, Zirakpur.</li>
+<li><strong>Offer choices.</strong> At Serene Steps, sessions for young people can be online or in person at the practice in the Chandigarh tricity.</li>
 <li><strong>Start small.</strong> A free 15-minute intro call lets you, and them, get a feel for things first.</li>
 <li><strong>Be honest about privacy.</strong> Teens open up more when they trust the space is private. Confidentiality, and its limits where there's a serious risk of harm, is explained to both of you at the start, so nobody is surprised later.</li>
 </ul>
@@ -68,7 +69,7 @@ export const entry: JournalEntry = {
 <p>Sometimes the silence is part of a bigger family picture: tension at home, a separation, a move, a new baby, or a loss. In those cases, <a href="/services/couples-families">family counselling</a> can help everyone be heard, not only the young person.</p>
 <h2>Where to go from here</h2>
 <p>If things feel stuck, you don't have to work it out alone. A free 15-minute intro call is a gentle first step for you as a parent: a short, no-pressure chat about what you're noticing and whether counselling could help your teen. Nothing is decided on that call without you.</p>
-<p>You can <a href="/book">request a session or a free intro call</a> whenever you're ready. Every request is read personally by Ms. Isha, and nothing is set until she confirms it with you. In the meantime, keep the door open: one unhurried cup of tea, with no agenda, can matter more than it seems.</p>
+<p>You can <a href="/book">request a session or a free intro call</a> whenever you're ready. Every request is read personally by ${practitionerName()}, and nothing is set until she confirms it with you. In the meantime, keep the door open: one unhurried cup of tea, with no agenda, can matter more than it seems.</p>
 `,
   faqs: [
     {

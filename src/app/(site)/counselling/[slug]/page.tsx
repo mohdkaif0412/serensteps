@@ -26,11 +26,14 @@ import {
   getTopic,
   topicPath,
   topicSlugs,
-  type Topic,
 } from "@/lib/content/topics";
 import { services, servicePath } from "@/lib/content/services";
-import { getPublishedPosts } from "@/lib/queries";
+import { topicPageCopy } from "@/lib/content/topics/page-copy";
+import { getPublishedPosts, getPublishedSlugSet, getSessionTypesOrSeed } from "@/lib/queries";
+import { onlyPublished, withLiveLinks } from "@/lib/links";
+import { AtAGlance } from "@/components/sections/AtAGlance";
 import { pageMetadata } from "@/lib/seo";
+import { sessionTypesForTopic } from "@/lib/content/fees";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -55,32 +58,22 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   });
 }
 
-/** Which bookable sessions to show for a topic: the intro call, then the work itself. */
-const SESSION_FOR_SERVICE: Record<Topic["relatedServices"][number], string> = {
-  individuals: "individual-counselling",
-  "children-teens": "children-teens",
-  "couples-families": "couples-family",
-};
-
-function sessionTypesFor(topic: Topic): string[] {
-  const work =
-    topic.slug === "career-assessment"
-      ? ["career-assessment"]
-      : topic.relatedServices.map((slug) => SESSION_FOR_SERVICE[slug]);
-  return ["intro-call", ...new Set(work)];
-}
-
-
 export default async function TopicPage({ params }: Params) {
   const { slug } = await params;
   const topic = getTopic(slug);
   if (!topic) notFound();
 
   const path = topicPath(topic.slug);
-  const { posts } = await getPublishedPosts({ pageSize: 50 });
-  const relatedPosts = topic.relatedPosts
+  const [{ posts }, published, sessionTypes] = await Promise.all([
+    getPublishedPosts({ pageSize: 50 }),
+    getPublishedSlugSet(),
+    getSessionTypesOrSeed(),
+  ]);
+  // Drafts named in the content module appear on their own once published.
+  const relatedPosts = onlyPublished(topic.relatedPosts, published)
     .map((postSlug) => posts.find((post) => post.slug === postSlug))
     .filter((post) => post !== undefined);
+  const sections = withLiveLinks(topic.sections, published);
   const relatedServices = topic.relatedServices
     .map((serviceSlug) => services.find((service) => service.slug === serviceSlug))
     .filter((service) => service !== undefined);
@@ -89,17 +82,18 @@ export default async function TopicPage({ params }: Params) {
     .filter((related) => related !== undefined);
 
   const toc = [
-    ...topic.sections.map((section) => ({
+    ...sections.map((section) => ({
       id: guideSectionId(section.heading),
       label: section.heading,
     })),
-    { id: "when-to-reach-out", label: "When to reach out" },
+    { id: "when-to-reach-out", label: topic.whoForHeading ? "Who it's for" : "When to reach out" },
+    { id: "fees", label: "Fees & formats" },
     ...(topic.faqs.length ? [{ id: "faq", label: "Common questions" }] : []),
   ];
 
   return (
     <>
-      <JsonLd data={topicPageJsonLd(topic)} />
+      <JsonLd data={topicPageJsonLd(topic, sessionTypes)} />
       <JsonLd data={faqJsonLd(topic.faqs, path)} />
 
       <PageHeader
@@ -107,16 +101,17 @@ export default async function TopicPage({ params }: Params) {
           { name: "Counselling guides", path: TOPICS_PATH },
           { name: topic.label, path },
         ]}
-        // The eyebrow sits inside the h1 as its kicker, so it mustn't repeat the
-        // topic: the heading reads "Counselling guide: Anxiety counselling in…".
+        // A visible label above the h1, not part of it.
         eyebrow="Counselling guide"
         title={topic.h1}
         intro={topic.summary}
+        introCall
       />
 
-      {/* Who stands behind the page, and how fresh it is. */}
+      {/* Who reviewed the page, and how fresh it is — the same person and
+          date as the MedicalWebPage reviewedBy / lastReviewed. */}
       <Container>
-        <Byline updated={topic.reviewed} role="publisher" />
+        <Byline updated={topic.reviewed} role="reviewer" />
         <p className="mt-3 text-[0.95rem] text-muted">General information, not a diagnosis.</p>
       </Container>
 
@@ -134,9 +129,13 @@ export default async function TopicPage({ params }: Params) {
             </div>
 
             <div className="min-w-0 max-w-[44rem]">
-              <GuideSections sections={topic.sections} className="space-y-16" />
+              {/* The practical facts, under the H1 and summary: below the
+                  fold on a phone, so it never competes with the LCP. */}
+              <AtAGlance subject={{ kind: "topic", topic }} className="mb-16" />
+              <GuideSections sections={sections} className="space-y-16" />
 
-              {/* When to reach out — on a pinned note, with hand-drawn checks. */}
+              {/* Who it's for / when to reach out — on a pinned note, with
+                  hand-drawn checks. */}
               <Reveal motion="unfold" className="mt-20">
                 <section
                   id="when-to-reach-out"
@@ -147,11 +146,12 @@ export default async function TopicPage({ params }: Params) {
                     id="when-to-reach-out-heading"
                     className="font-display text-[clamp(1.7rem,3vw,2.3rem)] leading-[1.12] tracking-[-0.015em] text-forest"
                   >
-                    When is it time to reach out?
+                    {topic.whoForHeading ?? topicPageCopy.whenToReachOut.heading}
                   </h2>
                   <p className="mt-4 text-[1.075rem] leading-[1.8] text-muted">
-                    You don&rsquo;t need to wait until things feel unbearable. Any of these is a
-                    good reason to talk to someone:
+                    {topic.whoForHeading
+                      ? topicPageCopy.whoFor.lead
+                      : topicPageCopy.whenToReachOut.lead}
                   </p>
                   <ul className="mt-6 space-y-3.5">
                     {topic.whenToReachOut.map((item) => (
@@ -167,16 +167,25 @@ export default async function TopicPage({ params }: Params) {
               <Reveal className="mt-10">
                 <CrisisHelplines />
               </Reveal>
-
-              <GuideFaqs faqs={topic.faqs} className="mt-20" />
-              <GuideSources sources={topic.sources} className="mt-14" />
-              <AuthorBox />
             </div>
           </div>
         </Container>
       </section>
 
-      <SessionFormats only={sessionTypesFor(topic)} />
+      {/* Duration, format and fees, then the questions people ask before booking. */}
+      <SessionFormats only={sessionTypesForTopic(topic)} showLocations />
+
+      <section className="py-16 sm:py-24">
+        <Container>
+          <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-24">
+            <div className="min-w-0 max-w-[44rem] lg:col-start-2">
+              <GuideFaqs faqs={topic.faqs} />
+              <GuideSources sources={topic.sources} className="mt-14" />
+              <AuthorBox kind="guide" />
+            </div>
+          </div>
+        </Container>
+      </section>
 
       <section className="py-16 sm:py-24">
         <Container>

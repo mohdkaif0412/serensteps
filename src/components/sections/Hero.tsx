@@ -9,12 +9,9 @@ import { HandIcon } from "@/components/ui/HandIcon";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { RevealText, RiseIn } from "@/components/ui/RevealText";
 import { img } from "@/lib/images";
-import { homeHero } from "@/lib/content/home";
+import { homeHero, homeSeo } from "@/lib/content/home";
 import { bookingCta, site } from "@/lib/site";
 
-const heroHeading = site.location
-  ? `Counselling & therapy in ${site.areaLabel} and online`
-  : "Counselling & therapy, in person and online";
 
 /** The path, in the hero's 1440×900 space: from the lower left, past the copy,
  *  winding up to where the light is. */
@@ -97,7 +94,7 @@ export function Hero() {
                 where. The brand promise beneath it is the visual lead. */}
             <h1 className="rise-in flex w-fit items-center gap-3 text-[1.05rem] font-semibold text-mint-pale">
               <span aria-hidden="true" className="h-px w-10 bg-sunlight/70" />
-              {heroHeading}
+              {homeSeo.heading}
             </h1>
             <p className="mt-6 font-display text-hero font-[350] tracking-[-0.035em] text-paper [font-variation-settings:'SOFT'_100]">
               <RevealText>{homeHero.tagline.before}</RevealText>{" "}
@@ -105,13 +102,10 @@ export function Hero() {
                 <RevealText offset={2}>{homeHero.tagline.emphasis}</RevealText>
               </HandUnderline>
             </p>
-            <RiseIn
-              as="p"
-              delay={2}
-              className="mt-8 max-w-[36ch] text-lede text-mint-pale"
-            >
+            {/* The LCP element: settles in place, no delay or lift (.lede-in). */}
+            <p className="lede-in mt-8 max-w-[36ch] text-lede text-mint-pale">
               {homeHero.lede}
-            </RiseIn>
+            </p>
 
             <RiseIn
               delay={3}
@@ -155,7 +149,8 @@ export function Hero() {
                 image={img.welcome}
                 mask="window"
                 priority
-                sizes="(max-width: 1024px) 90vw, 38vw"
+                // The column is capped at max-w-md / sm:max-w-lg until lg.
+                sizes="(max-width: 488px) calc(100vw - 2.5rem), (max-width: 640px) 448px, (max-width: 1024px) 512px, (max-width: 1280px) 38vw, 490px"
                 className="aspect-[5/4] w-full shadow-float lg:aspect-[4/5]"
               />
             </Parallax>

@@ -25,6 +25,16 @@ import { site } from "@/lib/site";
 
 type Image = { url: string; alt?: string; width?: number; height?: number };
 
+/**
+ * A site path ("/images/covers/grief.jpg") as an absolute URL on the canonical
+ * host. Already-absolute URLs (an admin-uploaded Cloudinary cover) pass
+ * through. For anything read outside the page's own `<head>`: sitemap
+ * `<image:loc>` and schema `image` must be absolute to be valid.
+ */
+export function absoluteUrl(pathOrUrl: string): string {
+  return new URL(pathOrUrl, site.url).toString();
+}
+
 /** The sitewide share card rendered by src/app/opengraph-image.tsx. */
 export const SITE_SHARE_IMAGES: Image[] = [
   {

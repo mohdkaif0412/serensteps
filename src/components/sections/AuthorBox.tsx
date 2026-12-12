@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
 import { RCI_URL } from "@/lib/content/about";
-import { site } from "@/lib/site";
+import { practitionerName, registrationBadge, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,10 +14,26 @@ import { cn } from "@/lib/utils";
  * frame (or her initial on a pebble until the photo arrives), credentials
  * anyone can verify, and the "general information" caveat.
  */
-export function AuthorBox({ className }: { className?: string }) {
+export function AuthorBox({
+  className,
+  kind = "page",
+}: {
+  className?: string;
+  /**
+   * `article` for journal posts, which she wrote and has clinically reviewed
+   * (`editorial.practitionerReviewsArticles`). `page` for the practice's own
+   * service and location pages, which don't claim a review. `guide` for the
+   * counselling guides, which she has reviewed
+   * (`editorial.practitionerReviewsGuides`).
+   */
+  kind?: "article" | "guide" | "page";
+}) {
   const person = site.practitioner;
   if (!person) return null;
-  const reviewed = site.editorial.practitionerReviewsArticles;
+  const reviewed =
+    (kind === "article" && site.editorial.practitionerReviewsArticles) ||
+    (kind === "guide" && site.editorial.practitionerReviewsGuides);
+  const name = practitionerName();
 
   return (
     <aside
@@ -31,7 +47,7 @@ export function AuthorBox({ className }: { className?: string }) {
         <Photo
           // A head-and-shoulders crop of the same portrait: at 112px the
           // full-length photo would leave her face a few pixels wide.
-          image={{ src: "/images/isha-avatar.jpg", alt: `Portrait of ${person.displayName}` }}
+          image={{ src: "/images/isha-avatar.jpg", alt: `Portrait of ${name}` }}
           mask="pebble"
           sizes="112px"
           className="size-24 sm:size-28"
@@ -47,13 +63,19 @@ export function AuthorBox({ className }: { className?: string }) {
 
       <div className="min-w-0">
         <p className="text-[0.95rem] font-semibold text-mint-deep">
-          {reviewed ? "Written and clinically reviewed by" : "About the author"}
+          {reviewed
+            ? kind === "guide"
+              ? "Reviewed by"
+              : "Written and clinically reviewed by"
+            : "About the author"}
         </p>
-        <h2 id="author-heading" className="mt-1 font-display text-[1.9rem] leading-tight text-forest">
+        {/* Not a heading: the same card sits on dozens of pages, and an h2
+            reading only her name added nothing to any page's outline. */}
+        <p id="author-heading" className="mt-1 font-display text-[1.9rem] leading-tight text-forest">
           <Link href="/about#practitioner" className="link-underline">
-            {person.displayName}
+            {name}
           </Link>
-        </h2>
+        </p>
         <p className="mt-1.5 text-[1.05rem] text-forest">
           {person.jobTitle}, founder of {site.name}
         </p>
@@ -76,7 +98,7 @@ export function AuthorBox({ className }: { className?: string }) {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-ember/35 bg-paper px-3 py-1 font-semibold text-ember transition-colors hover:border-ember"
                 >
-                  RCI-registered · CRR No. {person.registration}
+                  {registrationBadge()}
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                   <span className="sr-only">(opens the Rehabilitation Council of India site)</span>
                 </a>
@@ -86,7 +108,7 @@ export function AuthorBox({ className }: { className?: string }) {
         )}
 
         <p className="mt-5 max-w-[58ch] text-[1rem] leading-relaxed text-muted">
-          This article is general information to help you understand what you
+          This {kind === "article" ? "article" : kind === "guide" ? "guide" : "page"} is general information to help you understand what you
           might be going through. It isn&rsquo;t a diagnosis, and it isn&rsquo;t a
           substitute for care from a professional who knows your situation.
         </p>
@@ -94,7 +116,7 @@ export function AuthorBox({ className }: { className?: string }) {
           href="/about#practitioner"
           className="group mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-ember"
         >
-          <span className="link-underline">Read {person.displayName}&rsquo;s profile</span>
+          <span className="link-underline">Read {name}&rsquo;s profile</span>
           <ArrowRight
             className="size-4 transition-transform duration-300 group-hover:translate-x-1"
             aria-hidden="true"

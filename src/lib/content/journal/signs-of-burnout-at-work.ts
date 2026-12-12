@@ -1,99 +1,113 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
   slug: "signs-of-burnout-at-work",
-  title: "Signs of burnout at work, and how it differs from ordinary stress",
-  seoTitle: "Burnout symptoms: signs at work vs stress",
+  title: "Burnout in IT and corporate jobs: the signs, and what helps",
+  seoTitle: "IT & Corporate Burnout: Signs and Help",
   excerpt:
-    "Exhaustion, cynicism and feeling less capable at work: how to recognise burnout, how it differs from everyday stress, and small steps that help.",
+    "Long hours, on-call rotas, late calls and appraisal pressure: how burnout shows up in IT and corporate jobs, and practical steps that help.",
   cluster: "workplace-burnout",
   publishedAt: "2027-01-05",
   status: "DRAFT",
   answer:
-    "Burnout can build up when work stress goes on for a long time without enough recovery. The World Health Organization describes three signs: feeling drained of energy, growing distant or cynical about your job, and feeling less effective at it. Ordinary stress usually eases when the pressure does. Burnout tends to stay, even after a weekend or a holiday.",
+    "Burnout in IT and corporate jobs usually shows up as exhaustion that rest doesn't fix, growing cynicism about work, and feeling less effective: the three signs the World Health Organization describes. Long hours, on-call rotas, late calls across time zones and appraisal pressure make it more likely. Recovery time, clearer limits and support can all help.",
   content: `
-<p>January is when many of us go back to work, and for some people the return feels heavier than it should. The holiday was meant to refill the tank, yet by the second morning the dread is back. If that sounds familiar, this guide is for you.</p>
-<p>Below we look at what burnout feels like day to day, how to tell it apart from the ordinary stress of a busy job, why it is so common in the way many of us work in the tricity, and what you can start doing about it this week.</p>
-<h2>What does burnout feel like day to day?</h2>
-<p>Burnout usually feels like running on empty. You wake up tired however long you sleep, small tasks take enormous effort, and work you once cared about now leaves you flat or irritated. Many people describe going through the motions: present at the desk, but switched off inside, and quietly doubting whether they are any good at the job.</p>
-<p>The World Health Organization describes burn-out as a syndrome that results from <a href="https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases">chronic workplace stress that has not been successfully managed</a>, and names three dimensions. In everyday language, they can look like this:</p>
+<p>January is when many of us go back to work, and for some people the return feels heavier than it should. The break was meant to refill the tank, yet by the second morning the inbox, the stand-up and the familiar dread are all back.</p>
+<p>This guide is for people in IT, consulting, banking, operations and other corporate jobs, in the tricity and anywhere else you log in from. It looks at how burnout shows up in that kind of work, why it's so common, what you can change this week, and when it's time to talk to someone.</p>
+<h2>What does burnout look like in an IT or corporate job?</h2>
+<p>It usually looks like running on empty while still showing up. You log in tired, small tickets feel huge, and work you once found interesting now leaves you flat or irritable. Many people describe going through the motions: camera off, replying on autopilot, quietly doubting whether they're still good at the job.</p>
+<p>The World Health Organization describes burn-out as a syndrome resulting from <a href="https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases">chronic workplace stress that has not been successfully managed</a>, with three dimensions. In a desk job, they often look like this:</p>
 <ul>
-<li><strong>Exhaustion.</strong> Feeling drained before the day starts, needing the whole weekend just to recover, getting ill more often, or struggling to concentrate.</li>
-<li><strong>Distance and cynicism.</strong> Dreading emails, snapping at colleagues, feeling numb about work that once mattered, or counting the hours until you can log off.</li>
-<li><strong>Feeling less effective.</strong> Making small mistakes, taking longer over simple tasks, and a growing sense that nothing you do makes a difference.</li>
+<li><strong>Exhaustion.</strong> Needing the whole weekend to recover, falling ill more often, or reading the same email three times without taking it in.</li>
+<li><strong>Distance and cynicism.</strong> Dreading notifications, snapping in meetings, or feeling nothing about a launch you once would have celebrated.</li>
+<li><strong>Feeling less effective.</strong> More small mistakes, slower work, and a creeping sense that nothing you deliver makes a difference.</li>
 </ul>
-<p>Burnout rarely arrives overnight. It tends to creep in over months, which is why it is easy to explain away as "just a busy quarter" long after the busy quarter has ended.</p>
-<h2>How is burnout different from ordinary stress?</h2>
-<p>Stress is mostly about too much: too many tasks, too much urgency, too little time. You still care, often intensely. Burnout is more about too little: too little energy, interest or hope left. Stress usually eases when the deadline passes or you take a break. Burnout tends to linger, and rest alone doesn't seem to touch it.</p>
-<p>The WHO describes stress as <a href="https://www.who.int/news-room/questions-and-answers/item/stress">a state of worry or mental tension caused by a difficult situation</a>, and points out that some stress is a natural part of life. A tight deadline can even sharpen you. The trouble starts when the pressure never lets up and there is no real recovery in between.</p>
-<table><thead><tr><th>Ordinary work stress</th><th>Burnout</th></tr></thead><tbody>
-<tr><td>Feels urgent and overloaded</td><td>Feels empty and flat</td></tr>
-<tr><td>You still care, sometimes too much</td><td>You find it hard to care at all</td></tr>
-<tr><td>Energy is stretched but returns</td><td>Energy stays low, even after time off</td></tr>
-<tr><td>Usually tied to a deadline or a busy season</td><td>Builds up over months and doesn't lift when the season ends</td></tr>
-<tr><td>Rest and a good weekend help</td><td>Rest helps only a little, or not for long</td></tr>
-</tbody></table>
-<p>These are broad patterns rather than a checklist, and the two often overlap. Many people move from one into the other without noticing the line.</p>
-<h2>Is burnout a medical diagnosis?</h2>
-<p>Not in the way depression or an anxiety disorder is. The WHO includes burn-out in its International Classification of Diseases (ICD-11) as an occupational phenomenon, and states plainly that it is not classified as a medical condition. It refers specifically to work, not to stress in other areas of life. That doesn't make it any less real.</p>
-<p>Two practical points follow from this. First, exhaustion, poor sleep and low mood can have other causes, including physical ones. The NHS suggests seeing a doctor if you have <a href="https://www.nhs.uk/conditions/tiredness-and-fatigue/">been feeling tired for a few weeks and you're not sure why</a>, or if tiredness is affecting your daily life. A check-up is a sensible step, not an overreaction.</p>
-<p>Second, burnout and depression can look alike and can exist together. If the flatness has spread beyond work, into weekends, family, food and the things you used to enjoy, it is worth speaking to a professional who can look at the whole picture. Only a qualified clinician can tell you what is going on; an article can't.</p>
-<h2>Why is burnout so common in the way we work now?</h2>
-<p>Because the conditions that wear people down have become ordinary. The WHO lists risks to mental health at work that include <a href="https://www.who.int/news-room/fact-sheets/detail/mental-health-at-work">excessive workloads, long, unsocial or inflexible hours</a>, low control over your work and job insecurity. Many working days in the tricity, from IT parks to banks to family businesses, carry several of these at once.</p>
-<p>A few patterns come up again and again:</p>
+<p>Burnout rarely arrives overnight. It creeps in over months, which is why it's easy to explain away as "just a busy quarter" long after the quarter has ended.</p>
+<h2>Why are IT and corporate jobs so prone to burnout?</h2>
+<p>Because many of the conditions that wear people down are built into the way this work is organised. The WHO lists <a href="https://www.who.int/news-room/fact-sheets/detail/mental-health-at-work">excessive workloads, long, unsocial or inflexible hours</a>, low control over your work and job insecurity among the risks to mental health at work. A typical tech or corporate week can carry several at once.</p>
 <ul>
-<li><strong>Long days plus the commute.</strong> A ten-hour workday becomes twelve once you add the drive between Zirakpur, Mohali and Chandigarh, leaving little time that is truly your own.</li>
-<li><strong>Time zones.</strong> Teams that serve clients abroad often stretch into late calls, so the working day never quite ends.</li>
-<li><strong>Work from home without walls.</strong> When the laptop lives on the dining table, there is no journey home to mark the switch from work to rest.</li>
-<li><strong>Expectations at home.</strong> Many people carry work pressure alongside family duties, and feel they can't let either side down, or admit they are struggling.</li>
+<li><strong>Long hours as normal.</strong> A WHO and ILO analysis found that working 55 or more hours a week is associated with an estimated <a href="https://www.who.int/news/item/17-05-2021-long-working-hours-increasing-deaths-from-heart-disease-and-stroke-who-ilo">35% higher risk of stroke</a> than a 35–40 hour week. Long hours are a health issue, not only a stamina test.</li>
+<li><strong>On-call and incidents.</strong> A pager that can go off at 2am means your nervous system never fully stands down, even on quiet nights.</li>
+<li><strong>Time zones.</strong> Serving clients or colleagues abroad often means late calls on top of a full day, so the working day has no clear end.</li>
+<li><strong>Always-on chat.</strong> Messages on your phone at dinner make it hard to feel off duty.</li>
+<li><strong>Restructuring and layoffs.</strong> Watching colleagues let go, or waiting to hear about your own role, is a heavy, constant background stress.</li>
 </ul>
-<p>The cost is large. According to the WHO, an estimated 12 billion working days are lost every year to depression and anxiety. Burnout is not the same thing, but it shows how much strain work can place on wellbeing.</p>
-<blockquote><p>Burnout is not a sign that you are weak. It is usually a sign that you have been strong for too long without enough support.</p></blockquote>
+<h2>Can appraisal season make burnout worse?</h2>
+<p>It can. Appraisal cycles concentrate pressure: extra hours to hit targets, self-reviews that ask you to sell yourself while you're running on empty, and weeks of waiting for ratings that affect pay and security. For someone already depleted, that stretch can tip strain into burnout.</p>
+<p>Low control and job insecurity are both on the WHO's list of workplace risks, and appraisal season often brings both. A few things can soften it:</p>
+<ul>
+<li>Keep a running note of what you've delivered through the year, so the self-review isn't a last-minute scramble.</li>
+<li>Ask your manager early what "meeting expectations" looks like, so you aren't guessing.</li>
+<li>Remember that a rating describes a year's work in one system. It isn't a verdict on your worth.</li>
+</ul>
+<h2>Is return-to-office making burnout worse?</h2>
+<p>It depends on what it changes for you. Long commutes add hours to an already full day and eat into recovery time. But working from home can blur the line between work and rest. What matters most is whether you get real time off, and some say in how and where you work.</p>
+<p>The WHO's Director-General noted, when the long-hours analysis was published, that teleworking had become the norm in many industries, often blurring the boundaries between home and work. Commuting across Chandigarh, Mohali and Panchkula at peak hours carries its own cost. The WHO lists flexible working arrangements among the organisational changes that can protect mental health at work. If the new arrangement is wearing you down, that's worth raising rather than quietly absorbing.</p>
+<h2>Is it burnout, stress, or something else?</h2>
+<p>Stress usually feels like too much and eases when the pressure does. Burnout feels more like too little left, and a holiday barely touches it. The WHO treats burn-out as an occupational phenomenon, not a medical condition, so it's worth ruling out other causes of exhaustion with a doctor.</p>
+<p>Our page on <a href="/counselling/stress-burnout">stress and burnout counselling</a> sets out the difference between stress and burnout in more detail. Two points matter here:</p>
+<ul>
+<li><strong>Check your body.</strong> The NHS suggests seeing a doctor if you've <a href="https://www.nhs.uk/conditions/tiredness-and-fatigue/">been feeling tired for a few weeks and you're not sure why</a>.</li>
+<li><strong>Notice if it has spread.</strong> If the flatness has moved beyond work into weekends, family and things you used to enjoy, it could be <a href="/counselling/depression">low mood or depression</a>, which deserves its own attention.</li>
+</ul>
+<blockquote><p>Burnout is not a sign that you are weak. It's usually a sign that you've been strong for too long without enough support.</p></blockquote>
 <h2>What can you do about burnout this week?</h2>
-<p>Start small and start with recovery, not more effort. Protect your sleep, draw one clear line between work and rest, and tell one person how you really are. None of this fixes an impossible workload on its own, but it can steady you enough to see what needs to change and to ask for it.</p>
-<p>The WHO's guidance on stress suggests keeping a regular sleep schedule, a daily routine, some movement each day, and staying connected with people you trust. Here is how that can look in a working week:</p>
+<p>Start with recovery, not more effort. Protect your sleep, draw one clear line between work and rest, and tell one person how you really are. None of this fixes an impossible workload by itself, but it can steady you enough to see what needs to change, and to ask for it.</p>
 <ul>
-<li><strong>Mark an end to the day.</strong> A short walk, a change of clothes or closing the laptop and putting it out of sight can stand in for the commute you no longer have.</li>
-<li><strong>Guard your sleep.</strong> Try to keep the same waking time on most days, and put the phone away before bed rather than checking mail one last time.</li>
-<li><strong>Notice your energy, not just your tasks.</strong> For one week, jot down what drains you and what restores you. Patterns are easier to change once you can see them.</li>
-<li><strong>Have one honest conversation.</strong> With your manager about priorities, or with family about sharing the load at home. You don't have to solve everything in it.</li>
-<li><strong>Bring back one small thing you enjoy.</strong> Ten minutes of music, a walk with a friend, a meal eaten away from the screen.</li>
+<li><strong>Mark an end to the day.</strong> Close the laptop, put it out of sight, and take a short walk to stand in for the commute.</li>
+<li><strong>Mute work chat after hours.</strong> If your role truly needs you reachable, agree what counts as urgent and silence everything else.</li>
+<li><strong>Recover after on-call.</strong> A late incident is work. Ask about time back, and don't treat the next morning as normal.</li>
+<li><strong>Use your leave.</strong> Unused leave is not a badge of honour. Even a long weekend with your phone off helps.</li>
+<li><strong>Bring back one small thing you enjoy.</strong> Ten minutes of music, a walk with a friend, a meal away from the screen.</li>
 </ul>
-<p>If a holiday or a lighter fortnight helps for a while and then everything slides back, that is useful information too. It often means the pattern, rather than the week, is what needs attention.</p>
+<p>If saying no is the hard part, our guide to <a href="/blog/boundaries-without-guilt">setting boundaries without guilt</a> has words you can borrow.</p>
+<h2>What can you ask your manager or HR for?</h2>
+<p>Ask for specific changes rather than general sympathy: clearer priorities, a fairer on-call rota, fewer late calls, or a temporary lighter load. The WHO recommends that workplaces address the conditions behind poor mental health, not only individual coping, and that managers are trained to respond to distress.</p>
+<ul>
+<li>"Of these five projects, which two matter most this month?"</li>
+<li>"Can we rotate the late client call so it isn't always me?"</li>
+<li>"After a night incident, can I start late the next day?"</li>
+<li>Ask HR whether there's an employee assistance programme offering confidential counselling sessions.</li>
+</ul>
+<p>You don't have to share any diagnosis or personal detail to ask for a workable week.</p>
 <h2>When should you talk to someone about burnout?</h2>
-<p>Consider reaching out when the exhaustion has lasted weeks rather than days, when rest no longer restores you, or when it is affecting your sleep, health, relationships or work. You don't need to wait until you can't function. Talking things through early is often easier than trying to climb back from the very bottom.</p>
-<p>Asking for help is not a failure, either. Burnout is not a sign that you are weak. It is usually a sign that you have been strong for too long without enough support.</p>
-<p>Counselling gives you a confidential space to untangle what is wearing you down, notice the patterns that keep you over-working, and practise setting limits in a way that fits your job and your family. Our page on <a href="/counselling/stress-burnout">stress and burnout counselling</a> explains how this kind of support works, and <a href="/services/individuals">counselling for individuals</a> lists the wider range of things adults bring.</p>
-<p>If long hours and the commute are part of the problem, <a href="/counselling/online-counselling">online counselling sessions from home</a> can make it easier to fit support into the week rather than adding one more journey.</p>
+<p>When exhaustion has lasted weeks rather than days, when rest no longer restores you, or when it's affecting your sleep, health, relationships or work. You don't need to wait until you can't function. It's usually easier to talk early than to climb back from the very bottom.</p>
+<p>Counselling gives you a confidential space to untangle what's wearing you down, notice the habits that keep you over-working, and practise setting limits that fit your job and your family. <a href="/services/individuals">Individual counselling for adults</a> covers the wider range of things people bring. If long hours are part of the problem, <a href="/counselling/online-counselling">online counselling sessions from home</a> can fit around your week without adding another commute.</p>
 <h2>Where to go from here</h2>
-<p>If you recognised yourself in this article, that recognition is worth taking seriously. A useful first step is a free 15-minute intro call: a short, no-pressure conversation to talk through what has been happening and whether counselling feels right for you.</p>
-<p>You can <a href="/book">request a session or a free intro call</a> whenever you are ready. Every request is read personally by Ms. Isha, and nothing is set until she confirms it with you. If you're in crisis or feel unsafe right now, please don't wait for an appointment: use the helplines below.</p>
+<p>If you recognised yourself in this article, take that seriously. If you've never spoken to a counsellor before, our guide to <a href="/blog/the-first-step-into-therapy">the first step into therapy</a> explains what to expect. A free 15-minute intro call is a short, no-pressure way to talk through what's been happening and whether counselling feels right.</p>
+<p>You can <a href="/book">request a session or a free intro call</a> whenever you're ready. Every request is read personally by ${practitionerName()}, and nothing is set until she confirms it with you. If you're in crisis or feel unsafe right now, please don't wait for an appointment: use the helplines below.</p>
 `,
   faqs: [
     {
-      question: "What are the first signs of burnout?",
+      question: "What are the first signs of burnout in an IT job?",
       answer:
-        "Early signs are often quiet: feeling tired even after sleep, needing the whole weekend to recover, dreading work you used to manage easily, and becoming more irritable or detached with colleagues. Small mistakes and slower work can follow. Because these changes build gradually, many people notice them only when someone close to them points out that they seem different.",
+        "Early signs are often quiet: logging in tired after a full night's sleep, needing the whole weekend to recover, dreading notifications, and becoming more irritable or detached in meetings. Small mistakes and slower work can follow. Because the changes build gradually, many people only notice when a colleague or family member says they seem different.",
+    },
+    {
+      question: "Can on-call work cause burnout?",
+      answer:
+        "It can add to it. Being reachable at night means your mind never fully switches off, and incidents cut into sleep and recovery. Burnout usually builds from several pressures together, such as long hours, low control and little recovery time. Agreeing fair rotas, time back after incidents and a clear definition of urgent can all help.",
     },
     {
       question: "Is burnout the same as depression?",
       answer:
-        "No, although they can look alike and can happen together. The World Health Organization describes burn-out as an occupational phenomenon linked to chronic work stress, not a medical condition. Depression affects most areas of life, not just work. If low mood, loss of interest or hopelessness have spread beyond your job, speak to a doctor or a mental health professional.",
+        "No, although they can look alike and happen together. The World Health Organization describes burn-out as an occupational phenomenon linked to chronic work stress, not a medical condition. Depression affects most areas of life, not just work. If low mood, loss of interest or hopelessness have spread beyond your job, speak to a doctor or mental health professional.",
+    },
+    {
+      question: "Should I tell my manager I'm burnt out?",
+      answer:
+        "You don't have to use the word, but it often helps to say clearly that your workload isn't sustainable and ask for specific changes, such as fewer priorities or a fairer rota. You don't need to share personal or health details. If your workplace has an employee assistance programme, HR can tell you how to use it confidentially.",
     },
     {
       question: "Can a holiday cure burnout?",
       answer:
-        "A break can help you rest, but on its own it often isn't enough. If the workload, hours or pressures that caused the burnout are waiting for you when you return, the exhaustion tends to come back within days or weeks. Lasting change usually means looking at the pattern itself: boundaries, workload, support and how you recover each week.",
-    },
-    {
-      question: "How long does it take to recover from burnout?",
-      answer:
-        "There is no fixed timeline, and it differs from person to person. Recovery depends on how long the strain has built up, whether anything changes at work or at home, and what support you have around you. Small, steady changes in rest, boundaries and support matter more than a deadline. A professional can help you think through your own situation.",
+        "A break can help you rest, but on its own it often isn't enough. If the workload, hours or pressures that caused the burnout are waiting when you return, the exhaustion tends to come back within days or weeks. Lasting change usually means looking at the pattern itself: boundaries, workload, support and how you recover each week.",
     },
     {
       question: "Can working from home cause burnout?",
       answer:
-        "Working from home doesn't cause burnout by itself, but it can remove the natural boundaries that help you recover. Without a commute or a separate workspace, work can spill into evenings and weekends. Simple routines help: a set finishing time, a short walk to close the day, and keeping your laptop out of sight once you have logged off.",
+        "Working from home doesn't cause burnout by itself, but it can remove the natural boundaries that help you recover. Without a commute or a separate workspace, work spills into evenings and weekends. Simple routines help: a set finishing time, a short walk to close the day, and keeping your laptop out of sight once you've logged off.",
     },
   ],
   sources: [
@@ -108,9 +122,9 @@ export const entry: JournalEntry = {
       url: "https://www.who.int/news-room/fact-sheets/detail/mental-health-at-work",
     },
     {
-      title: "Stress (questions and answers)",
+      title: "Long working hours increasing deaths from heart disease and stroke: WHO, ILO",
       publisher: "World Health Organization",
-      url: "https://www.who.int/news-room/questions-and-answers/item/stress",
+      url: "https://www.who.int/news/item/17-05-2021-long-working-hours-increasing-deaths-from-heart-disease-and-stroke-who-ilo",
     },
     {
       title: "Tiredness and fatigue",
@@ -120,5 +134,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/counselling/stress-burnout",
   related: ["/services/individuals", "/counselling/online-counselling"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

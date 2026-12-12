@@ -26,7 +26,7 @@ import {
   REFLECTIVE_PATH,
 } from "@/lib/content/services";
 import { audiences, homeHero } from "@/lib/content/home";
-import { getPublishedTestimonials } from "@/lib/queries";
+import { getPublishedTestimonials, getSessionTypesOrSeed } from "@/lib/queries";
 import { bookingCta } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -85,13 +85,13 @@ export default async function ServicesPage() {
       <LegacyHashRedirect map={LEGACY_ANCHORS} />
       {/* One Service / PsychologicalTreatment node per audience, plus the
           reflective offering — each `@id`'d at its own page. */}
-      <JsonLd data={servicesJsonLd()} />
+      <JsonLd data={servicesJsonLd(await getSessionTypesOrSeed())} />
       <JsonLd data={servicesItemListJsonLd()} />
 
       <PageHeader
         trail={[{ name: "Services", path: "/services" }]}
         eyebrow={copy.eyebrow}
-        title="Support for every step, whichever way you begin"
+        title={copy.title}
         intro={copy.intro}
       />
 
@@ -133,7 +133,7 @@ export default async function ServicesPage() {
         </Container>
       </section>
 
-      <SessionFormats surface="linen" />
+      <SessionFormats surface="linen" showLocations />
 
       <TestimonialDuo items={voices} />
 

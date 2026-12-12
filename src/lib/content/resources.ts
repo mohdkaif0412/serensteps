@@ -35,6 +35,9 @@ export type GlossaryCluster = {
   entries: GlossaryEntry[];
 };
 
+/** Last change to the /resources copy, `YYYY-MM-DD`: shown as "Last updated" on the page. Bump it when you edit the glossary (see src/lib/content-date.ts). */
+export const resourcesUpdated = "2026-12-12";
+
 export const resourcesIntro =
   "Therapy has a lot of words in it, and almost none of them are explained before you need them. This is a plain-language guide to the ones that come up most — what they mean, what they don't, and what they look like in an actual session.";
 
@@ -46,6 +49,12 @@ export const resourcesReading = {
   heading: "Read further",
   intro:
     "When a word here is the one you're living with, these longer guides go into what it is, what helps and when it's time to talk to someone.",
+  /**
+   * Journal guides listed after the topic guides. Each appears only once its
+   * post is published (see `onlyPublished` in src/lib/links.ts); until then
+   * it's simply absent.
+   */
+  posts: ["counsellor-psychologist-psychiatrist-india"],
 } as const;
 
 export const glossary: GlossaryCluster[] = [

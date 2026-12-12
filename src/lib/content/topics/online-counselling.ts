@@ -8,6 +8,7 @@ export const topic: Topic = {
   eyebrow: "Online counselling",
   h1: "Online counselling across India",
   label: "Online counselling",
+  forWhom: "Adults, teens, couples and families anywhere in India who would rather meet by video or phone",
   summary:
     "Online counselling lets you meet a counsellor by video call, or by phone or WhatsApp call, from anywhere in India. Research suggests that for many common concerns it works about as well as meeting in person. At Serene Steps you choose the format that suits you, and we'll be honest when in-person care would be better.",
   sections: [
@@ -18,6 +19,7 @@ export const topic: Topic = {
       body: [
         "At Serene Steps, a private video link is sent to you before an online session. Phone sessions are a call to the number you give us, at your chosen time, by regular phone or WhatsApp.",
         "It helps if you live outside the tricity, travel for work or simply open up more easily at home. Access matters: India's National Mental Health Survey, run by NIMHANS for the Health Ministry, estimated that nearly 150 million Indians need mental health care, while fewer than 30 million are seeking it.",
+        "Remote mental-health care is recognised in India. In 2020, NIMHANS, the Indian Psychiatric Society and the Telemedicine Society of India published Telepsychiatry Operational Guidelines for psychiatrists consulting by video, noting that India's telemedicine guidelines also recognise consultations by phone and text.",
       ],
     },
     {
@@ -41,7 +43,7 @@ export const topic: Topic = {
             "Where you are",
             "Anywhere in India, in a private space",
             "Anywhere in India, in a private space",
-            "At the practice in Dhakoli, Zirakpur",
+            "At the counselling room in the Chandigarh tricity",
           ],
           [
             "What you need",
@@ -94,6 +96,7 @@ export const topic: Topic = {
       ],
     },
   ],
+  whoForHeading: "Who is online counselling for?",
   whenToReachOut: [
     "Stress, worry or low mood has been affecting your days for a few weeks",
     "You'd like support, but there's no counsellor near you or travel is hard",
@@ -156,9 +159,19 @@ export const topic: Topic = {
       publisher: "NIMHANS, for the Ministry of Health and Family Welfare",
       url: "https://indianmhs.nimhans.ac.in/phase1",
     },
+    {
+      title: "Telepsychiatry Operational Guidelines 2020",
+      publisher: "NIMHANS, with the Indian Psychiatric Society and the Telemedicine Society of India",
+      url: "https://indianpsychiatricsociety.org/e-book-telepsychiatry-operational-guidelines-2020/",
+    },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "couples-families", "children-teens"],
   relatedPosts: ["the-first-step-into-therapy"],
   relatedTopics: ["anxiety", "depression", "stress-burnout", "grief"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { prisma, withDbFallback } from "@/lib/db";
+import { seedSessionTypes } from "@/lib/content/session-types";
 import { isLegacyStockCover, postCover, postCoverAlt } from "@/lib/images";
 import { clusterOf } from "@/lib/content/journal";
 import { countWords, readingMinutes } from "@/lib/utils";
@@ -153,19 +155,32 @@ export async function getAllPublishedSlugs(): Promise<string[]> {
   }, []);
 }
 
+/**
+ * The published post slugs as a set, once per request. The single test for
+ * "is this post live?" behind every link a content module or a post body
+ * makes to /blog/<slug>: a draft's link is dropped or unwrapped until the
+ * post is published in /admin (see src/lib/links.ts).
+ */
+export const getPublishedSlugSet = cache(
+  async (): Promise<ReadonlySet<string>> => new Set(await getAllPublishedSlugs()),
+);
+
 /** Slug + real edit time + cover, for `sitemap.ts` image entries. */
 export async function getPostSitemapEntries(): Promise<PostSitemapEntry[]> {
   return withDbFallback(async () => {
     const posts = await prisma.post.findMany({
       where: PUBLISHED,
       orderBy: { publishedAt: "desc" },
-      select: { slug: true, title: true, updatedAt: true, coverImage: true },
+      select: { slug: true, title: true, updatedAt: true, coverImage: true, category: true },
     });
     return posts.map((p) => ({
       slug: p.slug,
       title: p.title,
       updatedAt: p.updatedAt,
-      coverImage: isLegacyStockCover(p.coverImage) ? postCover(clusterOf(p.slug)) : p.coverImage!,
+      // The same cover the post page shows (see toPublicPost).
+      coverImage: isLegacyStockCover(p.coverImage)
+        ? postCover(clusterOf(p.slug, p.category))
+        : p.coverImage!,
     }));
   }, []);
 }
@@ -246,6 +261,20 @@ function toPublicSessionType(type: SessionType): PublicSessionType {
   };
 }
 
+/**
+ * When the offerings on /book last changed: the newest `updatedAt` among the
+ * active session types, for the sitemap. Null with no database or no types.
+ */
+export async function getSessionTypesLastUpdated(): Promise<Date | null> {
+  return withDbFallback(async () => {
+    const newest = await prisma.sessionType.aggregate({
+      where: { active: true },
+      _max: { updatedAt: true },
+    });
+    return newest._max.updatedAt;
+  }, null);
+}
+
 /** The offerings shown in the booking flow, in the practitioner's order. */
 export async function getActiveSessionTypes(): Promise<PublicSessionType[]> {
   return withDbFallback(async () => {
@@ -256,6 +285,25 @@ export async function getActiveSessionTypes(): Promise<PublicSessionType[]> {
     return types.map(toPublicSessionType);
   }, []);
 }
+
+/**
+ * The live offerings, or the seed when there's no database — so every surface
+ * that states a length, format or fee (the fees block, "At a glance", the
+ * schema, llms.txt) reads the same values, and a database-less build still
+ * renders them. A blank price stays blank: it is shown as "on request".
+ */
+export const getSessionTypesOrSeed = cache(async (): Promise<PublicSessionType[]> => {
+  const live = await getActiveSessionTypes();
+  if (live.length) return live;
+  return seedSessionTypes.map((type) => ({
+    slug: type.slug,
+    name: type.name,
+    blurb: type.blurb,
+    durationMin: type.durationMin,
+    modes: type.modes,
+    price: type.price ?? "",
+  }));
+});
 
 /**
  * Every time already spoken for, padded by the buffer of whatever is booked

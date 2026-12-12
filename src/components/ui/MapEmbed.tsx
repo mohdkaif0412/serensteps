@@ -8,6 +8,11 @@ import { cn } from "@/lib/utils";
 /**
  * A Google map that loads only when asked.
  *
+ * `embedUrl` is blank until the practice's map pin is confirmed in site.ts
+ * (coordinates or the Google Business Profile link). With no embed the map
+ * isn't drawn at all; `linkFallback` then keeps the same box with just an
+ * "Open in Google Maps" link, which requests nothing from Google either.
+ *
  * Until the visitor presses "Show the map", nothing from Google is requested:
  * no third-party cookies, no 600 KB of map scripts in the page's performance
  * budget. The box is the same size before and after, so there's no layout
@@ -18,15 +23,18 @@ export function MapEmbed({
   linkUrl,
   title,
   className,
+  linkFallback = false,
 }: {
   embedUrl: string;
   linkUrl: string;
+  /** With no embed, show a plain link to Google Maps in the same box. */
+  linkFallback?: boolean;
   /** Accessible name for the iframe, e.g. "Map: Serene Steps, Dhakoli, Zirakpur". */
   title: string;
   className?: string;
 }) {
   const [shown, setShown] = useState(false);
-  if (!embedUrl) return null;
+  if (!embedUrl && !(linkFallback && linkUrl)) return null;
 
   return (
     <div
@@ -35,7 +43,26 @@ export function MapEmbed({
         className,
       )}
     >
-      {shown ? (
+      {!embedUrl ? (
+        <div className="absolute inset-0 grid place-items-center p-6 text-center">
+          <Botanical
+            name="sprig"
+            className="pointer-events-none absolute -right-4 bottom-4 h-28 w-auto rotate-[18deg] text-sage-deep/35"
+          />
+          <div className="relative">
+            <MapPin className="mx-auto size-8 text-ember" aria-hidden="true" />
+            <a
+              href={linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 font-semibold text-paper shadow-soft transition-colors hover:bg-forest-deep"
+            >
+              Open the address in Google Maps
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      ) : shown ? (
         <iframe
           src={embedUrl}
           title={title}

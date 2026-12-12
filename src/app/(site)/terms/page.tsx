@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/sections/PageHeader";
 import { LegalDocument } from "@/components/sections/LegalDocument";
 import { pageMetadata, SITE_SHARE_IMAGES } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { legalPages } from "@/lib/content/legal";
 
 export const metadata = pageMetadata({
   title: "Terms of Use",
@@ -55,7 +56,7 @@ export default function TermsPage() {
       {/* A plain-language starting template — have it reviewed by a
           qualified professional for the practice's jurisdiction. That note
           is for the practice, so it lives here rather than on the page. */}
-      <LegalDocument html={html} updated="18 July 2026" />
+      <LegalDocument html={html} updated={legalPages.terms.updated} />
     </>
   );
 }

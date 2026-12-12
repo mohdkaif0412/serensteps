@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSitePathname } from "@/lib/use-site-pathname";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, X } from "lucide-react";
-import { ChatLauncher } from "@/components/booking/ChatLauncher";
 import { ChooseSessionType } from "@/components/booking/steps/ChooseSessionType";
 import { ChooseMode } from "@/components/booking/steps/ChooseMode";
 import { ChooseTime } from "@/components/booking/steps/ChooseTime";
@@ -27,41 +25,48 @@ import type { PublicSessionType } from "@/lib/queries";
  * Layout: a fixed three-part panel — header, one scrolling transcript, footer.
  * The transcript is the only scroll container, and it declares `@container` so
  * the shared step components lay themselves out for ~350px instead of for the
- * viewport. Hidden on /book (the page already is the flow) and on the admin.
+ * viewport.
+ *
+ * This is the panel only, and it's loaded on demand: `BookingAssistant` (the
+ * shell in the layout) owns the launcher and the open state, and pulls this
+ * module in after the page settles or on first interaction. Once mounted it
+ * stays mounted, so a half-finished conversation survives closing the panel.
  */
 export function BookingChat({
   sessionTypes,
   timeZone,
+  open,
+  onClose,
+  onReady,
 }: {
   sessionTypes: PublicSessionType[];
   timeZone: string;
+  open: boolean;
+  /** Close the panel and return focus to the launcher. */
+  onClose: () => void;
+  /** Called once, when this lazily loaded panel has mounted. */
+  onReady?: () => void;
 }) {
-  const pathname = useSitePathname();
-  const [open, setOpen] = useState(false);
   const flow = useBookingFlow(sessionTypes);
   const reduceMotion = useReducedMotion();
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const launcherRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const close = onClose;
 
-  const close = () => {
-    setOpen(false);
-    launcherRef.current?.focus();
-  };
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
 
   // Escape closes; focus returns to the launcher it came from.
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        launcherRef.current?.focus();
-      }
+      if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, onClose]);
 
   // Move focus into the panel when it opens, so keyboard users aren't stranded
   // behind the whole page.
@@ -77,9 +82,6 @@ export function BookingChat({
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [flow.step, flow.loadingSlots, open, reduceMotion]);
-
-  if (pathname === "/book" || pathname.startsWith("/admin")) return null;
-  if (sessionTypes.length === 0) return null;
 
   const start = flow.startsAt ? new Date(flow.startsAt) : null;
 
@@ -117,137 +119,125 @@ export function BookingChat({
       };
 
   return (
-    <>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="panel"
-            ref={panelRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="false"
-            aria-label={bookingScript.launcher.label}
-            {...panelMotion}
-            // Fixed height, not max-height: a panel that grows and shrinks as
-            // each step swaps in reads as broken. `dvh` keeps it above the
-            // mobile browser chrome and shrinks when the keyboard opens.
-            className="fixed inset-x-3 bottom-3 top-3 z-50 flex flex-col overflow-hidden rounded-[1.5rem] border border-sage-deep/25 bg-paper shadow-float sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[min(38rem,calc(100dvh-6rem))] sm:w-[24rem] sm:rounded-[1.75rem]"
-          >
-            {/* Header — fixed */}
-            <header className="on-forest flex shrink-0 items-center gap-3 bg-forest px-4 py-3">
-              {flow.stepIndex > 0 && !done ? (
-                <button
-                  type="button"
-                  onClick={flow.back}
-                  aria-label="Back a step"
-                  className="-ml-1.5 rounded-lg p-1.5 text-mint-pale transition-colors hover:bg-forest-soft hover:text-paper"
-                >
-                  <ChevronLeft className="size-5" />
-                </button>
-              ) : (
-                <LogoMark tone="dark" className="h-6" />
-              )}
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-paper">
-                  {bookingScript.launcher.label}
-                </p>
-                <p className="truncate text-[0.7rem] text-mint-pale">
-                  {done
-                    ? "All done"
-                    : `Step ${flow.stepIndex + 1} of ${flow.totalSteps}`}
-                </p>
-              </div>
-
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="panel"
+          ref={panelRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="false"
+          aria-label={bookingScript.launcher.label}
+          {...panelMotion}
+          // Fixed height, not max-height: a panel that grows and shrinks as
+          // each step swaps in reads as broken. `dvh` keeps it above the
+          // mobile browser chrome and shrinks when the keyboard opens.
+          className="fixed inset-x-3 bottom-3 top-3 z-50 flex flex-col overflow-hidden rounded-[1.5rem] border border-sage-deep/25 bg-paper shadow-float sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[min(38rem,calc(100dvh-6rem))] sm:w-[24rem] sm:rounded-[1.75rem]"
+        >
+          {/* Header — fixed */}
+          <header className="on-forest flex shrink-0 items-center gap-3 bg-forest px-4 py-3">
+            {flow.stepIndex > 0 && !done ? (
               <button
                 type="button"
-                onClick={close}
-                aria-label={bookingScript.launcher.close}
-                className="-mr-1.5 rounded-lg p-1.5 text-mint-pale transition-colors hover:bg-forest-soft hover:text-paper"
+                onClick={flow.back}
+                aria-label="Back a step"
+                className="-ml-1.5 rounded-lg p-1.5 text-mint-pale transition-colors hover:bg-forest-soft hover:text-paper"
               >
-                <X className="size-5" />
+                <ChevronLeft className="size-5" />
               </button>
-            </header>
-
-            {/* Progress — a thin rule under the header */}
-            {!done && (
-              <div className="h-0.5 shrink-0 bg-sage" role="presentation">
-                <div
-                  className="h-full bg-ember transition-[width] duration-500 ease-soft"
-                  style={{
-                    width: `${((flow.stepIndex + 1) / flow.totalSteps) * 100}%`,
-                  }}
-                />
-              </div>
+            ) : (
+              <LogoMark tone="dark" className="h-6" />
             )}
 
-            {/* Transcript — the only scroll container, and the query container */}
-            <div
-              ref={scrollRef}
-              className="@container min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
-            >
-              <Bubble>{bookingScript.greeting}</Bubble>
-
-              {shown.map((answer) => (
-                <div key={answer.key} className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => flow.goTo(answer.to)}
-                    title="Change this answer"
-                    className="min-h-11 max-w-[85%] rounded-2xl rounded-br-sm bg-forest px-4 py-2.5 text-left text-[0.95rem] text-paper transition-opacity hover:opacity-90"
-                  >
-                    {answer.text}
-                  </button>
-                </div>
-              ))}
-
-              {/* Announced so a screen reader hears each new question. */}
-              <div aria-live="polite">
-                <Bubble>{bookingScript[flow.step].prompt}</Bubble>
-              </div>
-
-              <div className="pt-1">
-                {flow.step === "session" && <ChooseSessionType flow={flow} />}
-                {flow.step === "mode" && <ChooseMode flow={flow} />}
-                {flow.step === "time" && <ChooseTime flow={flow} timeZone={timeZone} />}
-                {flow.step === "details" && (
-                  <YourDetails flow={flow} timeZone={timeZone} />
-                )}
-                {done && <Done flow={flow} timeZone={timeZone} />}
-              </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-paper">
+                {bookingScript.launcher.label}
+              </p>
+              <p className="truncate text-[0.7rem] text-mint-pale">
+                {done
+                  ? "All done"
+                  : `Step ${flow.stepIndex + 1} of ${flow.totalSteps}`}
+              </p>
             </div>
 
-            {/* Footer — fixed, and clear of the iOS home indicator */}
-            <footer className="shrink-0 border-t border-sage-deep/20 bg-cream px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-              {done ? (
+            <button
+              type="button"
+              onClick={close}
+              aria-label={bookingScript.launcher.close}
+              className="-mr-1.5 rounded-lg p-1.5 text-mint-pale transition-colors hover:bg-forest-soft hover:text-paper"
+            >
+              <X className="size-5" />
+            </button>
+          </header>
+
+          {/* Progress — a thin rule under the header */}
+          {!done && (
+            <div className="h-0.5 shrink-0 bg-sage" role="presentation">
+              <div
+                className="h-full bg-ember transition-[width] duration-500 ease-soft"
+                style={{
+                  width: `${((flow.stepIndex + 1) / flow.totalSteps) * 100}%`,
+                }}
+              />
+            </div>
+          )}
+
+          {/* Transcript — the only scroll container, and the query container */}
+          <div
+            ref={scrollRef}
+            className="@container min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
+          >
+            <Bubble>{bookingScript.greeting}</Bubble>
+
+            {shown.map((answer) => (
+              <div key={answer.key} className="flex justify-end">
                 <button
                   type="button"
-                  onClick={flow.restart}
-                  className="inline-flex min-h-11 items-center text-[0.9rem] font-semibold text-forest underline decoration-forest/30 underline-offset-4 transition-colors hover:decoration-ember"
+                  onClick={() => flow.goTo(answer.to)}
+                  title="Change this answer"
+                  className="min-h-11 max-w-[85%] rounded-2xl rounded-br-sm bg-forest px-4 py-2.5 text-left text-[0.95rem] text-paper transition-opacity hover:opacity-90"
                 >
-                  Book another session
+                  {answer.text}
                 </button>
-              ) : (
-                <p className="text-[0.8rem] leading-relaxed text-muted">
-                  Nothing is confirmed until we write back — usually within a
-                  couple of working days.
-                </p>
-              )}
-            </footer>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </div>
+            ))}
 
-      {/* The launcher hides while the panel is open — on a phone the panel
-          covers the screen, and a button underneath it is just a trap. */}
-      {!open && (
-        <ChatLauncher
-          sessionTypes={sessionTypes}
-          onOpen={() => setOpen(true)}
-          buttonRef={launcherRef}
-        />
+            {/* Announced so a screen reader hears each new question. */}
+            <div aria-live="polite">
+              <Bubble>{bookingScript[flow.step].prompt}</Bubble>
+            </div>
+
+            <div className="pt-1">
+              {flow.step === "session" && <ChooseSessionType flow={flow} />}
+              {flow.step === "mode" && <ChooseMode flow={flow} />}
+              {flow.step === "time" && <ChooseTime flow={flow} timeZone={timeZone} />}
+              {flow.step === "details" && (
+                <YourDetails flow={flow} timeZone={timeZone} />
+              )}
+              {done && <Done flow={flow} timeZone={timeZone} />}
+            </div>
+          </div>
+
+          {/* Footer — fixed, and clear of the iOS home indicator */}
+          <footer className="shrink-0 border-t border-sage-deep/20 bg-cream px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+            {done ? (
+              <button
+                type="button"
+                onClick={flow.restart}
+                className="inline-flex min-h-11 items-center text-[0.9rem] font-semibold text-forest underline decoration-forest/30 underline-offset-4 transition-colors hover:decoration-ember"
+              >
+                Book another session
+              </button>
+            ) : (
+              <p className="text-[0.8rem] leading-relaxed text-muted">
+                Nothing is confirmed until we write back — usually within a
+                couple of working days.
+              </p>
+            )}
+          </footer>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 }
 

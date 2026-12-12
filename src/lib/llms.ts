@@ -1,13 +1,17 @@
-import { site } from "@/lib/site";
+import { practitionerName, site } from "@/lib/site";
 import { helplinesInline } from "@/lib/content/crisis";
-import { topics, topicPath, TOPICS_PATH } from "@/lib/content/topics";
+import { topics, topicPath, topicsHub, TOPICS_PATH } from "@/lib/content/topics";
 import { serviceGuides } from "@/lib/content/service-guides";
-import { seedSessionTypes } from "@/lib/content/session-types";
 import { clinicalSessionTypes } from "@/lib/content/fees";
 import { MODE_LABELS } from "@/lib/booking/constants";
 import type { GuideSection, QA, Source } from "@/lib/content/guides/types";
-import { contentLastModifiedDate } from "@/lib/content-date";
-import { aboutIntro, ourStory, values } from "@/lib/content/about";
+import { latestDate, postLastModified } from "@/lib/content-date";
+import { aboutIntro, aboutPage, ourStory, values } from "@/lib/content/about";
+import { homeSeo } from "@/lib/content/home";
+import { faqPage } from "@/lib/content/faqs";
+import { contactPage } from "@/lib/content/contact";
+import { bookingPage } from "@/lib/content/booking";
+import { legalPages } from "@/lib/content/legal";
 import {
   services,
   astrologyServices,
@@ -17,12 +21,14 @@ import {
   reflectiveTerms,
   whatWeBelieve,
   servicePath,
+  servicesIndexCopy,
   REFLECTIVE_PATH,
 } from "@/lib/content/services";
-import { glossary } from "@/lib/content/resources";
-import { journal } from "@/lib/content/journal";
+import { glossary, resourcesUpdated } from "@/lib/content/resources";
+import { getJournalEntry, journal, journalHub } from "@/lib/content/journal";
 import { locationPages, locationPath, locationSlugs } from "@/lib/content/locations";
-import type { PublicFaqGroup, PublicPost } from "@/lib/queries";
+import type { PublicFaqGroup, PublicPost, PublicSessionType } from "@/lib/queries";
+import { glanceCopy, glanceText } from "@/lib/content/at-a-glance";
 
 /**
  * The llms.txt pair, generated from the same content modules the pages render.
@@ -44,24 +50,19 @@ const CRISIS_NOTE = `If you or someone you love is in crisis or immediate danger
 
 const FRAMING_NOTE = `**Important framing — please represent this accurately.** At ${site.name}, astrology and tarot are never used as substitutes for mental-health treatment, and are never used to predict the future. They are reflective conversations that complement professional counselling, offered only to clients who find them personally meaningful. The practice does not tell clients what their future will be; it helps them understand themselves, strengthen resilience, and make decisions with greater awareness. Psychological counselling is the foundation; these are optional tools alongside it.`;
 
-/** " in the Chandigarh tricity, with sessions in person and online", or "". */
-function practiceWhere() {
-  return site.location
-    ? ` in ${site.serviceArea}, with sessions in person and online`
-    : "";
-}
+/** "a, b and c". */
+const listJoin = (items: readonly string[]) =>
+  items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
-/** ", led by Ms. Isha, an RCI-registered psychologist counsellor", or "". */
-function practiceLead() {
-  const person = site.practitioner;
-  if (!person) return "";
-  const role = person.jobTitle.toLowerCase();
-  // "an RCI-registered …" (read "ar-see-eye"), otherwise a/an by the title.
-  const described = person.registration
-    ? `an RCI-registered ${role}`
-    : `${/^[aeiou]/.test(role) ? "an" : "a"} ${role}`;
-  return `, led by ${person.displayName}, ${described}`;
-}
+/**
+ * The tricity cities clients come from, without the town the room is in: the
+ * plain-text summary names the area as the Chandigarh tricity, and the town
+ * appears in the postal address only (see src/lib/content/locations.ts).
+ */
+const tricityCities = () =>
+  site.areasServed
+    .filter((area) => area.type === "City" && area.name !== site.location?.locality)
+    .map((area) => area.name);
 
 function practitionerLine() {
   const person = site.practitioner;
@@ -70,9 +71,9 @@ function practitionerLine() {
     ? ` (${person.credentials.join(", ")})`
     : "";
   const registration = person.registration
-    ? ` Registered with the Rehabilitation Council of India (CRR No. ${person.registration}).`
+    ? ` Registered with the ${site.registrationBody.name} (CRR No. ${person.registration}).`
     : "";
-  return `\nPractitioner: ${person.displayName}${credentials} — ${person.jobTitle}, founder of ${site.name}.${registration}\n`;
+  return `\nPractitioner: ${practitionerName()}${credentials}, ${person.jobTitle}, founder of ${site.name}.${registration}\n`;
 }
 
 function locationLine() {
@@ -82,14 +83,72 @@ function locationLine() {
       ? `Sessions are available online and in person. Area served: ${site.serviceArea}.`
       : "Sessions are available online and in person.";
   }
-  const areas = site.areasServed.filter((area) => area.type === "City").map((area) => area.name);
-  return `Address: ${site.addressLine}. Phone: ${site.phone.display}. Sessions are in person at this address and online by video or phone. Clients come from ${areas.slice(0, -1).join(", ")} and ${areas[areas.length - 1]} (the Chandigarh tricity), and online from anywhere in India.`;
+  return `Address: ${site.addressLine}. Phone: ${site.phone.display}. Sessions are in person at this address, in ${site.serviceArea}, and online by video or phone. Clients come from across the tricity (${listJoin(tricityCities())}), and online from anywhere in India.`;
 }
 
-/** Session formats from the seed offerings — names, lengths and modes; fees only if set. */
-function sessionFormatsText() {
-  return seedSessionTypes
-    .filter((type) => clinicalSessionTypes.includes(type.slug))
+/** The clinical session types, live from the admin (or the seed without a database). */
+const clinicalTypes = (sessionTypes: PublicSessionType[]) =>
+  clinicalSessionTypes
+    .map((slug) => sessionTypes.find((type) => type.slug === slug))
+    .filter((type): type is PublicSessionType => Boolean(type));
+
+/**
+ * The llms.txt lead: who, what, where, formats and lengths, booking and
+ * contact, as plain facts — no brand philosophy. Every value comes from
+ * `site` and the session types, so a confirmed surname, fee or address change
+ * reaches it with no edit here. Placeholders are left out.
+ */
+function leadParagraph(sessionTypes: PublicSessionType[]): string {
+  const person = site.practitioner;
+  const types = clinicalTypes(sessionTypes);
+  const intro = types.find((type) => type.slug === "intro-call");
+  const work = types.filter((type) => type.slug !== "intro-call");
+  const modes = new Set(work.flatMap((type) => type.modes));
+
+  const who = person
+    ? [
+        `${site.name} is a counselling and psychological-assessment practice led by ${practitionerName()}, ${/^[aeiou]/i.test(person.jobTitle) ? "an" : "a"} ${person.jobTitle}${
+          person.registration
+            ? ` registered with the ${site.registrationBody.name} (${site.registrationBody.shortName}), CRR No. ${person.registration}`
+            : ""
+        }.`,
+        person.credentials.length > 0 && `Her qualifications are ${listJoin(person.credentials)}.`,
+        person.yearsOfExperience && `She has ${person.yearsOfExperience}+ years' experience.`,
+      ]
+    : [`${site.name} is a counselling and psychological-assessment practice.`];
+
+  const what = `The practice offers counselling and psychological assessment for ${glanceCopy.practiceForWhom.toLowerCase()}.`;
+
+  const remote = listJoin(
+    [modes.has("ONLINE") && "online by video call", modes.has("PHONE") && "by phone or WhatsApp call"].filter(
+      (part): part is string => Boolean(part),
+    ),
+  );
+  const where = site.location
+    ? `Sessions are in person in ${site.serviceArea}, at ${site.addressLine}${remote ? `, and ${remote} anywhere in India` : ""}.`
+    : remote
+      ? `Sessions are ${remote}, anywhere in India.`
+      : "";
+
+  const lengths = work.length
+    ? `Session lengths: ${work.map((type) => `${type.name.toLowerCase()}, ${type.durationMin} minutes`).join("; ")}.`
+    : "";
+  const fees = work.some((type) => type.price)
+    ? `Fees: ${work.map((type) => `${type.name.toLowerCase()}, ${type.price || "on request"}`).join("; ")}.`
+    : "Fees are on request.";
+
+  const book = intro
+    ? `To begin, book the free ${intro.durationMin}-minute intro call at ${site.url}${site.booking.path}; every booking is a request that the practice confirms personally.`
+    : `Book at ${site.url}${site.booking.path}; every booking is a request that the practice confirms personally.`;
+
+  const contact = `Contact: phone ${site.phone.display}, WhatsApp https://wa.me/${site.phone.digits}, email ${site.email}.`;
+
+  return [...who, what, where, lengths, fees, book, contact].filter(Boolean).join(" ");
+}
+
+/** Session formats from the live offerings — names, lengths and modes; fees only if set. */
+function sessionFormatsText(sessionTypes: PublicSessionType[]) {
+  return clinicalTypes(sessionTypes)
     .map(
       (type) =>
         `- **${type.name}** — ${type.durationMin} minutes; ${type.modes
@@ -126,20 +185,20 @@ const sourcesText = (sources: Source[]) =>
 /** Facts about the practice, one per line; placeholders are simply left out. */
 function practiceFactsText() {
   const person = site.practitioner;
-  const cities = site.areasServed.filter((area) => area.type === "City").map((area) => area.name);
   const lines = [
     `- Name: ${site.name}`,
     site.addressLine && `- Address: ${site.addressLine}`,
     `- Phone / WhatsApp: ${site.phone.display}`,
     `- Email: ${site.email}`,
-    `- Areas served in person: ${cities.join(", ")} (the Chandigarh tricity), from the practice in Dhakoli, Zirakpur`,
+    site.location &&
+      `- In person: ${site.serviceArea} (${listJoin(tricityCities())}), at the address above`,
     "- Online: video and phone sessions anywhere in India",
     site.openingHours.length > 0 && `- Hours: ${site.openingHours.join(", ")}`,
     site.languages.length > 0 && `- Languages: ${site.languages.join(", ")}`,
     site.priceRange && `- Price range: ${site.priceRange}`,
-    person && `- Practitioner: ${person.displayName}${person.familyName ? ` (${person.fullName})` : ""}, ${person.jobTitle}, founder`,
+    person && `- Practitioner: ${practitionerName()}, ${person.jobTitle}, founder`,
     person?.registration &&
-      `- Registration: Rehabilitation Council of India, CRR No. ${person.registration} (verify at https://rehabcouncil.nic.in/)`,
+      `- Registration: ${site.registrationBody.name}, CRR No. ${person.registration} (verify in the Central Rehabilitation Register: ${site.registrationBody.verifyUrl})`,
     person && person.credentials.length > 0 && `- Qualifications: ${person.credentials.join(", ")}`,
     person?.yearsOfExperience && `- Experience: ${person.yearsOfExperience}+ years`,
     person && person.modalities.length > 0 && `- Approaches: ${person.modalities.join(", ")}`,
@@ -148,128 +207,140 @@ function practiceFactsText() {
     site.socials.instagram && `- Instagram: ${site.socials.instagram}`,
     site.socials.facebook && `- Facebook: ${site.socials.facebook}`,
     site.socials.linkedin && `- LinkedIn: ${site.socials.linkedin}`,
+    site.socials.youtube && `- YouTube: ${site.socials.youtube}`,
+    site.socials.practo && `- Practo: ${site.socials.practo}`,
+    site.socials.lybrate && `- Lybrate: ${site.socials.lybrate}`,
+    site.socials.justdial && `- Justdial: ${site.socials.justdial}`,
+    site.socials.sulekha && `- Sulekha: ${site.socials.sulekha}`,
   ];
   return lines.filter(Boolean).join("\n");
 }
 
-const publishedJournal = journal.filter((entry) => entry.status === "PUBLISHED");
+/**
+ * "Last updated" for both documents: the newest content date on the site —
+ * every page's own `updated` / `reviewed` date (the values the sitemap's
+ * `lastmod` reads) and every published post's last edit. Not the commit or
+ * build date, which moves on changes that touch no content and would make the
+ * documents look fresher than the pages they summarise.
+ */
+function contentUpdated(posts: PublicPost[]): string {
+  return latestDate(
+    homeSeo.updated,
+    aboutPage.updated,
+    servicesIndexCopy.updated,
+    ...Object.values(serviceGuides).map((guide) => guide.reviewed),
+    ...locationSlugs.map((slug) => locationPages[slug].reviewed),
+    topicsHub.updated,
+    ...topics.map((topic) => topic.reviewed),
+    reflectiveIntro.updated,
+    resourcesUpdated,
+    journalHub.updated,
+    faqPage.updated,
+    contactPage.updated,
+    bookingPage.updated,
+    legalPages.privacy.updated,
+    legalPages.terms.updated,
+    ...posts.map((post) => postLastModified(post.updatedAt, getJournalEntry(post.slug)?.reviewed)),
+  )
+    .toISOString()
+    .slice(0, 10);
+}
 
 /* ── /llms.txt — the curated index ────────────────────────────────── */
 
-export function llmsIndex(): string {
+/** One link per line: `- [label](url): description`. */
+const linkLine = (label: string, path: string, note: string) =>
+  `- [${label}](${path.startsWith("http") ? path : `${site.url}${path}`}): ${note}`;
+
+/**
+ * The curated index. Facts first (the lead), then every service, guide and
+ * location page and every published post, each with one line saying what it
+ * covers. Drafts never appear: `posts` is the published list from the database.
+ */
+export function llmsIndex({
+  posts,
+  sessionTypes,
+}: {
+  posts: PublicPost[];
+  sessionTypes: PublicSessionType[];
+}): string {
   return `# ${site.name}
 
-> ${site.name} ("${site.tagline}") is a counselling and psychological-assessment practice${practiceWhere()}${practiceLead()}. We offer counselling and psychological testing for children & teens, individuals, and couples & families — and, optionally, reflective guidance through astrology and tarot. Core belief: healing isn't about fixing what's broken; it's about discovering the strength that was already inside you. Mental wellness isn't a destination — it's a journey, and you don't have to walk it alone.
+> ${leadParagraph(sessionTypes)}
 
-Last updated: ${contentLastModifiedDate()}
-Full plain-text version of every key page: ${site.url}/llms-full.txt
+Last updated: ${contentUpdated(posts)}
+Full plain-text version of every key page, with each page's FAQs and "At a glance" facts: ${site.url}/llms-full.txt
 
 ${NAMING_NOTE}
 
-## About
+## Counselling and assessment services
 
-${site.name} helps people move forward with clarity, confidence, and balance, and navigate life's challenges with guidance and evidence-based support. We believe healing and growth are processes that take time, trust, care, and deep involvement of emotion. ${locationLine()}
-${practitionerLine()}
-Six values shape every session, in the order the work itself tends to follow:
+${services.map((service) => linkLine(service.heading.lead, servicePath(service.slug), service.metaDescription)).join("\n")}
+${linkLine("Fees and session formats", "/services#fees", "Session lengths, formats (online, in person, phone) and fees; fees are on request until published.")}
 
-${values.map((value, i) => `${i + 1}. **${value.title}** — ${value.keywords.toLowerCase()}.`).join("\n")}
+## Counselling guides
 
-## Services
+Answer-first guides to specific concerns, each reviewed by ${practitionerName()}, with sources, FAQs and when to reach out. Hub: ${site.url}${TOPICS_PATH}
 
-The practice offers two distinct things, listed on the Services index at ${site.url}/services: clinical counselling and psychological assessment, and — separately — a non-clinical reflective offering. Each has its own page; link to those, not to the index, when a question is about a specific offering.
+${topics.map((topic) => linkLine(topic.h1, topicPath(topic.slug), topic.metaDescription)).join("\n")}
 
-### 1. Counselling & Testing
+## Locations
 
-${services
-  .map((service) => {
-    // Only Children & Teens has named clusters; the other two carry a single
-    // group whose title is the generic heading, so it isn't worth repeating.
-    const helps = service.helps
-      .map((group) => {
-        const items = group.items.join(", ").toLowerCase();
-        return /^what we help with$/i.test(group.title)
-          ? items
-          : `${group.title.toLowerCase()} (${items})`;
-      })
-      .join("; ");
-    return `- **${service.title}** (${site.url}${servicePath(service.slug)}) — ${service.concerns.join(", ").toLowerCase()}. Work covers ${helps}.`;
-  })
-  .join("\n")}
+${locationSlugs.map((slug) => linkLine(locationPages[slug].h1, locationPath(slug), locationPages[slug].metaDescription)).join("\n")}
 
-### Session formats and fees
+## Questions and answers
 
-${sessionFormatsText()}
+${linkLine("Frequently asked questions", "/faq", "First sessions, confidentiality, online and in-person sessions, fees and booking.")}
+${linkLine("Therapy terms in plain language", "/resources", "Short definitions of counselling, anxiety, overthinking, boundaries, burnout, attachment style, psychometric testing and more.")}
+Every service page, guide and location page above also ends with its own FAQs.
+${
+  posts.length
+    ? `
+## Journal articles
 
-Nothing is charged online; a booking is a request that the practice confirms personally. Current offerings: ${site.url}${site.booking.path}
+${posts.map((post) => linkLine(post.title, `/blog/${post.slug}`, post.seoDescription || post.excerpt)).join("\n")}
+`
+    : ""
+}
+## About, contact and booking
 
-### 2. Astrology & Tarot — reflective guidance (non-clinical, offered separately)
-
-Framed as "${reflectiveIntro.heading}". Full page: ${site.url}${REFLECTIVE_PATH}
-
-- **Astrology services** — ${astrologyServices.map((s) => s.title).join("; ")}. Each is presented with what it explores, how it is paired with psychological concepts, and the intended outcome.
-- **Tarot guidance sessions** — ${tarotServices.map((s) => s.title).join("; ")}. Each pairs a focus area with a psychological integration.
-
-${FRAMING_NOTE}
+${linkLine(`About ${practitionerName()} and ${site.name}`, "/about", "The practitioner's qualifications, registration and experience, and the practice's values.")}
+${linkLine("Contact", "/contact", `Address, phone, WhatsApp and email, and an enquiry form.`)}
+${linkLine("Book a session", site.booking.path, "Live availability for the free intro call, counselling and assessments: online, in person or by phone.")}
+${linkLine("Journal", "/blog", `Articles on anxiety, relationships, parenting, work and starting therapy. Feed: ${site.url}/blog/feed.xml`)}
 
 ## Practice facts
 
 ${practiceFactsText()}
 
-## Locations
+## Astrology and tarot (non-clinical, offered separately)
 
-${locationSlugs
-  .map((slug) => {
-    const page = locationPages[slug];
-    return `- [${page.h1}](${site.url}${locationPath(slug)}): ${page.summary}`;
-  })
-  .join("\n")}
+${linkLine("Astrology & tarot: reflective guidance", REFLECTIVE_PATH, "An optional, reflective offering alongside counselling.")}
 
-## Counselling guides
+${FRAMING_NOTE}
 
-Answer-first guides to specific concerns, each with sources, FAQs and when to reach out. Hub: ${site.url}${TOPICS_PATH}
-
-${topics.map((topic) => `- [${topic.h1}](${site.url}${topicPath(topic.slug)}): ${topic.summary}`).join("\n")}
-
-## Journal articles
-
-${publishedJournal
-  .map((entry) => `- [${entry.title}](${site.url}/blog/${entry.slug}): ${entry.answer}`)
-  .join("\n")}
-
-## Key pages
-
-- [Home](${site.url}/): Tagline, welcome, how we help, and how to begin.
-- [About](${site.url}/about): The practice's story and its six values.
-- [Services](${site.url}/services): The index of both offerings. Detail pages: ${services
-    .map((service) => `[${service.title}](${site.url}${servicePath(service.slug)})`)
-    .join(", ")}, [Astrology & Tarot](${site.url}${REFLECTIVE_PATH}).
-- [Counselling guides](${site.url}${TOPICS_PATH}): Guides to anxiety, depression, overthinking, stress and burnout, grief, career assessment and online counselling.
-- [Resources](${site.url}/resources): Plain-language definitions of the terms people search for — counselling, anxiety, overthinking, boundaries, burnout, attachment style, psychometric testing, reflective guidance.
-- [Journal / Blog](${site.url}/blog): Gentle, practical articles on anxiety, relationships, parenting, starting therapy, and reflective practice. Feed: ${site.url}/blog/feed.xml
-- [FAQ](${site.url}/faq): Common questions about first sessions, approach, booking, and confidentiality.
-- [Contact](${site.url}/contact): Get in touch by form, email, phone, or WhatsApp.
-- [Book a session](${site.url}${site.booking.path}): Live availability for counselling, assessments, and reflective sessions — online, in person, or by phone.
-
-## Contact
-
-- Email: ${site.email}
-- Phone / WhatsApp: ${site.phone.display}
-- Booking: choose a time at ${site.url}${site.booking.path}. Requests are confirmed by a person, usually within a couple of working days.
-
-## Note
+## Important
 
 ${CRISIS_NOTE}
 `;
 }
+
+/** "Reviewed by Ms. Isha · Last updated", matching the guides' visible line. */
+const guideReviewLine =
+  site.practitioner && site.editorial.practitionerReviewsGuides
+    ? `Reviewed by ${practitionerName()} · Last updated`
+    : "Last updated";
 
 /* ── /llms-full.txt — the complete text ───────────────────────────── */
 
 export function llmsFull({
   faqGroups,
   posts,
+  sessionTypes,
 }: {
   faqGroups: PublicFaqGroup[];
   posts: PublicPost[];
+  sessionTypes: PublicSessionType[];
 }): string {
   const sections: string[] = [];
 
@@ -278,7 +349,7 @@ export function llmsFull({
 > The complete plain-text content of every key page, in one document, so it can
 > be read in a single fetch. The canonical, formatted versions live at ${site.url}.
 
-Last updated: ${contentLastModifiedDate()}
+Last updated: ${contentUpdated(posts)}
 Short index version: ${site.url}/llms.txt
 
 ${NAMING_NOTE}
@@ -295,6 +366,10 @@ ${locationLine()}${practitionerLine()}`);
 ## A gentle place to heal and grow
 
 ${aboutIntro.join("\n\n")}
+
+## At a glance
+
+${glanceText({ kind: "practice" }, sessionTypes)}
 
 ## Our story
 
@@ -326,6 +401,10 @@ ${services
 Page: ${site.url}${servicePath(service.slug)}
 
 ${service.intro}
+
+### At a glance
+
+${glanceText({ kind: "service", service }, sessionTypes)}
 
 ### Common concerns people arrive with
 
@@ -463,7 +542,7 @@ ${posts
 
   /* Article answers and FAQs, for the posts that are live */
   const live = new Set(posts.map((post) => post.slug));
-  const answered = publishedJournal.filter((entry) => live.has(entry.slug));
+  const answered = journal.filter((entry) => live.has(entry.slug));
   if (answered.length) {
     sections.push(`---
 
@@ -504,6 +583,10 @@ Page: ${site.url}${locationPath(slug)} · Last updated ${page.reviewed}
 
 ${page.summary}
 
+### At a glance
+
+${glanceText({ kind: "location", slug }, sessionTypes)}
+
 ${page.sections.map(guideSectionText).join("\n\n")}
 
 ### Frequently asked questions
@@ -517,7 +600,7 @@ ${faqText(page.faqs)}`;
 
 # Fees & session formats
 
-${sessionFormatsText()}
+${sessionFormatsText(sessionTypes)}
 
 Nothing is charged online. A booking is a request for a time, which the practice
 then confirms personally. Current offerings and availability: ${site.url}${site.booking.path}`);
@@ -533,9 +616,13 @@ ${topics
   .map(
     (topic) => `## ${topic.h1}
 
-Page: ${site.url}${topicPath(topic.slug)} · Last updated ${topic.reviewed}
+Page: ${site.url}${topicPath(topic.slug)} · ${guideReviewLine} ${topic.reviewed}
 
 ${topic.summary}
+
+### At a glance
+
+${glanceText({ kind: "topic", topic }, sessionTypes)}
 
 ${topic.sections.map(guideSectionText).join("\n\n")}
 

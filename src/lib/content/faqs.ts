@@ -1,3 +1,5 @@
+import { practitionerName, site } from "@/lib/site";
+
 export type Faq = {
   question: string;
   answer: string;
@@ -44,14 +46,14 @@ export const faqs: Faq[] = [
     order: 5,
     question: "What if it doesn't feel like the right fit?",
     answer:
-      "Say so: it's a normal and welcome part of counselling. The relationship matters, so if something isn't working, whether it's the pace, the focus or how sessions feel, tell Ms. Isha and it can be talked through and adjusted. You're never obliged to continue, and choosing to see someone else is completely okay. If you'd like to check the fit before committing, the free intro call is a low-pressure place to start.",
+      `Say so: it's a normal and welcome part of counselling. The relationship matters, so if something isn't working, whether it's the pace, the focus or how sessions feel, tell ${practitionerName()} and it can be talked through and adjusted. You're never obliged to continue, and choosing to see someone else is completely okay. If you'd like to check the fit before committing, the free intro call is a low-pressure place to start.`,
   },
   {
     category: "Getting started",
     order: 6,
     question: "Who will I be working with?",
     answer:
-      "You'll work with Ms. Isha, the founder of Serene Steps and an RCI-registered psychologist and counsellor. She is the practice's only counsellor, so the person you speak with on your intro call is the same person you'd see for your sessions. That continuity means you don't have to repeat your story to someone new, and she reads every booking request herself.",
+      `You'll work with ${practitionerName()}, the founder of Serene Steps and an RCI-registered psychologist and counsellor. She is the practice's only counsellor, so the person you speak with on your intro call is the same person you'd see for your sessions. That continuity means you don't have to repeat your story to someone new, and she reads every booking request herself.`,
   },
 
   // Sessions & approach
@@ -81,14 +83,14 @@ export const faqs: Faq[] = [
     order: 4,
     question: "What should I expect in my first counselling session?",
     answer:
-      "Your first session is mostly a conversation about what's brought you, how it's affecting your life, and what you'd like to be different. Ms. Isha will explain how sessions work, what stays confidential and where its limits are, and answer any questions you have. You don't need to prepare or tell your whole story at once. Afterwards, you can take your time deciding whether you'd like to continue.",
+      `Your first session is mostly a conversation about what's brought you, how it's affecting your life, and what you'd like to be different. ${practitionerName()} will explain how sessions work, what stays confidential and where its limits are, and answer any questions you have. You don't need to prepare or tell your whole story at once. Afterwards, you can take your time deciding whether you'd like to continue.`,
   },
   {
     category: "Sessions & approach",
     order: 5,
     question: "Can I choose between online, phone and in-person sessions?",
     answer:
-      "Yes, depending on the type of session. In-person sessions take place at the practice in Dhakoli, Zirakpur. Online sessions are held by private video call, with the link sent to you before your session, and some sessions, including individual counselling and the intro call, can also be held by phone or WhatsApp call. Choose whichever helps you speak most freely, and you can switch later if your needs change.",
+      `Yes, depending on the type of session. In-person sessions take place at the counselling room in ${site.serviceArea}. Online sessions are held by private video call, with the link sent to you before your session, and some sessions, including individual counselling and the intro call, can also be held by phone or WhatsApp call. Choose whichever helps you speak most freely, and you can switch later if your needs change.`,
   },
   {
     category: "Sessions & approach",
@@ -153,14 +155,14 @@ export const faqs: Faq[] = [
     order: 4,
     question: "What is the free 15-minute intro call?",
     answer:
-      "It's a short, no-pressure conversation with Ms. Isha to see whether working together feels right. You can share a little about what's bringing you, ask about how sessions work, fees and confidentiality, and then decide whether you'd like to book. The call happens by phone or online video, costs nothing, and comes with no commitment beyond the call itself.",
+      `It's a short, no-pressure conversation with ${practitionerName()} to see whether working together feels right. You can share a little about what's bringing you, ask about how sessions work, fees and confidentiality, and then decide whether you'd like to book. The call happens by phone or online video, costs nothing, and comes with no commitment beyond the call itself.`,
   },
   {
     category: "Booking & payment",
     order: 5,
     question: "Is my booking confirmed straight away?",
     answer:
-      "No. A booking is a request until Ms. Isha confirms it personally. When you choose a time, it's held for you while she reviews it, and once it's confirmed you'll receive an email with the details, including the video link or the address for in-person sessions. Until that email arrives, please treat the time as requested rather than fixed.",
+      `No. A booking is a request until ${practitionerName()} confirms it personally. When you choose a time, it's held for you while she reviews it, and once it's confirmed you'll receive an email with the details, including the video link or the address for in-person sessions. Until that email arrives, please treat the time as requested rather than fixed.`,
   },
   {
     category: "Booking & payment",
@@ -229,21 +231,21 @@ export const faqs: Faq[] = [
     order: 1,
     question: "Where is Serene Steps located?",
     answer:
-      "Serene Steps is at 68 C, Platinum Homes, Dhakoli, Zirakpur, Punjab, within easy reach of Chandigarh, Mohali and Panchkula. Directions are shared once your in-person session is confirmed. If travelling isn't easy, you can also meet by online video call, and some sessions, including individual counselling, can be held by phone or WhatsApp call.",
+      `${site.name} is at ${site.addressLine}, within easy reach of Chandigarh, Mohali and Panchkula. Directions are shared once your in-person session is confirmed. If travelling isn't easy, you can also meet by online video call, and some sessions, including individual counselling, can be held by phone or WhatsApp call.`,
   },
   {
     category: "About the practice",
     order: 2,
     question: "Do you work with people outside the tricity?",
     answer:
-      "Yes. Online video sessions mean you can work with Serene Steps from elsewhere in India, as long as you have a private space and a reliable connection, and some sessions can also be held by phone or WhatsApp call. People from across the Chandigarh tricity are welcome in person at the practice in Dhakoli. If you live outside India, please get in touch first to check what's possible.",
+      "Yes. Online video sessions mean you can work with Serene Steps from elsewhere in India, as long as you have a private space and a reliable connection, and some sessions can also be held by phone or WhatsApp call. People from across the Chandigarh tricity are welcome in person at the practice. If you live outside India, please get in touch first to check what's possible.",
   },
   {
     category: "About the practice",
     order: 3,
     question: "What does RCI registration mean?",
     answer:
-      "It means a professional is listed on the Central Rehabilitation Register kept by the Rehabilitation Council of India (RCI), the statutory body that regulates training for rehabilitation professionals in India, including psychologists. Ms. Isha is an RCI-registered psychologist and counsellor, CRR No. B136702. Registration shows that a professional holds a recognised qualification, and you're always welcome to ask about it.",
+      `It means a professional is listed on the Central Rehabilitation Register kept by the Rehabilitation Council of India (RCI), the statutory body that regulates training for rehabilitation professionals in India, including psychologists. ${practitionerName()} is an RCI-registered psychologist and counsellor, CRR No. B136702. Registration shows that a professional holds a recognised qualification, and you're always welcome to ask about it.`,
   },
 ];
 
@@ -264,6 +266,18 @@ export function groupFaqsByCategory(items: Faq[]) {
 
 /** Page furniture for /faq — the closing note and the related-reading band. */
 export const faqPage = {
+  /** Last change to this page's copy (the questions themselves are database rows), `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  seo: {
+    // Not "Starting therapy…": the first-step article owns that search.
+    title: "Counselling FAQ: Fees, Privacy & Booking",
+    description: `Common questions about counselling at ${site.name}: booking, fees, first sessions, confidentiality, and how astrology and tarot are kept separate.`,
+  },
+  eyebrow: "Common questions",
+  /** The h1. */
+  title: "Counselling questions, gently answered",
+  intro:
+    "It's completely normal to have questions before you begin. Here are some of the ones we hear most — and if yours isn't here, we'd love to hear from you.",
   stillAsking: {
     heading: "Still have a question?",
     text: "There's no such thing as a silly question when it comes to your wellbeing. Reach out and we'll answer honestly.",

@@ -13,7 +13,7 @@ import { PractitionerRegistration } from "@/components/sections/PractitionerRegi
 // design-audit/PLACEHOLDERS.md). To restore: uncomment this import and the
 // <IntroVideo /> below, then set introVideo.src in src/lib/site.ts.
 // import { IntroVideo } from "@/components/ui/IntroVideo";
-import { site } from "@/lib/site";
+import { practitionerName, site } from "@/lib/site";
 
 /**
  * The person behind the practice — the section that most separates this site
@@ -40,20 +40,20 @@ export function MeetCounsellor() {
           <Reveal motion="fade" className="relative lg:sticky lg:top-28 lg:col-span-5 lg:col-start-2">
             {person.photo ? (
               <Photo
-                image={{ src: person.photo, alt: `Portrait of ${person.displayName}` }}
+                image={{ src: person.photo, alt: `Portrait of ${practitionerName()}` }}
                 mask="window-left"
                 sizes="(max-width: 1024px) 92vw, 36vw"
                 className="aspect-[4/5] w-full shadow-lift"
               />
             ) : (
               <Placeholder
-                label={`Portrait of ${person.displayName}`}
+                label={`Portrait of ${practitionerName()}`}
                 brief="Vertical 4:5, at least 1600 × 2000 px. Natural window light from one side, in the counselling room; seated, relaxed, looking just past the camera, soft smile. Plain warm background (wall, plant, shelf). No studio backdrop, no heavy retouching."
                 className="aspect-[4/5] w-full rounded-[0.75rem] rounded-tl-[9rem] shadow-lift sm:rounded-tl-[14rem]"
               />
             )}
             <p className="mt-5 text-[0.95rem] text-muted">
-              {person.displayName} · {person.jobTitle}
+              {practitionerName()} · {person.jobTitle}
             </p>
             {/* Qualifications · years · languages — each part only once it's
                 confirmed in site.ts — then the registration anyone can check. */}
@@ -70,8 +70,11 @@ export function MeetCounsellor() {
           <div className="lg:col-span-5 lg:col-start-8 lg:pt-10">
             <Reveal>
               <Eyebrow>Meet your counsellor</Eyebrow>
+              {/* Her role completes the heading for the outline and screen
+                  readers; the portrait caption shows it to everyone else. */}
               <h2 className="font-display text-display text-forest">
-                {person.displayName}
+                {practitionerName()}
+                <span className="sr-only">, {person.jobTitle}</span>
               </h2>
               <p className="mt-4 max-w-[46ch] text-lg leading-[1.7] text-muted">
                 {counsellorNote.intro}
@@ -106,7 +109,7 @@ export function MeetCounsellor() {
                   <dt className="text-[0.9rem] font-semibold text-mint-deep">Sessions</dt>
                   <dd className="mt-1 text-[1.02rem] leading-relaxed text-forest">
                     {site.location
-                      ? `In person in ${site.location.locality}, online by video, and by phone`
+                      ? `In person in ${site.serviceArea}, online by video, and by phone`
                       : "Online by video, and by phone"}
                   </dd>
                 </div>
@@ -115,7 +118,7 @@ export function MeetCounsellor() {
                 href="/about"
                 className="group mt-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/25 px-6 py-3 font-semibold text-forest transition-colors hover:border-forest hover:bg-linen"
               >
-                Meet {person.displayName}
+                Meet {practitionerName()}
                 <ArrowRight
                   aria-hidden="true"
                   className="size-4 transition-transform duration-300 group-hover:translate-x-1"

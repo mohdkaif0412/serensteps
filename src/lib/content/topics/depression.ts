@@ -2,12 +2,13 @@ import type { Topic } from "@/lib/content/guides/types";
 
 export const topic: Topic = {
   slug: "depression",
-  metaTitle: "Depression Counselling in the Tricity & Online",
+  metaTitle: "Depression Counselling, Tricity & Online",
   metaDescription:
-    "Confidential counselling for depression and low mood, in person in the tricity or online across India. Learn the signs, how it's treated and when to get help.",
+    "Confidential counselling for depression and low mood in the Chandigarh tricity or online across India. The signs, how it's treated and when to get help.",
   eyebrow: "Depression counselling",
-  h1: "Depression counselling in the tricity and online",
+  h1: "Depression counselling in the Chandigarh tricity and online",
   label: "Depression",
+  forWhom: "Adults and teens whose mood has been low, flat or irritable for two weeks or more",
   summary:
     "Depression is more than a bad week: a low, empty or irritable mood, or a loss of interest in things, that lasts most of the day, nearly every day, for two weeks or more. It is common and treatable. At Serene Steps you can talk it through in person in the tricity, by video or by phone.",
   sections: [
@@ -96,6 +97,7 @@ export const topic: Topic = {
       ],
     },
   ],
+  whoForHeading: "Who is depression counselling for?",
   whenToReachOut: [
     "Your mood has been low, flat or irritable most days for two weeks or more",
     "You've lost interest in things you used to enjoy",
@@ -162,9 +164,19 @@ export const topic: Topic = {
       publisher: "Canadian Medical Association Journal, via PubMed Central",
       url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10948182/",
     },
+    {
+      title: "Clinical Practice Guidelines for the management of Depression",
+      publisher: "Indian Psychiatric Society, via Indian Journal of Psychiatry (PubMed Central)",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5310101/",
+    },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "children-teens"],
   relatedPosts: ["the-first-step-into-therapy", "supporting-a-teen-who-shuts-down"],
   relatedTopics: ["anxiety", "grief", "stress-burnout", "online-counselling"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

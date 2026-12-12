@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSitePathname } from "@/lib/use-site-pathname";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -140,6 +139,8 @@ export function Header() {
                 styles fail to load. */}
             <Logo
               priority
+              // h-10 / sm:h-12 at the 795×305 ratio: 104px and 125px wide.
+              sizes="(max-width: 640px) 105px, 126px"
               tone={overDark ? "dark" : "light"}
               className={cn(
                 "transition-[height,transform] duration-500 ease-soft group-hover:scale-[1.03]",
@@ -170,17 +171,13 @@ export function Header() {
                   )}
                 >
                   {active && (
-                    // Shared layoutId → the soft pill glides between links as
-                    // the route changes.
-                    <motion.span
-                      layoutId="nav-indicator"
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 380, damping: 34 }
-                      }
+                    // The soft pill settles in under the current link (CSS,
+                    // `.nav-pill` in globals.css). It used to glide between
+                    // links with a Framer Motion layoutId, which put the whole
+                    // animation library in every page's shared bundle.
+                    <span
                       className={cn(
-                        "absolute inset-0 -z-10 rounded-full",
+                        "nav-pill absolute inset-0 -z-10 rounded-full",
                         overDark ? "bg-paper/12 ring-1 ring-paper/15" : "bg-sage/70 ring-1 ring-sage-deep/10",
                       )}
                       aria-hidden="true"
@@ -238,6 +235,11 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                // Closed, this menu is transparent but still on screen as far
+                // as Next's viewport prefetch can tell, so every phone would
+                // fetch all seven routes (payloads and page bundles) on every
+                // page load. Prefetch only once it's open.
+                prefetch={open ? undefined : false}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "flex items-baseline gap-4 border-b border-sage-deep/10 px-2 py-3.5 transition-colors last:border-b-0",
@@ -261,7 +263,13 @@ export function Header() {
               </Link>
             ))}
             <div className="px-2 pb-3 pt-4">
-              <Button href={bookingCta.href} variant="cta" size="md" className="w-full">
+              <Button
+                href={bookingCta.href}
+                prefetch={open ? undefined : false}
+                variant="cta"
+                size="md"
+                className="w-full"
+              >
                 {bookingCta.label}
               </Button>
             </div>

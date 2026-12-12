@@ -7,7 +7,7 @@
  * still PLACEHOLDER in src/lib/site.ts, so nothing on the page is guessed.
  */
 
-import { site } from "@/lib/site";
+import { practitionerName, registrationBadge, site } from "@/lib/site";
 
 const person = site.practitioner;
 
@@ -18,14 +18,14 @@ const sessionLanguages = site.languages.length
 
 /** The credentials strip under the homepage hero. */
 export const credentialsStrip = {
-  label: `About ${person?.displayName ?? site.name}`,
+  label: `About ${practitionerName(site.name)}`,
   /** Read from site.ts. Each line only renders once its fact is set. */
   qualification: person?.credentials[0] ?? "",
-  registration: person?.registration ? `RCI-registered · CRR No. ${person.registration}` : "",
+  registration: registrationBadge(),
   years: person?.yearsOfExperience ? `${person.yearsOfExperience}+ years in practice` : "",
   languages: sessionLanguages,
   formats: site.location
-    ? `Online, by phone & in person in ${site.location.locality}`
+    ? `Online, by phone & in person in ${site.serviceArea}`
     : "Online & by phone",
 } as const;
 

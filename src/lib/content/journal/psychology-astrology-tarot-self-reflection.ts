@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -74,7 +75,7 @@ export const entry: JournalEntry = {
 <p>Patterns like these are worth talking through with a counsellor. If you're in crisis or feel unsafe, please don't wait: use the helplines below.</p>
 <h2>Where to go from here</h2>
 <p>At Serene Steps, your mental health comes first. If you're looking for support, start with counselling: the free 15-minute intro call is a gentle, no-pressure way to talk about what's going on and whether working together feels right. Astrology and tarot remain entirely optional, and entirely separate.</p>
-<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. Every request is read personally by Ms. Isha, and nothing is set until she confirms it with you.</p>
+<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. Every request is read personally by ${practitionerName()}, and nothing is set until she confirms it with you.</p>
 `,
   faqs: [
     {

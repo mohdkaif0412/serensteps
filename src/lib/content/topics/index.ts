@@ -41,10 +41,14 @@ export function getTopic(slug: string): Topic | undefined {
 
 /** Copy for the /counselling hub. */
 export const topicsHub = {
-  metaTitle: "Counselling for Anxiety, Stress & More",
+  /** Last change to this page's copy, `YYYY-MM-DD`. Bump it when you edit the copy (see src/lib/content-date.ts). */
+  updated: "2026-12-12",
+  // Names the hub, not a concern: each topic page owns its own concern.
+  metaTitle: "What We Help With: Counselling Guides",
   metaDescription:
     "Plain-language guides to anxiety, depression, overthinking, stress and burnout, grief, career assessment and online counselling, with when to reach out.",
   eyebrow: "What we help with",
+  /** The h1. */
   title: "Counselling guides, in plain language",
   intro:
     "Each guide answers the questions people search for most: what it is, how it feels, what helps, and when it's time to talk to someone. They're general information, not a diagnosis.",

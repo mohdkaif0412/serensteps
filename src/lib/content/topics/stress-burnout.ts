@@ -4,12 +4,13 @@ export const topic: Topic = {
   slug: "stress-burnout",
   metaTitle: "Stress & Burnout Counselling in the Tricity",
   metaDescription:
-    "Counselling for stress and burnout in the tricity, or online across India. Understand what's draining you, what you can change, and how to recover.",
+    "Counselling for stress and burnout in the Chandigarh tricity or online across India. Understand what's draining you, what can change, and how to recover.",
   eyebrow: "Stress & burnout counselling",
-  h1: "Counselling for stress and burnout in the tricity and online",
+  h1: "Counselling for stress and burnout in the Chandigarh tricity and online",
   summary:
     "Stress is your response to pressure; burnout is what can follow when that pressure goes on too long without enough recovery. Counselling at Serene Steps helps you understand what's draining you, what you can change, and how to recover, in person in the tricity or online across India.",
   label: "Stress & burnout",
+  forWhom: "Working adults, students and carers who feel stretched thin or exhausted",
   sections: [
     {
       heading: "What is stress?",
@@ -80,6 +81,7 @@ export const topic: Topic = {
       ],
     },
   ],
+  whoForHeading: "Who is stress and burnout counselling for?",
   whenToReachOut: [
     "You feel exhausted most days, even after rest or a holiday",
     "You've started to dread work, study or caregiving, or feel numb about it",
@@ -150,9 +152,15 @@ export const topic: Topic = {
       publisher: "NHS",
       url: "https://www.nhs.uk/conditions/tiredness-and-fatigue/",
     },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "children-teens"],
-  relatedPosts: ["boundaries-without-guilt", "the-first-step-into-therapy"],
+  // signs-of-burnout-at-work is a draft: it shows here once it's published.
+  relatedPosts: ["signs-of-burnout-at-work", "boundaries-without-guilt", "the-first-step-into-therapy"],
   relatedTopics: ["anxiety", "depression", "overthinking", "career-assessment"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

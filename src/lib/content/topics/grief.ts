@@ -4,10 +4,11 @@ export const topic: Topic = {
   slug: "grief",
   metaTitle: "Grief Counselling in the Tricity & Online",
   metaDescription:
-    "Compassionate grief and bereavement counselling in the tricity and online across India. Understand grief, when it may need support, and how counselling helps.",
+    "Compassionate grief and bereavement counselling in the Chandigarh tricity and online across India: what grief is, when it needs support, and how we help.",
   eyebrow: "Grief counselling",
-  h1: "Grief counselling in the tricity and online",
+  h1: "Grief counselling in the Chandigarh tricity and online",
   label: "Grief",
+  forWhom: "Adults, children and families coping with the death of someone close, or another loss",
   summary:
     "Grief is the natural response to losing someone or something that mattered, and there's no right way or timetable for it. Grief counselling gives you a calm, confidential space to talk about the loss, make sense of what you're feeling and find ways to carry it, in person in the tricity, by video or by phone.",
   sections: [
@@ -70,6 +71,7 @@ export const topic: Topic = {
         "Show up, listen, and don't be afraid to say the person's name. You don't need perfect words; being present and letting them talk about the loss usually helps more than advice. Offer specific, practical help, keep checking in after the first few weeks when others drift away, and gently suggest support if they seem stuck.",
     },
   ],
+  whoForHeading: "Who is grief counselling for?",
   whenToReachOut: [
     "The loss still feels as raw as it did at the start, and many months have passed",
     "You're finding it hard to manage work, studies, or looking after yourself or your family",
@@ -131,9 +133,14 @@ export const topic: Topic = {
       publisher: "World Health Organization",
       url: "https://www.who.int/news-room/fact-sheets/detail/depression",
     },
+    {
+      title: "Tele-MANAS: National Tele Mental Health Programme",
+      publisher: "Ministry of Health and Family Welfare, Government of India",
+      url: "https://telemanas.mohfw.gov.in/",
+    },
   ],
   relatedServices: ["individuals", "children-teens", "couples-families"],
   relatedPosts: ["the-first-step-into-therapy"],
   relatedTopics: ["depression", "stress-burnout", "online-counselling"],
-  reviewed: "2026-12-10",
+  reviewed: "2026-12-12",
 };

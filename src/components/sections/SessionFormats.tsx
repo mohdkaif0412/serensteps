@@ -4,9 +4,11 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button } from "@/components/ui/Button";
 import { MODE_LABELS, type SessionMode } from "@/lib/booking/constants";
-import { getActiveSessionTypes, type PublicSessionType } from "@/lib/queries";
-import { seedSessionTypes } from "@/lib/content/session-types";
+import { getSessionTypesOrSeed, type PublicSessionType } from "@/lib/queries";
 import { feesCopy, clinicalSessionTypes } from "@/lib/content/fees";
+import { locationLinks } from "@/lib/content/locations";
+import { InlineLinkText } from "@/components/sections/GuideBlocks";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const MODE_ICONS: Record<SessionMode, LucideIcon> = {
@@ -35,29 +37,26 @@ const SURFACES = {
  * Reads the live session types (the practitioner edits them at
  * /admin/session-types) and falls back to the seed when there's no database,
  * so a database-less build still renders the block. A blank price is shown as
- * "on request", never guessed.
+ * "on request", never guessed — once for the whole list while none is set.
  */
 export async function SessionFormats({
   only = clinicalSessionTypes,
   surface = "linen",
   id = "fees",
+  showLocations = false,
 }: {
   /** Session-type slugs to show, in this order. */
   only?: string[];
   surface?: keyof typeof SURFACES;
   id?: string;
+  /**
+   * Add the two "where we meet" links (the Dhakoli room, and the tricity
+   * page) under the lede — for service and topic pages, where the format
+   * question comes up. Off on the location pages themselves.
+   */
+  showLocations?: boolean;
 }) {
-  const live = await getActiveSessionTypes();
-  const source: PublicSessionType[] = live.length
-    ? live
-    : seedSessionTypes.map((type) => ({
-        slug: type.slug,
-        name: type.name,
-        blurb: type.blurb,
-        durationMin: type.durationMin,
-        modes: type.modes,
-        price: type.price ?? "",
-      }));
+  const source = await getSessionTypesOrSeed();
 
   const types = only
     .map((slug) => source.find((type) => type.slug === slug))
@@ -66,6 +65,39 @@ export async function SessionFormats({
 
   const intro = types.find((type) => type.slug === INTRO_SLUG);
   const rest = types.filter((type) => type.slug !== INTRO_SLUG);
+  // Until the practice sets a fee, one quiet note says so instead of the same
+  // "Fee on request" on every row. One real price brings the per-row column back.
+  const priced = rest.some((type) => type.price);
+  // The intro call's note normally sits under the heading. With only one other
+  // session beside it, that left a tall left column against a single short
+  // row; there it heads the list instead, so the two columns balance.
+  const besideList = rest.length <= 1;
+  const introNote = intro && (
+    <Reveal motion="unfold" delay={0.08} className={besideList ? "mb-12" : "mt-12"}>
+      <article className="paper-note -rotate-[1.2deg] rounded-[0.35rem] px-7 pb-7 pt-9 sm:px-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="font-display text-[1.6rem] leading-tight text-forest">
+            {intro.name}
+          </h3>
+          <p className="shrink-0 font-display text-[1.6rem] leading-none text-ember">
+            <span className="sr-only">{feesCopy.feeLabel}: </span>
+            {intro.price || feesCopy.priceOnRequest}
+          </p>
+        </div>
+        {intro.blurb && (
+          <p className="mt-3 text-[1.02rem] leading-[1.7] text-muted">{intro.blurb}</p>
+        )}
+        <Facts type={intro} className="mt-5 border-t border-forest/10 pt-4" />
+        <Button href="/book" variant="cta" className="mt-6">
+          {feesCopy.introCta}
+          <ArrowRight
+            className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Button>
+      </article>
+    </Reveal>
+  );
 
   return (
     <section
@@ -82,37 +114,31 @@ export async function SessionFormats({
                 {feesCopy.heading}
               </h2>
               <p className="mt-5 max-w-[46ch] text-lg leading-[1.75] text-muted">{feesCopy.lede}</p>
+              {showLocations && (
+                <ul className="mt-5 max-w-[46ch] space-y-2 text-[1.02rem] leading-[1.7] text-muted">
+                  {locationLinks.map((link) => (
+                    <li key={link.href}>
+                      <InlineLinkText link={{ ...link, before: `${link.prompt} `, after: "." }} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {site.openingHoursText.length > 0 && (
+                <p className="mt-5 text-[1rem] text-muted">
+                  <span className="font-semibold text-forest">{feesCopy.hoursLabel}:</span>{" "}
+                  {site.openingHoursText.join("; ")}
+                </p>
+              )}
             </Reveal>
 
-            {intro && (
-              <Reveal motion="unfold" delay={0.08} className="mt-12">
-                <article className="paper-note -rotate-[1.2deg] rounded-[0.35rem] px-7 pb-7 pt-9 sm:px-8">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="font-display text-[1.6rem] leading-tight text-forest">
-                      {intro.name}
-                    </h3>
-                    <p className="shrink-0 font-display text-[1.6rem] leading-none text-ember">
-                      <span className="sr-only">{feesCopy.feeLabel}: </span>
-                      {intro.price || feesCopy.priceOnRequest}
-                    </p>
-                  </div>
-                  {intro.blurb && (
-                    <p className="mt-3 text-[1.02rem] leading-[1.7] text-muted">{intro.blurb}</p>
-                  )}
-                  <Facts type={intro} className="mt-5 border-t border-forest/10 pt-4" />
-                  <Button href="/book" variant="cta" className="mt-6">
-                    {feesCopy.introCta}
-                    <ArrowRight
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                </article>
-              </Reveal>
-            )}
+            {!besideList && introNote}
           </div>
 
           <div className="lg:col-span-6 lg:col-start-7 lg:pt-4">
+            {besideList && introNote}
+            {rest.length > 0 && !priced && (
+              <p className="mb-4 text-[1rem] text-muted">{feesCopy.allOnRequest}</p>
+            )}
             {rest.length > 0 && (
               <ul className="border-t border-forest/15">
                 {rest.map((type, i) => (
@@ -127,12 +153,14 @@ export async function SessionFormats({
                         <h3 className="font-display text-[1.5rem] leading-tight text-forest">
                           {type.name}
                         </h3>
-                        <p className="text-[1rem] text-muted">
-                          <span className="sr-only">{feesCopy.feeLabel}: </span>
-                          <span className="font-semibold text-forest">
-                            {type.price || feesCopy.priceOnRequest}
-                          </span>
-                        </p>
+                        {priced && (
+                          <p className="text-[1rem] text-muted">
+                            <span className="sr-only">{feesCopy.feeLabel}: </span>
+                            <span className="font-semibold text-forest">
+                              {type.price || feesCopy.priceOnRequest}
+                            </span>
+                          </p>
+                        )}
                       </div>
                       {type.blurb && (
                         <p className="mt-2 max-w-[54ch] text-[1.02rem] leading-[1.7] text-muted">

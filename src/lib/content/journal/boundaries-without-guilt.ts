@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -69,7 +70,7 @@ export const entry: JournalEntry = {
 <p>In <a href="/services/individuals">individual counselling</a>, you can work on the patterns that make no feel impossible: people-pleasing, fear of conflict, or a belief that your needs come last. When the strain is shared, sessions with a partner or family members can help everyone talk without the conversation turning into a fight.</p>
 <h2>Where to go from here</h2>
 <p>Boundaries aren't walls. They're the shape that lets a relationship hold real closeness, the kind that doesn't cost you yourself. If you'd like support finding yours, the free 15-minute intro call is a gentle, no-pressure place to start, and you can talk through what feels hardest right now.</p>
-<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. Ms. Isha reads every request personally, and nothing is set until she confirms it with you. Until then, try one small, kind no this week, and notice what happens.</p>
+<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. ${practitionerName()} reads every request personally, and nothing is set until she confirms it with you. Until then, try one small, kind no this week, and notice what happens.</p>
 `,
   faqs: [
     {

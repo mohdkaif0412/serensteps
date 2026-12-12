@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { BootLoader, BootLoaderFlag } from "@/components/ui/BootLoader";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import { Cursor } from "@/components/ui/Cursor";
-import { BookingChat } from "@/components/booking/BookingChat";
+import { BookingAssistant } from "@/components/booking/BookingAssistant";
 import { siteGraphJsonLd } from "@/lib/structured-data";
 import { getActiveSessionTypes } from "@/lib/queries";
 import { bookingConfig } from "@/lib/booking/config";
@@ -43,8 +43,9 @@ export default async function SiteLayout({
         {children}
       </main>
       <Footer />
-      {/* The scripted booking assistant. Hides itself on /book and the admin. */}
-      <BookingChat sessionTypes={sessionTypes} timeZone={bookingConfig.timeZone} />
+      {/* The scripted booking assistant: the launcher now, the panel loaded
+          on demand. Hides itself on /book and the admin. */}
+      <BookingAssistant sessionTypes={sessionTypes} timeZone={bookingConfig.timeZone} />
     </>
   );
 }

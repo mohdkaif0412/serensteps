@@ -16,6 +16,8 @@ export const serviceGuides: Record<
   ServiceGuide
 > = {
   "children-teens": {
+    answer:
+      "A child psychologist helps children and teenagers make sense of feelings, behaviour, friendships and school pressure, and helps parents understand what's going on. At Serene Steps that means counselling for children and teens, early childhood developmental screening, and psychometric career assessment, in person in the tricity or online.",
     whoFor: {
       heading: "Who is child and teen counselling for?",
       answer:
@@ -24,13 +26,19 @@ export const serviceGuides: Record<
         "Every child has hard phases, and many difficulties pass with time. The US National Institute of Mental Health suggests seeking help if a child's behaviour or emotions last for weeks or longer, cause distress for the child or family, or get in the way of school, home life or friendships.",
         "Worries in young people are common and often go unnoticed. The World Health Organization estimates that one in seven 10–19-year-olds worldwide experiences a mental health condition, and that these conditions largely remain unrecognised and untreated.",
       ],
+      bullets: [
+        "Children and teens finding feelings, behaviour, friendships or school hard",
+        "Parents worried about a change in their child, or unsure what's typical for their age",
+        "Families who'd like a developmental screening for a young child",
+        "Students facing stream, subject or course choices",
+      ],
     },
     sessions: {
       heading: "What happens in a child or teen counselling session?",
       answer:
         "The first meeting usually starts with a parent or guardian, to understand the concern, the child's history and what's been tried. After that, sessions are mostly with the young person, at a pace that suits their age. Younger children often work through play, drawing and activities; teenagers tend to talk.",
       body: [
-        "Parents are involved as much or as little as helps: sometimes a short check-in at the end of a session, sometimes a separate conversation about what's happening at home. Sessions for children and teens are held online or in person at our practice in the tricity.",
+        "Parents are involved as much or as little as helps: sometimes a short check-in at the end of a session, sometimes a separate conversation about what's happening at home. Sessions for children and teens are held online or in person at our counselling room in the tricity.",
         "Early childhood assessment works differently. It may involve developmental screening, observing your child, looking at a portfolio of their work and play, and talking with you about milestones. We'll explain which assessments suit your child, and why, before anything begins.",
       ],
     },
@@ -77,7 +85,7 @@ export const serviceGuides: Record<
       {
         question: "Can children and teens have sessions online?",
         answer:
-          "Yes. Sessions for children and teens are available online by video call or in person at our practice in Dhakoli, Zirakpur. Some younger children find it easier to engage in a room with drawing and play materials, while many teenagers are comfortable online. We can talk through what suits your child on the free intro call.",
+          "Yes. Sessions for children and teens are available online by video call or in person at our counselling room in the Chandigarh tricity. Some younger children find it easier to engage in a room with drawing and play materials, while many teenagers are comfortable online. We can talk through what suits your child on the free intro call.",
       },
       {
         question: "Do you prescribe medication for children?",
@@ -103,10 +111,12 @@ export const serviceGuides: Record<
       },
     ],
     relatedTopics: ["anxiety", "overthinking", "stress-burnout", "depression", "career-assessment"],
-    reviewed: "2026-12-10",
+    reviewed: "2026-12-12",
   },
 
   individuals: {
+    answer:
+      "Individual counselling is one-to-one talking therapy for adults: a private, confidential space to work through anxiety, low mood, stress, grief, relationship problems or a big change with a trained professional. At Serene Steps you work with an RCI-registered psychologist counsellor, in person in the tricity, online by video, or by phone.",
     whoFor: {
       heading: "Who is individual counselling for?",
       answer:
@@ -116,6 +126,12 @@ export const serviceGuides: Record<
         "Some people come with a clear problem; others only know they feel stuck. Both are good places to start.",
         "Counselling isn't an emergency service. If you are thinking about ending your life or are in immediate danger, please use the crisis support listed on this page straight away.",
       ],
+      bullets: [
+        "Adults living with worry, overthinking, low mood or burnout",
+        "Anyone grieving a loss or adjusting to a big change",
+        "People who keep meeting the same patterns in relationships or at work",
+        "Anyone who feels stuck and isn't sure why",
+      ],
     },
     sessions: {
       heading: "What happens in an individual counselling session?",
@@ -124,7 +140,7 @@ export const serviceGuides: Record<
       body: [
         "You decide what to talk about, and you never have to share more than you're ready to. Some sessions are mostly talking; others include working through a specific situation, noticing patterns in your thoughts, or trying a technique you can use during the week.",
         "Between sessions, you might be invited to notice something, try a different response or jot down a few lines about your week. It's never compulsory; it simply helps the work carry into everyday life.",
-        "Individual sessions are available by online video call, by phone or WhatsApp call, or in person at our practice in Dhakoli, Zirakpur.",
+        "Individual sessions are available by online video call, by phone or WhatsApp call, or in person at our counselling room in the Chandigarh tricity.",
       ],
     },
     approach: {
@@ -161,7 +177,7 @@ export const serviceGuides: Record<
       {
         question: "Can I have counselling online or by phone?",
         answer:
-          "Yes. Individual counselling is offered by online video call, by phone or WhatsApp call, or in person at our practice in Dhakoli, Zirakpur. Choose whichever helps you feel most at ease and able to speak freely. You can also switch between formats later if your circumstances change.",
+          "Yes. Individual counselling is offered by online video call, by phone or WhatsApp call, or in person at our counselling room in the Chandigarh tricity. Choose whichever helps you feel most at ease and able to speak freely. You can also switch between formats later if your circumstances change.",
       },
       {
         question: "What if I don't know what to talk about?",
@@ -199,10 +215,12 @@ export const serviceGuides: Record<
       "grief",
       "online-counselling",
     ],
-    reviewed: "2026-12-10",
+    reviewed: "2026-12-12",
   },
 
   "couples-families": {
+    answer:
+      "Couples and family counselling helps partners and family members understand the patterns behind recurring conflict, communicate more safely, and rebuild trust and closeness. Sessions focus on the relationship rather than on blaming anyone. At Serene Steps they're held in person in the tricity or online by video, so partners can join from two places if needed.",
     whoFor: {
       heading: "Who is couples and family counselling for?",
       answer:
@@ -210,6 +228,12 @@ export const serviceGuides: Record<
       body: [
         "Couples can be married or not, newly together or decades in. Family sessions might include parents and children, co-parents who live apart, or adult family members dealing with caregiving or a shared loss. Family counselling can also help when a teenager and parents keep clashing, or when the wider family is part of the strain.",
         "If there is violence, threats or fear in the relationship, joint sessions may not be safe or helpful. Please tell us privately, so we can talk about what kind of support is right first.",
+      ],
+      bullets: [
+        "Couples, married or not, caught in the same arguments",
+        "Partners rebuilding trust after a rupture or betrayal",
+        "Parents and co-parents who want to work as a team",
+        "Families facing in-law tension, caregiving or a major change",
       ],
     },
     sessions: {
@@ -219,7 +243,7 @@ export const serviceGuides: Record<
       body: [
         "The first session is about understanding the relationship: what brought you here, what each of you hopes for, and the patterns that keep repeating. We also agree some ground rules, such as taking turns and pausing when things get heated, so sessions feel safe enough to be honest in.",
         "Sessions can feel intense, especially at first. That's normal, and part of the work is learning to stay in a hard conversation without it turning into the usual fight.",
-        "Couples and family sessions are held online by video call or in person at our practice in Dhakoli, Zirakpur.",
+        "Couples and family sessions are held online by video call or in person at our counselling room in the Chandigarh tricity.",
       ],
     },
     approach: {
@@ -265,7 +289,7 @@ export const serviceGuides: Record<
       {
         question: "Can we have couples counselling online?",
         answer:
-          "Yes. Couples and family sessions are available by online video call or in person at our practice in Dhakoli, Zirakpur. Online sessions can help when partners or family members live in different places or have difficult schedules. If you join from home, try to find a private space where you won't be overheard.",
+          "Yes. Couples and family sessions are available by online video call or in person at our counselling room in the Chandigarh tricity. Online sessions can help when partners or family members live in different places or have difficult schedules. If you join from home, try to find a private space where you won't be overheard.",
       },
       {
         question: "How many sessions do couples usually need?",
@@ -291,6 +315,6 @@ export const serviceGuides: Record<
       },
     ],
     relatedTopics: ["stress-burnout", "online-counselling"],
-    reviewed: "2026-12-10",
+    reviewed: "2026-12-12",
   },
 };

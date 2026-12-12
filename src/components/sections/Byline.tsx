@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { site } from "@/lib/site";
+import { practitionerName, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
@@ -16,10 +16,13 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
  * last-updated date. Used on every article, guide, service and location page,
  * so the visible credit and the JSON-LD author/reviewer always agree.
  *
- * "Reviewed by" is only claimed once it's true: `editorial.
- * practitionerReviewsArticles` in src/lib/site.ts. Until then the line credits
+ * A review is only claimed where it's true, per `editorial` in src/lib/site.ts:
+ * "Written and clinically reviewed by" on articles (`role="author"`) and
+ * "Reviewed by" on the counselling guides (`role="reviewer"`), each matching
+ * the page's `reviewedBy` / `lastReviewed` schema. Otherwise the line credits
  * her as the author ("Written by") or the practice as publisher ("By"),
  * because a review claim that isn't real is worse than none on a health site.
+ * Service and location pages are `publisher`: they never claim a review.
  */
 export function Byline({
   updated,
@@ -29,21 +32,34 @@ export function Byline({
 }: {
   /** ISO date of the last substantive edit. */
   updated: string;
-  /** `author` for articles she wrote; `publisher` for practice pages. */
-  role?: "author" | "publisher";
+  /**
+   * `author` for articles she wrote; `reviewer` for the counselling guides she
+   * reviewed; `publisher` for the practice's own pages.
+   */
+  role?: "author" | "reviewer" | "publisher";
   align?: "start" | "center";
   className?: string;
 }) {
   const person = site.practitioner;
-  const reviewed = Boolean(person && site.editorial.practitionerReviewsArticles);
-  const lead = reviewed
-    ? role === "author"
-      ? "Written and reviewed by"
-      : "Reviewed by"
-    : role === "author"
-      ? "Written by"
-      : `By ${site.name}, the practice of`;
-  const qualification = person?.credentials[0];
+  const authorReviewed = Boolean(
+    person && role === "author" && site.editorial.practitionerReviewsArticles,
+  );
+  const guideReviewed = Boolean(
+    person && role === "reviewer" && site.editorial.practitionerReviewsGuides,
+  );
+  const lead = authorReviewed
+    ? "Written and clinically reviewed by"
+    : guideReviewed
+      ? "Reviewed by"
+      : role === "author"
+        ? "Written by"
+        : `By ${site.name}, the practice of`;
+  const name = practitionerName();
+  // Her title and first qualification, where she's credited as the expert.
+  const credit =
+    person && role !== "publisher"
+      ? [person.jobTitle, person.credentials[0]].filter(Boolean).join(", ")
+      : (person?.credentials[0] ?? person?.jobTitle);
 
   return (
     <div
@@ -56,7 +72,7 @@ export function Byline({
       {person?.photo && (
         <Image
           src="/images/isha-avatar.jpg"
-          alt={`Portrait of ${person.displayName}`}
+          alt={`Portrait of ${name}`}
           width={48}
           height={48}
           className="size-12 shrink-0 rounded-full object-cover ring-2 ring-paper"
@@ -70,11 +86,14 @@ export function Byline({
               href="/about#practitioner"
               className="font-semibold text-forest underline decoration-ember/45 decoration-[1.5px] underline-offset-[0.22em] hover:decoration-ember"
             >
-              {person.displayName}
+              {name}
             </Link>
-            {qualification ? `, ${qualification}` : `, ${person.jobTitle}`}
+            {credit && `, ${credit}`}
             {person.registration && (
-              <span className="whitespace-nowrap"> · RCI CRR No. {person.registration}</span>
+              <>
+                {" · "}registered with the {site.registrationBody.shortName}{" "}
+                <span className="whitespace-nowrap">(CRR No. {person.registration})</span>
+              </>
             )}
           </>
         ) : (

@@ -75,7 +75,12 @@ the display name from `site.name` rather than hardcoding it.
   `.rise-in` (zero JS, starts at first paint) and everything further down uses
   `Reveal`. Animate only transform and opacity. Never start an above-the-fold
   element at `opacity: 0` or behind a clipping mask: Chrome excludes those from
-  LCP candidacy, which defers LCP to the end of the animation.
+  LCP candidacy, which defers LCP to the end of the animation. The page's LCP
+  paragraph (hero lede, `PageHeader` intro) uses `.lede-in`: opacity only, no
+  delay, no lift. `Reveal` is an IntersectionObserver plus a CSS transition;
+  keep `motion/react` out of anything the layout renders (header, footer, chat
+  launcher) so it never lands in every page's bundle. The chat panel is loaded
+  on demand by `BookingAssistant`.
 - **Practice facts** live in `PRACTICE_FACTS` (`src/lib/site.ts`). An unknown
   fact is `PLACEHOLDER` (`""`), and every consumer omits a blank one. Never fill
   one with a guess: credentials, fees, hours, coordinates and reviews must come
@@ -91,6 +96,11 @@ the display name from `site.name` rather than hardcoding it.
   are driven by `src/lib/content/locations.ts` through `LocationPageView`. Keep
   their copy distinct from each other and from the service pages, to avoid
   cannibalisation.
+- **Page dates.** Each page's content module carries its own `updated` (or
+  `reviewed`) date, `YYYY-MM-DD`: **bump it whenever you edit that page's copy.**
+  The sitemap `lastmod`, the visible "Last updated" line and schema
+  `dateModified` all read it (never git or file mtimes); see
+  `src/lib/content-date.ts`.
 - Content copy lives in `src/lib/content/*` and is the single source for the
   pages, the JSON-LD, and the generated `llms.txt` / `llms-full.txt`. Edit copy
   there, never in a component — the plain-text documents are built from it, so

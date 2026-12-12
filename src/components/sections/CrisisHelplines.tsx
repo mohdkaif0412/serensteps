@@ -21,6 +21,7 @@ export function CrisisHelplines({
 }) {
   // The footer and an in-page panel can share a page, so ids differ by variant.
   const headingId = onForest ? "crisis-heading-footer" : "crisis-heading";
+  const HeadingTag = onForest ? "p" : "h2";
   return (
     <aside
       aria-labelledby={headingId}
@@ -51,7 +52,9 @@ export function CrisisHelplines({
           <HeartHandshake className="size-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h2
+          {/* A heading in the page, a styled label in the footer: on pages
+              that carry both, the outline would otherwise list it twice. */}
+          <HeadingTag
             id={headingId}
             className={cn(
               "font-display text-[1.45rem] leading-tight sm:text-[1.6rem]",
@@ -59,7 +62,7 @@ export function CrisisHelplines({
             )}
           >
             {crisisCopy.heading}
-          </h2>
+          </HeadingTag>
           <p
             className={cn(
               "mt-2 max-w-[60ch] text-[1.02rem] leading-relaxed",

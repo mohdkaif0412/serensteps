@@ -6,7 +6,9 @@ import {
   getPublishedPostBySlug,
   getAllPublishedSlugs,
   getPublishedPosts,
+  getPublishedSlugSet,
 } from "@/lib/queries";
+import { AtAGlance } from "@/components/sections/AtAGlance";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Photo } from "@/components/ui/Photo";
@@ -21,6 +23,7 @@ import { CrisisHelplines } from "@/components/sections/CrisisHelplines";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { blogPostingJsonLd, faqJsonLd } from "@/lib/structured-data";
 import { getJournalEntry } from "@/lib/content/journal";
+import { postLastModified } from "@/lib/content-date";
 import { Byline } from "@/components/sections/Byline";
 import { GuideFaqs, GuideSources } from "@/components/sections/GuideBlocks";
 import {
@@ -55,7 +58,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     images: [{ url: post.coverImage, alt: post.coverAlt }],
     article: {
       publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
+      modifiedTime: postLastModified(post.updatedAt, getJournalEntry(post.slug)?.reviewed),
       section: post.category,
       authors: [site.practitioner?.name ?? site.name],
     },
@@ -69,9 +72,24 @@ export default async function PostPage({ params }: Params) {
 
   // "Keep reading" picks the most related pieces — same category first, then
   // the same service — rather than just whatever was published last.
-  const { posts: recent } = await getPublishedPosts({ pageSize: 12 });
+  const [{ posts: recent }, published] = await Promise.all([
+    getPublishedPosts({ pageSize: 12 }),
+    getPublishedSlugSet(),
+  ]);
   const more = rankRelatedPosts(post, recent, 3);
-  const relatedServices = [...servicesForPost(post), ...topicsForPost(post)];
+  // Two or three places to go next: the closest service and the closest
+  // topic guide first, so every article reaches both kinds of page.
+  const serviceTargets = servicesForPost(post);
+  const topicTargets = topicsForPost(post);
+  const relatedServices = [
+    serviceTargets[0],
+    topicTargets[0],
+    serviceTargets[1],
+    topicTargets[1],
+  ]
+    .filter((link) => link !== undefined)
+    .filter((link, i, all) => all.findIndex((other) => other.href === link.href) === i)
+    .slice(0, 3);
   const journal = getJournalEntry(post.slug);
   const mentionedTerms = glossaryMentionedIn(
     `${post.title} ${post.excerpt} ${post.content}`,
@@ -112,7 +130,7 @@ export default async function PostPage({ params }: Params) {
             {/* A named, credentialed author is the single strongest trust signal
                 on a health article. Same person as the BlogPosting author. */}
             <Byline
-              updated={journal?.reviewed && journal.reviewed > post.updatedAt ? journal.reviewed : post.updatedAt}
+              updated={postLastModified(post.updatedAt, journal?.reviewed)}
               align="center"
               className="mt-8"
             />
@@ -159,7 +177,15 @@ export default async function PostPage({ params }: Params) {
             </aside>
           )}
 
-          <ArticleBody html={post.content} />
+          {/* The practical facts of the service this post belongs to, after
+              the direct answer and well below the LCP (the cover photo). */}
+          <AtAGlance
+            subject={{ kind: "post", slug: post.slug, category: post.category }}
+            className="mb-12"
+          />
+
+          {/* Links to posts that are still drafts are unwrapped to text. */}
+          <ArticleBody html={post.content} publishedSlugs={published} />
 
           {journal && <GuideFaqs faqs={journal.faqs} className="mt-16" />}
           {journal && <GuideSources sources={journal.sources} className="mt-12" />}
@@ -169,7 +195,7 @@ export default async function PostPage({ params }: Params) {
 
           <PostNextSteps services={relatedServices} terms={mentionedTerms} />
 
-          <AuthorBox />
+          <AuthorBox kind="article" />
 
           <CrisisHelplines className="mt-12" />
         </div>

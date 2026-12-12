@@ -1,3 +1,4 @@
+import { practitionerName } from "@/lib/site";
 import type { JournalEntry } from "./types";
 
 export const entry: JournalEntry = {
@@ -66,13 +67,12 @@ export const entry: JournalEntry = {
 <p>When one person is afraid of the other. Arguments between equals, however loud, are different from a pattern where one partner controls, threatens, humiliates or hurts the other. That is abuse, not conflict, and the advice in this guide is not meant for it. Safety comes first.</p>
 <p>The World Health Organization describes intimate partner violence as behaviour by a partner or ex-partner that causes <a href="https://www.who.int/news-room/fact-sheets/detail/violence-against-women">physical, sexual or psychological harm</a>, including physical aggression, sexual coercion, psychological abuse and controlling behaviours. Controlling behaviour can be quiet: checking your phone, restricting money, cutting you off from friends or family, or deciding where you can go.</p>
 <p>If any of this sounds familiar, couples sessions are not usually the right first step, because it isn't safe to speak openly in front of someone you fear. Individual support is. If you are in danger right now, please use the helplines below.</p>
-<h2>When should a couple see a counsellor?</h2>
-<p>When the same arguments keep circling without resolution, when one or both of you has started to withdraw, or when a major event, such as an affair, a loss, a new baby or a move, has shaken the relationship. You don't need to wait for a crisis. Couples often find counselling more useful earlier than later.</p>
-<p>The Australian Psychological Society advises seeking help from someone experienced in relationship issues when problems have become a pattern that the couple can't seem to solve on their own. A counsellor doesn't take sides. The work is to help both people speak and be heard, and to notice the patterns that keep repeating.</p>
-<p>At Serene Steps, <a href="/services/couples-families">counselling for couples and families</a> offers that space, in person or online. If your partner isn't ready to come, <a href="/services/individuals">individual counselling</a> can still help you understand your side of the pattern and how you'd like to respond to it. Sessions by <a href="/counselling/online-counselling">video or phone</a> can make it easier for busy couples, or those living apart, to find a time.</p>
+<h2>When is it time to get help with conflict?</h2>
+<p>When the same arguments keep circling despite your best efforts, when one or both of you has started to withdraw, or when a major event has shaken the relationship. You don't need to wait for a crisis. A counsellor doesn't take sides; the work is to help both people be heard and to change the pattern.</p>
+<p>At Serene Steps, <a href="/services/couples-families">counselling for couples and families</a> offers that space, in person or online, and <a href="/services/individuals">individual counselling</a> can help you understand your side of the pattern on your own. Sessions by <a href="/counselling/online-counselling">video or phone</a> can make it easier for busy couples, or those living apart, to find a time.</p>
 <h2>Where to go from here</h2>
 <p>If arguments are leaving you both tired and further apart, you don't have to sort it out alone. A free 15-minute intro call is a short, no-pressure way to describe what's happening and see whether counselling, together or on your own, feels right.</p>
-<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. Ms. Isha reads every request personally, and nothing is set until she confirms it with you. In the meantime, try one gentle start-up this week, and notice how the conversation goes.</p>
+<p>You can <a href="/book">request an intro call or a session</a> whenever you're ready. ${practitionerName()} reads every request personally, and nothing is set until she confirms it with you. In the meantime, try one gentle start-up this week, and notice how the conversation goes.</p>
 `,
   faqs: [
     {
@@ -91,9 +91,9 @@ export const entry: JournalEntry = {
         "Shutting down often happens when someone feels overwhelmed, not because they don't care. Suggest a short break and a set time to return, and keep your own tone calm. If one partner withdraws every time, it is worth exploring why, together or with a counsellor. You can also start individual counselling on your own.",
     },
     {
-      question: "Can couples counselling help if only one of us wants to go?",
+      question: "What is stonewalling in a relationship?",
       answer:
-        "Couples counselling works best when both people take part, but one person changing how they respond can still shift a pattern. If your partner isn't ready, individual counselling can help you understand your side of the conflict, communicate more clearly and decide what you need. Many partners join later, once they see it isn't about blame.",
+        "Stonewalling means shutting down during a conflict: going silent, turning away or refusing to engage, which the Australian Psychological Society describes as putting up a barrier to communication. It often happens when someone feels flooded rather than uncaring. Agreeing on a short break and a set time to return usually works better than pushing on.",
     },
     {
       question: "How do we stop fighting about in-laws and family?",
@@ -125,5 +125,5 @@ export const entry: JournalEntry = {
   ],
   pillar: "/services/couples-families",
   related: ["/services/individuals", "/counselling/online-counselling"],
-  reviewed: "2026-12-11",
+  reviewed: "2026-12-12",
 };

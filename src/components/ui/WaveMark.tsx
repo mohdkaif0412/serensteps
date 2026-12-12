@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
+import { useRef, type CSSProperties } from "react";
+import { useInViewOnce } from "@/lib/use-in-view";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,6 +14,10 @@ import { cn } from "@/lib/utils";
  *
  * Decorative: `aria-hidden`, no text alternative, never load-bearing. Under
  * prefers-reduced-motion it renders complete and still.
+ *
+ * The drawing is CSS (`.wave-mark` in globals.css), started when half the mark
+ * is on screen. It sits in the footer on every page, so it must not pull an
+ * animation library into the shared bundle.
  */
 
 const W = 480;
@@ -37,38 +41,32 @@ const FACES = Array.from({ length: PERIODS * 2 }, (_, i) => {
 });
 
 export function WaveMark({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotionSafe();
+  const ref = useRef<SVGSVGElement>(null);
+  const drawn = useInViewOnce(ref, { threshold: 0.5 });
 
   return (
     <svg
+      ref={ref}
       aria-hidden="true"
       viewBox={`0 0 ${W} ${H}`}
-      className={cn("block h-16 w-auto", className)}
+      className={cn("wave-mark block h-16 w-auto", className)}
+      data-drawn={drawn || undefined}
       fill="none"
     >
-      <motion.path
+      <path
         d={PATH}
+        pathLength={1}
+        className="wave-line"
         stroke="currentColor"
         strokeWidth="3"
         strokeLinecap="round"
-        initial={reduceMotion ? false : { pathLength: 0, opacity: 0.4 }}
-        whileInView={reduceMotion ? undefined : { pathLength: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.5 }}
-        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
       />
       {FACES.map((face, i) => (
-        <motion.g
+        <g
           key={i}
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.5 }}
+          className="wave-face"
           // Each face lands just after the line has passed through it.
-          transition={{
-            duration: 0.5,
-            delay: 0.25 + face.at * 1.35,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          style={{ "--wake-delay": `${(0.25 + face.at * 1.35).toFixed(2)}s` } as CSSProperties}
         >
           <circle cx={face.x - 5} cy={face.y - 4} r="2.1" fill="currentColor" />
           <circle cx={face.x + 5} cy={face.y - 4} r="2.1" fill="currentColor" />
@@ -83,7 +81,7 @@ export function WaveMark({ className }: { className?: string }) {
             strokeWidth="2.4"
             strokeLinecap="round"
           />
-        </motion.g>
+        </g>
       ))}
     </svg>
   );
